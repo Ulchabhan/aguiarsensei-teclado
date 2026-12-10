@@ -17,6 +17,26 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
   - quando o motor (a) detecta ordem errada, mostra **sutilmente** a ordem correta: uma mini-animação ao lado do candidato, com os traços numerados (nunca só por cor);
   - não bloqueia, não exige clique e pode ser desligado num interruptor;
   - escrever na ordem certa sobe o caractere na lista de candidatos.
+- **Justiça com o aluno: na dúvida, a favor do aluno.**
+  - **Contam** como erro:
+    - um traço feito claramente antes de outro que deveria vir primeiro;
+    - um traço riscado no sentido inverso (início e fim trocados).
+  - **Não contam** como erro (caligrafia apressada):
+    - posição deslocada, inclinação, curvatura;
+    - traço sobreposto;
+    - traços emendados (escrita corrida);
+    - tamanho.
+  - A dica só aparece quando o emparelhamento traço a traço for inequívoco e a confiança for alta.
+  - Respeitar ordens alternativas aceitas e as diferenças entre a ordem japonesa e a chinesa.
+  - Só vira "Revisão" no site depois de o erro se **repetir** (ex.: 2 das últimas 3 vezes).
+  - Antes de ligar a dica: medir os falsos alarmes com escrita real (rápida e caprichada) do professor. Meta: abaixo de ~2%.
+- Licenças conferidas em 2026-12:
+  - cnn_chinese_hw: código LGPL 2.1, sem modelo pronto, PyTorch → ONNX.
+    - Treinar só o grupo "permissive" (Tomoe LGPL 2.1 + Make Me a Hanzi graphics.txt, Arphic PL). Não usar o grupo KanjiVG (CC BY-SA).
+    - Rodar com ONNX Runtime.
+    - Manter o arquivo do modelo substituível, com aviso de licença e créditos no app.
+  - hanzi-writer-data / Make Me a Hanzi graphics.txt: Arphic PL (redistribuir com o aviso).
+  - Make Me a Hanzi dictionary.txt: LGPL 3+.
 - Pinyin: avaliar o Rime (librime, BSD).
 - O site é a fonte da verdade: dicionários, ordem dos traços, artefatos e temas vêm de um script de exportação no site, não são copiados à mão.
 - Por enquanto: só Android, só para uso do professor (APK instalado direto no celular). Depois um aluno; Play Store e iOS ficam para mais tarde.
