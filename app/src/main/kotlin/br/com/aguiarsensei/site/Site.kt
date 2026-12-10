@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import br.com.aguiarsensei.entrada.Entrada
 import br.com.aguiarsensei.entrada.Modo
 import dev.patrickgold.florisboard.BuildConfig
@@ -149,7 +148,7 @@ object Site {
         }
         if (Entrada.modo.value == d.modo) return
         Entrada.trocar(ctx, d.modo)
-        Toast.makeText(ctx, TrocaAutomatica.aviso(d.lingua, d.modo), Toast.LENGTH_SHORT).show()
+        br.com.aguiarsensei.aviso.Aviso.mostrar(TrocaAutomatica.aviso(d.lingua, d.modo))
     }
 
     fun removidoPeloSite(ctx: Context): Boolean = prefs(ctx).getBoolean("removido_pelo_site", false)

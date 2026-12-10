@@ -1,6 +1,5 @@
 package br.com.aguiarsensei.entrada
 
-import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -41,7 +40,7 @@ fun BotaoModo() {
         clickAndSemanticsModifier = Modifier
             .clickable(role = Role.Button) {
                 Entrada.trocar(context.applicationContext, proximo)
-                Toast.makeText(context, "Digitação: ${proximo.nome}", Toast.LENGTH_SHORT).show()
+                br.com.aguiarsensei.aviso.Aviso.mostrar("Digitação: ${proximo.nome}")
             }
             .semantics { contentDescription = "Modo de digitação: ${modo.nome}. Toque para mudar para ${proximo.nome}." },
         contentAlignment = Alignment.Center,

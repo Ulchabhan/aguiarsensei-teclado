@@ -239,6 +239,8 @@ private fun ImeInnerWindow() {
             }
             ImeSystemUiFloating()
         }
+        // Aguiar Sensei: avisos escritos dentro do teclado (o Toast pode ser bloqueado pelo sistema).
+        br.com.aguiarsensei.aviso.FaixaAviso(Modifier.align(androidx.compose.ui.Alignment.TopCenter))
         ImeWindowResizeHandlesFixed()
     }
 }

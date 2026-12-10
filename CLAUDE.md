@@ -76,8 +76,9 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
   - atalhos de iniciante.
 - ✅ **Fase 3 — ligação com o site, parte 1:** conexão por código e troca automática de língua nos exercícios.
 - ⬜ **1. Escrita à mão, parte pedagógica:**
-  - caractere com erro de ordem repetido (2 das últimas 3) vira item da página Revisar do site;
-  - interruptor para desligar a dica;
+  - ✅ histórico no celular: caractere com erro de ordem em 2 das últimas 3 vezes → aviso "Vale revisar" (0.0.25);
+  - ✅ interruptor "💡 Dicas: sim/não" (0.0.25);
+  - ⬜ mandar esses caracteres para a página Revisar do site (depende de decisão do professor sobre privacidade: só o caractere e o fato de a ordem estar errada);
   - medir falsos alarmes com mais amostras reais (meta < 2%);
   - segundo motor (cnn_chinese_hw, treinar no grupo "permissive").
 - ⬜ **2. Digitação, parte 2:**
@@ -191,7 +192,7 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 ## Conectar ao site e troca automática de língua (Teclado 0.0.22, site 1.5.29–1.5.30)
 - O teclado NÃO faz login no Firebase. No site (Perfil → Teclado no celular, `/perfil/teclado`) o aluno gera um código de 8 números (10 min, uso único); no app, "Conectar ao site Aguiar Sensei" (1º item da tela inicial das configurações → `site/ConectarSiteActivity`) troca o código por um token do aparelho (`POST /api/teclado {op:'parear'}`) em `https://www.aguiarsensei.com.br` (COM www: sem www há redirecionamento 307 e o Android perde o token/POST). O token fica em `aguiarsensei_site` (preferências privadas, fora do backup). O site guarda só o sha256 (`teclado_aparelhos`).
 - Link `aguiarteclado://conectar?codigo=…` (botão "Está neste celular? Abrir no teclado" no site) abre a tela com o código preenchido; só conecta quando o aluno toca em "Conectar".
-- Troca automática (`site/Site.kt`, regra pura `site/TrocaAutomatica.kt`, teste `TrocaAutomaticaTest`): em `FlorisImeService.onStartInputView`, se conectado e o app é navegador (Chrome, WebAPK, Samsung, Firefox, Edge, Brave), no máximo 1 vez a cada 5 s faz `GET /api/teclado` (`Authorization: Teclado <token>`) → `{lingua, ate, agora}`. Só aplica aviso NOVO ((lingua, ate) ≠ `ultimo_aplicado`) e com menos de 2 h (relógio do servidor) — então troca manual do aluno é respeitada até o próximo exercício. pt/en → PT; ja → último modo japonês usado (`Entrada.ultimoJapones`: あ ou かな); zh → 中. Também grava `escrita_lingua` (JA/ZH) do quadro de escrita. Aviso escrito (Toast): "Exercício em japonês: teclado あ". 401 = desconectado pelo site → apaga o token.
+- Troca automática (`site/Site.kt`, regra pura `site/TrocaAutomatica.kt`, teste `TrocaAutomaticaTest`): em `FlorisImeService.onStartInputView`, se conectado e o app é navegador (Chrome, WebAPK, Samsung, Firefox, Edge, Brave), no máximo 1 vez a cada 5 s faz `GET /api/teclado` (`Authorization: Teclado <token>`) → `{lingua, ate, agora}`. Só aplica aviso NOVO ((lingua, ate) ≠ `ultimo_aplicado`) e com menos de 2 h (relógio do servidor) — então troca manual do aluno é respeitada até o próximo exercício. pt/en → PT; ja → último modo japonês usado (`Entrada.ultimoJapones`: あ ou かな); zh → 中. Também grava `escrita_lingua` (JA/ZH) do quadro de escrita. Aviso escrito (faixa `Aviso`, ver "Avisos e histórico de ordem"): "Exercício em japonês: teclado あ". 401 = desconectado pelo site → apaga o token.
 - O site avisa a língua em `users/{uid}.tecladoLingua` (ExerciseEngine, só para quem tem `tecladoAparelhos > 0`, só quando muda): passo 2 (tradução) = pt, senão a língua do módulo.
 - "Desconectar este celular" apaga o token e chama `{op:'sair'}` (o site tira o aparelho da lista).
 - Teste no emulador: `next dev` no PC + `adb reverse tcp:3000 tcp:3000` + endereço `http://localhost:3000` no campo "Versão de teste" (10.0.2.2 não alcançou o next dev; só o debug aceita http e mudar o endereço). Usar uid FALSO criado pelo Firebase Admin e apagar no fim.
@@ -208,6 +209,13 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - `./gradlew :app:assembleDebug` gera `app/build/outputs/apk/debug/app-debug.apk`.
 - Se o Rust falhar com "Acesso negado (os error 5)": provavelmente o antivírus travou um arquivo. Rodar o `cargo rustc` de `lib/native/src/main/rust` uma vez por alvo (o comando aparece no log) e compilar de novo.
 - Sempre `./gradlew --stop` ao final.
+
+## Avisos e histórico de ordem (Teclado 0.0.25)
+- Toast NÃO aparece quando o sistema bloqueia as notificações do app (logcat: "Suppressing toast ... by user request"). Por isso todo aviso usa `aviso/Aviso.kt`: `Aviso.mostrar(texto, longo)` → faixa escura no alto do teclado (`FaixaAviso`, em `ImeWindow`), 17 sp, liveRegion, some em 2,5 s (4,5 s se longo), sem toque. Não voltar a usar Toast.
+- `OrdemTracos.julgar` devolve `null` quando NÃO julga (sem gabarito, contagem diferente, forma longe) e lista vazia quando a ordem está certa — não confundir os dois.
+- `escrita/HistoricoOrdem.kt` (teste `HistoricoOrdemTest`): por caractere (`"ZH:人"`), as últimas 3 avaliações ("C"/"E") nas prefs `aguiarsensei_escrita_hist`, só no celular. O julgamento fica PENDENTE e só é gravado quando o aluno escreve o próximo caractere ou fecha o painel (`assentar`); trocar o candidato refaz o julgamento para o escolhido. Ao entrar em revisão (2 "E" em 3) e com dicas ligadas: aviso "Ordem dos traços de X: diferente em 2 das últimas 3 vezes. Vale revisar."
+- Interruptor "💡 Dicas: sim/não" (`escrita_dicas`, padrão sim): fica na faixa de candidatos quando o quadro está vazio (no canto do quadro ocupava espaço demais). Desligado: sem mini-animação e sem aviso, mas o histórico continua.
+- Problemas conhecidos: os botões do canto do quadro (FlowRow) engolem traços que começam perto deles em quadros pequenos; 十 sintético (adb) é lido como "+"/"t" pelo ML Kit — testar com 人.
 
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).

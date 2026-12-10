@@ -69,10 +69,16 @@ object OrdemTracos {
     fun gabarito(lingua: Lingua, c: String): List<List<P>>? = gabaritos[lingua]?.get(c)
 
     /** Dicas para o caractere [c] escrito com [tracos]; lista vazia = nada a dizer. */
-    fun dicas(lingua: Lingua, c: String, tracos: List<List<Ponto>>): List<Dica> {
-        val ref = gabarito(lingua, c) ?: return emptyList()
+    fun dicas(lingua: Lingua, c: String, tracos: List<List<Ponto>>): List<Dica> = julgar(lingua, c, tracos).orEmpty()
+
+    /**
+     * Como [dicas], mas separa "não deu para julgar" (null: sem gabarito, contagem de traços
+     * diferente, forma longe) de "julgado" (lista vazia = aprovado). Usado no histórico.
+     */
+    fun julgar(lingua: Lingua, c: String, tracos: List<List<Ponto>>): List<Dica>? {
+        val ref = gabarito(lingua, c) ?: return null
         val alts = synchronized(this) { aceitas?.get("${lingua.name}:$c") ?: aceitas?.get(c) }.orEmpty()
-        return verificar(tracos.map { t -> t.map { P(it.x, it.y) } }, ref, alts)
+        return verificarOuNulo(tracos.map { t -> t.map { P(it.x, it.y) } }, ref, alts)
     }
 
     fun lerGabaritos(linhas: Sequence<String>): Map<String, List<List<P>>> = linhas
@@ -109,21 +115,25 @@ object OrdemTracos {
      * (ex.: ね/れ/わ com a horizontal curta antes da vertical). Por prudência a união
      * precisa encaixar bem (custo ≤ [FORMA_JUNTA]) e a direção do traço unido não é julgada.
      */
-    fun verificar(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>> = emptyList()): List<Dica> {
+    fun verificar(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>> = emptyList()): List<Dica> =
+        verificarOuNulo(aluno, ref, alternativas).orEmpty()
+
+    /** null = não dá para opinar; lista vazia = aprovado. */
+    fun verificarOuNulo(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>> = emptyList()): List<Dica>? {
         if (aluno.size == ref.size + 1 && ref.isNotEmpty()) return verificarComJuncao(aluno, ref, alternativas)
-        return avaliar(aluno, ref, alternativas, semDirecao = -1)?.second.orEmpty()
+        return avaliar(aluno, ref, alternativas, semDirecao = -1)?.second
     }
 
-    private fun verificarComJuncao(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>>): List<Dica> {
-        if (aluno.any { it.isEmpty() }) return emptyList()
+    private fun verificarComJuncao(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>>): List<Dica>? {
+        if (aluno.any { it.isEmpty() }) return null
         var melhor: Triple<Int, Int, Pair<Float, List<Dica>>>? = null
         for (i in aluno.indices) for (j in i + 1 until aluno.size) {
             val unido = aluno.filterIndexed { k, _ -> k != j }.mapIndexed { k, t -> if (k == i) aluno[i] + aluno[j] else t }
             val r = avaliar(unido, ref, alternativas, semDirecao = i) ?: continue
             if (melhor == null || r.first < melhor.third.first) melhor = Triple(i, j, r)
         }
-        val (_, j, r) = melhor ?: return emptyList()
-        if (r.first > FORMA_JUNTA) return emptyList()
+        val (_, j, r) = melhor ?: return null
+        if (r.first > FORMA_JUNTA) return null
         // Volta a numeração para os traços como o aluno os escreveu (o j some da lista unida).
         fun original(n1: Int): Int = (n1 - 1).let { k -> if (k < j) k else k + 1 } + 1
         return r.second.map { d -> if (d is Dica.Ordem) Dica.Ordem(d.fora.map { original(it.first) to it.second }) else d }

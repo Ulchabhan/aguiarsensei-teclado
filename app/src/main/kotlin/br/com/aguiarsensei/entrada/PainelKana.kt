@@ -17,7 +17,6 @@ package br.com.aguiarsensei.entrada
 
 import android.content.Context
 import android.os.SystemClock
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -198,7 +197,7 @@ fun PainelKana(modifier: Modifier = Modifier) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 TeclaAcao("ABC", "Voltar ao teclado de letras", tamanho = 17.sp) {
                     Entrada.trocar(context.applicationContext, Modo.PT)
-                    Toast.makeText(context, "Digitação: ${Modo.PT.nome}", Toast.LENGTH_SHORT).show()
+                    br.com.aguiarsensei.aviso.Aviso.mostrar("Digitação: ${Modo.PT.nome}")
                 }
                 TeclaAcao("゛゜小", "Muda o último kana: つ, っ, づ; は, ば, ぱ; や, ゃ", tamanho = 18.sp) { variante() }
                 TeclaFlick(Flick.WA, dicas) { d -> soltar(Flick.WA, d) }

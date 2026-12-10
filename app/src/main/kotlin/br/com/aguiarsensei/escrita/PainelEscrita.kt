@@ -22,6 +22,7 @@ package br.com.aguiarsensei.escrita
  */
 
 import android.content.Context
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -64,6 +65,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
@@ -102,6 +106,7 @@ private const val CHAVE_LINGUA = "escrita_lingua"
 private const val CHAVE_AUTO = "escrita_auto_ms"
 private const val CHAVE_CHEIA = "escrita_tela_cheia"
 private const val CHAVE_TRACO = "escrita_traco_dp"
+private const val CHAVE_DICAS = "escrita_dicas"
 private const val PAUSA_MS = 400L
 
 /** Tempos do modo automático (0 = desligado), com o rótulo escrito por extenso. */
@@ -122,6 +127,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     var autoMs by remember { mutableLongStateOf(prefs.getLong(CHAVE_AUTO, 0L)) }
     var telaCheia by remember { mutableStateOf(prefs.getBoolean(CHAVE_CHEIA, false)) }
     var tracoDp by remember { mutableStateOf(prefs.getFloat(CHAVE_TRACO, 5f)) }
+    var dicasLigadas by remember { mutableStateOf(prefs.getBoolean(CHAVE_DICAS, true)) }
     val estados by Reconhecedor.estado.collectAsState()
     val estado = estados[lingua]
     LaunchedEffect(lingua) {
@@ -146,15 +152,33 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
 
     val escopo = rememberCoroutineScope()
 
+    // Resultado do último caractere, guardado no histórico só quando ele "assenta" (o aluno
+    // escreve o próximo ou fecha o quadro). Se trocar pelo outro palpite, vale o novo.
+    var pendente by remember { mutableStateOf<Triple<Lingua, String, Boolean>?>(null) }
+
+    fun assentar() {
+        val p = pendente ?: return
+        pendente = null
+        val entrou = HistoricoOrdem.registrar(context.applicationContext, p.first, p.second, p.third)
+        if (entrou && dicasLigadas) {
+            br.com.aguiarsensei.aviso.Aviso.mostrar("Ordem dos traços de ${p.second}: diferente em 2 das últimas 3 vezes. Vale revisar.", longo = true)
+        }
+    }
+    DisposableEffect(Unit) { onDispose { assentar() } }
+
     /** Confere a ordem fora da linha da tela (com traço partido testa vários pares). */
     fun conferirOrdem(caractere: String) {
         val tr = ultimosTracos
         val lg = lingua
+        pendente = null
         escopo.launch {
-            val d = withContext(Dispatchers.Default) { OrdemTracos.dicas(lg, caractere, tr) }
+            val d = withContext(Dispatchers.Default) { OrdemTracos.julgar(lg, caractere, tr) }
             // Só vale se o aluno não escreveu nem trocou nada nesse meio-tempo.
-            if (ultimo == caractere && ultimosTracos === tr && d.isNotEmpty()) {
-                dicas = d; vendoDica = true; dicaVez++
+            if (ultimo == caractere && ultimosTracos === tr) {
+                if (d != null) pendente = Triple(lg, caractere, d.isNotEmpty())
+                if (dicasLigadas && !d.isNullOrEmpty()) {
+                    dicas = d; vendoDica = true; dicaVez++
+                }
             }
         }
     }
@@ -169,6 +193,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 
     fun escrever(texto: String, palpites: List<String>) {
+        assentar() // o caractere anterior ficou: vai para o histórico
         imeController.updateStateBlocking { emitText(texto.asK3String()) }
         ultimo = texto
         trocaveis = palpites
@@ -285,6 +310,39 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         else -> "Reconhecendo…"
                     }
                     SnyggText(elementName = FlorisImeUi.SmartbarCandidateWordText.elementName, modifier = Modifier.padding(horizontal = 12.dp), text = aviso)
+                    // Interruptor das dicas de ordem: aqui na faixa (quadro vazio), para não tomar espaço do quadro.
+                    if (tracos.isEmpty()) {
+                        val rotulo = if (dicasLigadas) "💡 Dicas: sim" else "💡 Dicas: não"
+                        SnyggBox(
+                            elementName = FlorisImeUi.SmartbarCandidateWord.elementName,
+                            modifier = Modifier
+                                .padding(vertical = 4.dp)
+                                .fillMaxHeight()
+                                .border(1.5.dp, Color.Gray.copy(alpha = 0.6f), RoundedCornerShape(10.dp)),
+                            clickAndSemanticsModifier = Modifier
+                                .clickable(role = Role.Button) {
+                                    dicasLigadas = !dicasLigadas
+                                    prefs.edit().putBoolean(CHAVE_DICAS, dicasLigadas).apply()
+                                    if (!dicasLigadas) { dicas = emptyList(); vendoDica = false }
+                                }
+                                .semantics {
+                                    contentDescription = if (dicasLigadas) {
+                                        "Dicas de ordem dos traços ligadas. Toque para desligar"
+                                    } else {
+                                        "Dicas de ordem dos traços desligadas. Toque para ligar"
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = rotulo,
+                                color = LocalContentColor.current,
+                                fontSize = 15.sp,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
