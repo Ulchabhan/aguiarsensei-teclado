@@ -3,6 +3,98 @@
 Teclado Android (IME) para os alunos do Prof. Luan Aguiar: português (BR), inglês, japonês e chinês num só teclado.
 Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Responda sempre em **português**.
 
+## Checklist obrigatório em TODA tarefa que mude o teclado
+
+Antes do relatório final, passar pelos três itens e **dizer no relatório o que foi feito em cada um**, inclusive "não se aplica, porque…".
+
+### 1. Desempenho — ponderar se vale medir
+Vale medir quando a mudança:
+- roda **a cada tecla**: `Entrada.tecla`, sugestões, `emit()`;
+- roda a cada traço da escrita: reconhecimento, `OrdemTracos`;
+- carrega dicionário/modelo;
+- faz chamada de rede: `/api/teclado` e download de modelo do ML Kit;
+- anima algo;
+- aumenta o APK.
+
+Como medir:
+- **Teste de tempo** no PC, no estilo do `rapido` de `PalavrasTest`. Metas: menos de 5 ms por tecla/sugestão e menos de 10 ms por traço.
+- **Tamanho do APK** antes/depois. Assets novos: dizer quantos KB/MB.
+- **No aparelho:** digitar rápido no emulador e/ou no celular e olhar travadas (`adb logcat` "Skipped frames"). Trabalho pesado sempre fora da linha da tela (`Dispatchers.Default`/`IO`). Dicionários carregados uma vez, em segundo plano.
+- **Rede/Firestore:** contar as chamadas por ação do aluno e estimar o custo para N alunos. Throttle obrigatório (hoje: 1 consulta a cada 5 s). Nunca consultar a cada tecla.
+- Respeitar a economia de bateria: nada de laço/timer rodando com o teclado fechado.
+
+### 2. Segurança e privacidade
+- **O que o aluno digita ou escreve nunca sai do celular.** Para a internet só vão: código de conexão, token do aparelho, pergunta "qual a língua agora?" e downloads de modelos/dicionários. Nada de log de teclas, nem em `flog`/logcat de produção.
+- Campos de **senha**, modo anônimo e `flagTextNoSuggestions`: sem sugestões, sem aprendizado e sem consulta ao site.
+- **Tokens e segredos:**
+  - token do aparelho só em SharedPreferences privadas, fora do backup (`backup_rules.xml`/`data_extraction_rules`);
+  - nenhuma chave de servidor, keystore ou `google-services.json` com segredo no repositório;
+  - endereço de servidor configurável e `http` só no build **debug**.
+- **Rede:** só HTTPS em produção. Tratar erro e tempo esgotado com mensagem em palavras, sem travar o teclado.
+- **Firestore e rotas do site:** qualquer campo ou coleção nova vale pelo **CLAUDE.md do site**. As regras vão **inteiras**, a partir de `../Aguiarsensei/docs/firestore-regras.rules`, com onde colar e como testar no Rules Playground. Rotas novas validam token e entrada e têm freio contra abuso.
+- **Licenças:** conferir a licença de todo dicionário, modelo ou código adicionado. Registrar em `assets/aguiarsensei/licencas/` e na seção "Decisões".
+- **Links/intents** (`aguiarteclado://…`): só preenchem; a ação exige toque do aluno.
+- Se não houver implicação de segurança, dizer isso em uma linha.
+
+### 3. Coesão — testar a relação com o resto
+- **Onde mais é usado** (grep): `Entrada` e modos (PT/あ/かな/中/pīn), `BotaoModo`, `AtalhosModo`, `SugestoesPalavras`, Smartbar/`NlpManager`, `PainelEscrita`, `PainelKana`, `ImeController.emit`/`emitCompletion`, troca automática (`site/`).
+- **Os modos continuam funcionando** depois da mudança: PT/EN, あ (romaji), かな (flick), 中 (pinyin), pīn (tons), escrita à mão ja/zh e a barra de espaço com o nome do modo.
+- **O site:** se mexer no formato de `/api/teclado` ou em `tecladoLingua`, o lado do site tem de continuar compatível com versões antigas do teclado instaladas.
+- **Acessibilidade e público mais velho:**
+  - alvos de toque ≥ 44 dp (botões principais 48–64);
+  - nunca informação só por cor;
+  - estados e avisos escritos em palavras;
+  - `contentDescription` nos botões só com símbolo;
+  - funcionar com tema **claro e escuro** e com **fonte grande** do sistema.
+- **Testes:**
+  - `:app:testDebugUnitTest --tests "br.com.aguiarsensei.*"` (todos verdes; regra nova → teste novo, lógica pura fora do Android);
+  - `:app:assembleDebug`;
+  - teste no **emulador** tocando nas teclas (`adb input text` não passa pelo teclado) com captura de tela no scratchpad;
+  - quando possível, também no **celular**.
+- Relatar o que **não** pôde ser verificado (ex.: precisa do celular no cabo, de conta de aluno de teste ou do site publicado).
+- **Testes com o site:**
+  - a conta do professor é real; usar uid FALSO criado pelo Firebase Admin e apagar no fim;
+  - desligar servidores, emulador e `adb reverse` que foram ligados.
+
+## Roteiro (registrado em 2026-12-10)
+O plano numerado original se perdeu num resumo da conversa. Este roteiro substitui o original; marcar ✅ ao concluir.
+
+- ✅ **Fase 0 — testes:**
+  - emulador e celular;
+  - Chrome não repassa a língua do campo;
+  - "teste do 么" com 110/112 depois do desempate.
+- ✅ **Escrita à mão, parte 1:**
+  - quadro com caneta e ML Kit;
+  - verificador de ordem com dica discreta;
+  - traço partido;
+  - modo automático, tela cheia e espessura do traço.
+- ✅ **Digitação:**
+  - PT/EN com sugestões;
+  - japonês romaji e kana flick;
+  - chinês pinyin → hanzi;
+  - pinyin com tons;
+  - atalhos de iniciante.
+- ✅ **Fase 3 — ligação com o site, parte 1:** conexão por código e troca automática de língua nos exercícios.
+- ⬜ **1. Escrita à mão, parte pedagógica:**
+  - caractere com erro de ordem repetido (2 das últimas 3) vira item da página Revisar do site;
+  - interruptor para desligar a dica;
+  - medir falsos alarmes com mais amostras reais (meta < 2%);
+  - segundo motor (cnn_chinese_hw, treinar no grupo "permissive").
+- ⬜ **2. Digitação, parte 2:**
+  - conjugação de verbos japoneses;
+  - lista de frequência do chinês (Jun Da, conferir a licença);
+  - trocar de língua quando o exercício muda de etapa sem reabrir o campo.
+- ⬜ **3. Ligação com o site, parte 2:**
+  - dicionários e listas gerados por script **do site** (fonte da verdade);
+  - estilos de traço como cosmético/artefato desbloqueável (o professor define).
+- ⬜ **4. Acabamento:**
+  - tela de boas-vindas com a marca e link de privacidade próprio;
+  - nome "FlorisBoard" nas outras línguas.
+- ⬜ **5. Distribuição:**
+  - um aluno de teste (build beta);
+  - Play Store;
+  - iOS por último.
+
 ## Decisões já tomadas
 - Repositório separado do site; os dois são abertos juntos pelo `../aguiarsensei.code-workspace`.
 - Base prevista: fork do **FlorisBoard** (Apache 2.0, Kotlin). Conferir a licença de todo motor ou dicionário que for adicionado (kanji, pinyin, escrita à mão).
@@ -45,7 +137,8 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
 - **Privacidade**: o que for digitado nunca sai do celular. Nada de log de teclas. Sem aprendizado nem sugestões em campos de senha. A internet serve só para sincronizar perfil e temas.
 - Público mais velho: teclas grandes, nunca informação só por cor, textos claros.
 - Chaves e segredos nunca entram no repositório (`google-services.json` só se a configuração do Firebase permitir; nada de chave de servidor).
-- Firestore: as regras ficam no Console do Firebase. Qualquer leitura ou escrita nova vem com o trecho de regra pronto para colar (mesmo padrão do CLAUDE.md do site).
+- Firestore: as regras ficam no Console do Firebase. Qualquer leitura ou escrita nova vem com as regras INTEIRAS reescritas a partir de `../Aguiarsensei/docs/firestore-regras.rules` (mesmo padrão do CLAUDE.md do site).
+- Ferramentas: priorizar as skills e conectores ligados ao Claude (ex.: `web-design-guidelines` para revisar UI), como no site; dizer no relatório qual foi usada ou por que nenhuma servia.
 
 ## Resultados da Fase 0
 - 2026-12-10: o Chrome (Android 17, emulador) **não** repassa o `lang` do campo ao teclado. `hintLocales` chega null em `input`/`textarea`/`contenteditable` com `lang`, e também com `div lang`. Só chegam o `inputType` (WEB_EDIT_TEXT, AUTO_CORRECT, CAP_SENTENCES, MULTI_LINE) e o pacote `com.android.chrome`. → A troca automática pelo exercício precisa vir pela conta (Firestore: o site grava a língua do exercício atual; o teclado escuta).
@@ -117,5 +210,5 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
 - Sempre `./gradlew --stop` ao final.
 
 ## Git
-- Commit automático ao terminar cada tarefa, com mensagem `Teclado X.Y.Z - descrição`. Push só quando o professor pedir.
-- Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs ou pastas `build/`.
+- Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
+- Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.
