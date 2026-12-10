@@ -11,3 +11,15 @@ tracos-ja.txt — derivado do KanjiVG r20260714 (Ulrich Apel e colaboradores,
 
 Transformação: linha central de cada traço reamostrada em 12 pontos e normalizada
 (tools/gerar-tracos.mjs).
+
+Listas de palavras usadas nas sugestões do teclado normal
+
+palavras-pt.txt e palavras-en.txt — derivadas do FrequencyWords (Hermit Dave,
+  https://github.com/hermitdave/FrequencyWords, content/2018, a partir das legendas do
+  OpenSubtitles). Licença do conteúdo: Creative Commons Atribuição-CompartilhaIgual 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). Estes arquivos derivados são
+  distribuídos sob a mesma licença.
+Transformação: só palavras com contagem ≥ 30, só letras, sem palavrões (filtrados com a
+lista LDNOOBW, CC BY 4.0, que não vai no aplicativo), sem restos de código HTML e sem grafias
+que só diferem no acento quando são 40× mais raras; mantida a ordem de frequência
+(tools/gerar-palavras.mjs).

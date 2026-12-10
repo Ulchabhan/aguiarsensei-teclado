@@ -92,6 +92,10 @@ class ImeController(
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val breakIterators = BreakIterators()
     private val expectedContentQueue = ExpectedContentQueue()
+
+    /** Aguiar Sensei: a última coisa escrita foi uma sugestão + espaço automático. */
+    @Volatile
+    private var espacoDaSugestao = false
     private var emitInterceptor = AtomicReference<EmitInterceptor?>(null)
 
     val activeTouchModelOptions = combine<Any, TouchModelOptions>(
@@ -308,6 +312,13 @@ class ImeController(
         }
 
         override fun emit(value: K3StringOrDescriptor) {
+            // Aguiar Sensei: pontuação logo após uma sugestão ocupa o lugar do espaço automático ("você." e não "você .").
+            if (espacoDaSugestao) {
+                espacoDaSugestao = false
+                if (value in PONTUACAO_JUNTA && state.content.surroundingText.textBefore.endsWith(" ")) {
+                    emitBackspace()
+                }
+            }
             val interceptor = emitInterceptor.load()
             if (interceptor != null) {
                 interceptor.onEmit(value)
@@ -323,6 +334,7 @@ class ImeController(
         }
 
         override fun emitDescriptor(descriptor: K3Descriptor) {
+            espacoDaSugestao = false
             val windowController = FlorisImeService.windowControllerOrNull()
             when (descriptor) {
                 // TODO once k3lp supports this remove
@@ -528,6 +540,13 @@ class ImeController(
         fun emitCompletion(candidate: SuggestionCandidate): Boolean {
             val text = candidate.text.toString()
             if (text.isEmpty() || state.editor.info.isRawInputEditor) return false
+            // Aguiar Sensei: troca o pedaço de palavra antes do cursor pela sugestão e põe um espaço.
+            val antes = state.content.surroundingText.textBefore.toString()
+            val atual = br.com.aguiarsensei.palavras.Palavras.palavraAtual(antes)
+            repeat(atual.codePointCount(0, atual.length)) { emitBackspace() }
+            emitText("$text ".asK3String())
+            espacoDaSugestao = true
+            return true
 //            val content = activeContent
 //            return if (content.composing.isValid) {
 //                phantomSpace.setActive(showComposingRegion = false, candidate = candidate)
@@ -544,7 +563,6 @@ class ImeController(
 //                    updateLastCommitPosition()
 //                }
 //            }
-            return false
         }
 
         override fun switchTouchLayer(newTouchLayerId: K3LayerId) {
@@ -657,6 +675,7 @@ class ImeController(
 
     companion object {
         private val NEWLINE_SEQ = "\n".asK3String()
+        private val PONTUACAO_JUNTA = ".,!?;:".map { it.toString().asK3String() }.toSet()
     }
 }
 

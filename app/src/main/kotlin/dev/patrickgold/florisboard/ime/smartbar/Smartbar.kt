@@ -154,6 +154,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
         nlpManager.autoExpandCollapseSmartbarActions(null, inlineSuggestions)
     }
     val shouldShowInlineSuggestionsUi = AndroidVersion.ATLEAST_API30_R && inlineSuggestions.isNotEmpty()
+    br.com.aguiarsensei.palavras.SugestoesPalavras() // Aguiar Sensei: sugestões de palavras PT/EN
 
     val smartbarLayout by prefs.smartbar.layout.collectAsState()
     val flipToggles by prefs.smartbar.flipToggles.collectAsState()
