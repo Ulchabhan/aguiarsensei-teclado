@@ -6,6 +6,7 @@ package br.com.aguiarsensei.entrada
  *   JA: romaji vira hiragana enquanto digita; a barra oferece kanji (dicionário
  *       kana-kanji.txt: vocabulário do curso primeiro) e a versão em katakana.
  *   KANA: teclado de kana "flick" (PainelKana.kt) no lugar das letras; mesmas sugestões do JA.
+ *   PY: pinyin com tons, sem virar hanzi (PinyinTons.kt): ni3 → nǐ.
  *   ZH: pinyin sem tom; a barra oferece os hanzi (Pinyin.kt); espaço escolhe o 1º.
  * O botão "PT"/"あ"/"中" na barra de sugestões troca o modo; a escolha fica guardada.
  */
@@ -20,6 +21,11 @@ enum class Modo(val rotulo: String, val nome: String, val espaco: String) {
     JA("あ", "Japonês (romaji vira kana)", "日本語 · romaji"),
     KANA("かな", "Japonês (teclado de kana, deslizar)", "空白 · espaço"),
     ZH("中", "Chinês (pinyin)", "中文 · pinyin"),
+    PY("pīn", "Pinyin com tons (ni3 → nǐ)", "pīnyīn · tons"),
+    ;
+
+    /** Modos em que a barra mostra atalhos de iniciante quando não há sugestão. */
+    val temAtalhos get() = this == JA || this == ZH || this == PY
 }
 
 /** Troca de texto antes do cursor: apaga [apagar] caracteres e escreve [escrever]. */
@@ -142,6 +148,7 @@ object Entrada {
         Modo.PT -> Palavras.sugerir(antes)
         Modo.JA, Modo.KANA -> sugerirJapones(antes)
         Modo.ZH -> Pinyin.sugerir(antes)
+        Modo.PY -> emptyList()
     }
 
     /**
@@ -152,6 +159,7 @@ object Entrada {
         Modo.PT -> Palavras.palavraAtual(antes).let { Troca(it.codePointCount(0, it.length), "$texto ") }
         Modo.JA, Modo.KANA -> trechoJapones(antes, texto).let { Troca(it.codePointCount(0, it.length), texto) }
         Modo.ZH -> Pinyin.escolher(antes, texto)
+        Modo.PY -> Troca(0, texto)
     }
 
     /** Tecla digitada: null = o teclado age normalmente. */
@@ -159,6 +167,7 @@ object Entrada {
         Modo.PT, Modo.KANA -> null
         Modo.JA -> teclaJapones(antes, tecla)
         Modo.ZH -> Pinyin.tecla(antes, tecla)
+        Modo.PY -> PinyinTons.tecla(antes, tecla)
     }
 
     fun preparar(context: Context) {

@@ -74,7 +74,7 @@ fun SugestoesPalavras() {
                 }
                 // Mostra a fileira de sugestões quando há o que sugerir; senão, os botões de ação.
                 // Nos modos あ e 中 a fileira fica sempre (sem sugestão ela mostra os atalhos de iniciante).
-                val mostrar = lista.isNotEmpty() || (par != null && (par.first == Modo.JA || par.first == Modo.ZH))
+                val mostrar = lista.isNotEmpty() || (par != null && par.first.temAtalhos)
                 if (mostrar != mostrando) {
                     mostrando = mostrar
                     nlpManager.autoExpandCollapseSmartbarActions(if (mostrar) listOf(Unit) else emptyList<Unit>(), NlpInlineAutofill.suggestions.value)

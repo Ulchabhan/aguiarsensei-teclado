@@ -48,7 +48,7 @@
 
         <!-- Capital keys -->
         <key id="A" output="A"
-             longPressKeyIds="A-acute A-tilde A-caret A-grave A-umlaut at"
+             longPressKeyIds="A-acute A-tilde A-caret A-grave A-umlaut at A-charon A-caron3"
              longPressDefaultKeyId="A-acute" />
         <key id="A-umlaut" output="Ä" />
         <key id="A-grave" output="À" />
@@ -57,13 +57,14 @@
         <key id="A-tilde" output="Ã" />
         <key id="A-ring" output="Å" />
         <key id="A-charon" output="Ā" />
+        <key id="A-caron3" output="Ǎ" />
         <key id="B" output="B" />
         <key id="C" output="C" longPressKeyIds="C-cedil" longPressDefaultKeyId="C-cedil" />
         <key id="C-cedil" output="Ç" />
         <key id="D" output="D" longPressKeyIds="dollar euro pound yen cent"
              longPressDefaultKeyId="dollar" />
         <key id="E" output="E"
-             longPressKeyIds="E-acute E-caret E-grave E-umlaut"
+             longPressKeyIds="E-acute E-caret E-grave E-umlaut E-charon E-caron3"
              longPressDefaultKeyId="E-acute" />
         <key id="E-umlaut" output="Ë" />
         <key id="E-grave" output="È" />
@@ -72,11 +73,12 @@
         <key id="E-tilde" output="Ẽ" />
         <key id="E-ring" output="Ė" />
         <key id="E-charon" output="Ē" />
+        <key id="E-caron3" output="Ě" />
         <key id="F" output="F" longPressKeyIds="care-of percent permille"
              longPressDefaultKeyId="percent" />
         <key id="G" output="G" longPressKeyIds="amp" longPressDefaultKeyId="amp" />
         <key id="H" output="H" />
-        <key id="I" output="I" longPressKeyIds="I-acute I-caret I-grave I-umlaut"
+        <key id="I" output="I" longPressKeyIds="I-acute I-caret I-grave I-umlaut I-charon I-caron3"
              longPressDefaultKeyId="I-acute" />
         <key id="I-umlaut" output="Ï" />
         <key id="I-grave" output="Ì" />
@@ -84,12 +86,13 @@
         <key id="I-caret" output="Î" />
         <key id="I-tilde" output="Ĩ" />
         <key id="I-charon" output="Ī" />
+        <key id="I-caron3" output="Ǐ" />
         <key id="J" output="J" />
         <key id="K" output="K" />
         <key id="L" output="L" />
         <key id="M" output="M" />
         <key id="N" output="N" />
-        <key id="O" output="O" longPressKeyIds="O-acute O-tilde O-caret O-grave O-umlaut"
+        <key id="O" output="O" longPressKeyIds="O-acute O-tilde O-caret O-grave O-umlaut O-charon O-caron3"
              longPressDefaultKeyId="O-acute" />
         <key id="O-umlaut" output="Ö" />
         <key id="O-grave" output="Ò" />
@@ -97,6 +100,7 @@
         <key id="O-caret" output="Ô" />
         <key id="O-tilde" output="Õ" />
         <key id="O-charon" output="Ō" />
+        <key id="O-caron3" output="Ǒ" />
         <key id="P" output="P" />
         <key id="Q" output="Q" />
         <key id="R" output="R" />
@@ -106,7 +110,7 @@
         <key id="S-sharp" output="ẞ" />
         <key id="S-acute" output="Ś" />
         <key id="T" output="T" />
-        <key id="U" output="U" longPressKeyIds="U-acute U-umlaut U-caret U-grave"
+        <key id="U" output="U" longPressKeyIds="U-acute U-umlaut U-caret U-grave U-charon U-caron3"
              longPressDefaultKeyId="U-acute" />
         <key id="U-umlaut" output="Ü" />
         <key id="U-grave" output="Ù" />
@@ -115,7 +119,12 @@
         <key id="U-tilde" output="Ũ" />
         <key id="U-ring" output="Ů" />
         <key id="U-charon" output="Ū" />
-        <key id="V" output="V" />
+        <key id="U-caron3" output="Ǔ" />
+        <key id="V" output="V" longPressKeyIds="U-umlaut V-u1 V-u2 V-u3 V-u4" longPressDefaultKeyId="U-umlaut" />
+        <key id="V-u1" output="Ǖ" />
+        <key id="V-u2" output="Ǘ" />
+        <key id="V-u3" output="Ǚ" />
+        <key id="V-u4" output="Ǜ" />
         <key id="W" output="W" />
         <key id="X" output="X" />
         <key id="Y" output="Y" />
@@ -129,7 +138,7 @@
 
         <!-- Lowercase keys -->
         <key id="a" output="a"
-             longPressKeyIds="a-acute a-tilde a-caret a-grave a-umlaut at"
+             longPressKeyIds="a-acute a-tilde a-caret a-grave a-umlaut at a-charon a-caron3"
              longPressDefaultKeyId="a-acute"
              flickId="a-flicks" />
         <key id="a-umlaut" output="ä" />
@@ -139,13 +148,14 @@
         <key id="a-tilde" output="ã" />
         <key id="a-ring" output="å" />
         <key id="a-charon" output="ā" />
+        <key id="a-caron3" output="ǎ" />
         <key id="b" output="b" />
         <key id="c" output="c" longPressKeyIds="c-cedil" longPressDefaultKeyId="c-cedil" />
         <key id="c-cedil" output="ç" />
         <key id="d" output="d" longPressKeyIds="dollar euro pound yen cent"
              longPressDefaultKeyId="dollar" />
         <key id="e" output="e"
-             longPressKeyIds="e-acute e-caret e-grave e-umlaut"
+             longPressKeyIds="e-acute e-caret e-grave e-umlaut e-charon e-caron3"
              longPressDefaultKeyId="e-acute" />
         <key id="e-umlaut" output="ë" />
         <key id="e-grave" output="è" />
@@ -154,11 +164,12 @@
         <key id="e-tilde" output="ẽ" />
         <key id="e-ring" output="ė" />
         <key id="e-charon" output="ē" />
+        <key id="e-caron3" output="ě" />
         <key id="f" output="f" longPressKeyIds="percent permille care-of"
              longPressDefaultKeyId="percent" />
         <key id="g" output="g" longPressKeyIds="amp" longPressDefaultKeyId="amp" />
         <key id="h" output="h" />
-        <key id="i" output="i" longPressKeyIds="i-acute i-caret i-grave i-umlaut"
+        <key id="i" output="i" longPressKeyIds="i-acute i-caret i-grave i-umlaut i-charon i-caron3"
              longPressDefaultKeyId="i-acute" />
         <key id="i-umlaut" output="ï" />
         <key id="i-grave" output="ì" />
@@ -166,12 +177,13 @@
         <key id="i-caret" output="î" />
         <key id="i-tilde" output="ĩ" />
         <key id="i-charon" output="ī" />
+        <key id="i-caron3" output="ǐ" />
         <key id="j" output="j" />
         <key id="k" output="k" />
         <key id="l" output="l" />
         <key id="m" output="m" />
         <key id="n" output="n" />
-        <key id="o" output="o" longPressKeyIds="o-acute o-tilde o-caret o-grave o-umlaut"
+        <key id="o" output="o" longPressKeyIds="o-acute o-tilde o-caret o-grave o-umlaut o-charon o-caron3"
              longPressDefaultKeyId="o-acute" />
         <key id="o-umlaut" output="ö" />
         <key id="o-grave" output="ò" />
@@ -179,6 +191,7 @@
         <key id="o-caret" output="ô" />
         <key id="o-tilde" output="õ" />
         <key id="o-charon" output="ō" />
+        <key id="o-caron3" output="ǒ" />
         <key id="p" output="p" />
         <key id="q" output="q" />
         <key id="r" output="r" />
@@ -188,7 +201,7 @@
         <key id="s-sharp" output="ß" />
         <key id="s-acute" output="ś" />
         <key id="t" output="t" />
-        <key id="u" output="u" longPressKeyIds="u-acute u-umlaut u-caret u-grave"
+        <key id="u" output="u" longPressKeyIds="u-acute u-umlaut u-caret u-grave u-charon u-caron3"
              longPressDefaultKeyId="u-acute" />
         <key id="u-umlaut" output="ü" />
         <key id="u-grave" output="ù" />
@@ -197,7 +210,12 @@
         <key id="u-tilde" output="ũ" />
         <key id="u-ring" output="ů" />
         <key id="u-charon" output="ū" />
-        <key id="v" output="v" />
+        <key id="u-caron3" output="ǔ" />
+        <key id="v" output="v" longPressKeyIds="u-umlaut v-u1 v-u2 v-u3 v-u4" longPressDefaultKeyId="u-umlaut" />
+        <key id="v-u1" output="ǖ" />
+        <key id="v-u2" output="ǘ" />
+        <key id="v-u3" output="ǚ" />
+        <key id="v-u4" output="ǜ" />
         <key id="w" output="w" />
         <key id="x" output="x" />
         <key id="y" output="y" />

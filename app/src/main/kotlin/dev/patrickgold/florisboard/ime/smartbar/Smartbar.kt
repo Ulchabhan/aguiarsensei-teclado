@@ -152,7 +152,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
     val candidatosAtivos by nlpManager.activeCandidatesFlow.collectAsState()
     @Composable
     fun CandidatesOuAtalhos() {
-        if (candidatosAtivos.isEmpty() && (modoEntrada == br.com.aguiarsensei.entrada.Modo.JA || modoEntrada == br.com.aguiarsensei.entrada.Modo.ZH)) {
+        if (candidatosAtivos.isEmpty() && modoEntrada.temAtalhos) {
             br.com.aguiarsensei.entrada.AtalhosModo(modoEntrada)
         } else if (modoEntrada == br.com.aguiarsensei.entrada.Modo.JA) {
             Row(Modifier.fillMaxSize()) {
