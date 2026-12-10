@@ -5,6 +5,7 @@ package br.com.aguiarsensei.entrada
  *   PT: português/inglês com sugestões de palavras (br.com.aguiarsensei.palavras).
  *   JA: romaji vira hiragana enquanto digita; a barra oferece kanji (dicionário
  *       kana-kanji.txt: vocabulário do curso primeiro) e a versão em katakana.
+ *   KANA: teclado de kana "flick" (PainelKana.kt) no lugar das letras; mesmas sugestões do JA.
  *   ZH: pinyin sem tom; a barra oferece os hanzi (Pinyin.kt); espaço escolhe o 1º.
  * O botão "PT"/"あ"/"中" na barra de sugestões troca o modo; a escolha fica guardada.
  */
@@ -14,10 +15,11 @@ import br.com.aguiarsensei.palavras.Palavras
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-enum class Modo(val rotulo: String, val nome: String) {
-    PT("PT", "Português e inglês"),
-    JA("あ", "Japonês (romaji vira kana)"),
-    ZH("中", "Chinês (pinyin)"),
+enum class Modo(val rotulo: String, val nome: String, val espaco: String) {
+    PT("PT", "Português e inglês", "Português"),
+    JA("あ", "Japonês (romaji vira kana)", "日本語 · romaji"),
+    KANA("かな", "Japonês (teclado de kana, deslizar)", "空白 · espaço"),
+    ZH("中", "Chinês (pinyin)", "中文 · pinyin"),
 }
 
 /** Troca de texto antes do cursor: apaga [apagar] caracteres e escreve [escrever]. */
@@ -138,7 +140,7 @@ object Entrada {
 
     fun sugerir(antes: CharSequence): List<String> = when (_modo.value) {
         Modo.PT -> Palavras.sugerir(antes)
-        Modo.JA -> sugerirJapones(antes)
+        Modo.JA, Modo.KANA -> sugerirJapones(antes)
         Modo.ZH -> Pinyin.sugerir(antes)
     }
 
@@ -148,13 +150,13 @@ object Entrada {
      */
     fun escolher(antes: CharSequence, texto: String): Troca = when (_modo.value) {
         Modo.PT -> Palavras.palavraAtual(antes).let { Troca(it.codePointCount(0, it.length), "$texto ") }
-        Modo.JA -> trechoJapones(antes, texto).let { Troca(it.codePointCount(0, it.length), texto) }
+        Modo.JA, Modo.KANA -> trechoJapones(antes, texto).let { Troca(it.codePointCount(0, it.length), texto) }
         Modo.ZH -> Pinyin.escolher(antes, texto)
     }
 
     /** Tecla digitada: null = o teclado age normalmente. */
     fun tecla(antes: CharSequence, tecla: String): Troca? = when (_modo.value) {
-        Modo.PT -> null
+        Modo.PT, Modo.KANA -> null
         Modo.JA -> teclaJapones(antes, tecla)
         Modo.ZH -> Pinyin.tecla(antes, tecla)
     }

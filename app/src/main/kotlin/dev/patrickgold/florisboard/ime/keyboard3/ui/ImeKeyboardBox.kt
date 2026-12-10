@@ -105,17 +105,12 @@ fun ImeKeyboardBox(
 
     val spaceBarMode by prefs.keyboard.spaceBarMode.collectAsState()
     val displayLanguageNamesIn by prefs.localization.displayLanguageNamesIn.collectAsState()
-    val spaceBarDisplayOverride = remember(model, spaceBarMode, displayLanguageNamesIn) {
+    // Aguiar Sensei: a barra de espaço mostra o MODO de digitação (Português / 日本語 / 中文), não o layout.
+    val modoEntrada by br.com.aguiarsensei.entrada.Entrada.modo.collectAsState()
+    val spaceBarDisplayOverride = remember(model, spaceBarMode, displayLanguageNamesIn, modoEntrada) {
         when (spaceBarMode) {
             SpaceBarMode.NOTHING -> K3String.Empty
-            SpaceBarMode.CURRENT_LANGUAGE -> {
-                // TODO this might not be the right locale, get from new suntypes once impl
-                val locale = FlorisLocale.from(model.locales.getOrElse(0) { "en" })
-                when (displayLanguageNamesIn) {
-                    DisplayLanguageNamesIn.SYSTEM_LOCALE -> locale.displayName()
-                    DisplayLanguageNamesIn.NATIVE_LOCALE -> locale.displayName(locale)
-                }.asK3String()
-            }
+            SpaceBarMode.CURRENT_LANGUAGE -> modoEntrada.espaco.asK3String()
             SpaceBarMode.SPACE_BAR_KEY -> ImeIcons.SpaceBar
         }
     }

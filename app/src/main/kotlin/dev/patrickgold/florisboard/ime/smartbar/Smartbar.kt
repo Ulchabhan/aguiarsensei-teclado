@@ -24,6 +24,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
@@ -146,11 +147,27 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val imeController = LocalImeController.current
     val nlpManager by context.nlpManager()
+    // Aguiar Sensei: nos modos あ e 中, sem sugestão, a barra mostra atalhos para iniciantes (ー, ゛゜小, ü = v…).
+    val modoEntrada by br.com.aguiarsensei.entrada.Entrada.modo.collectAsState()
+    val candidatosAtivos by nlpManager.activeCandidatesFlow.collectAsState()
+    @Composable
+    fun CandidatesOuAtalhos() {
+        if (candidatosAtivos.isEmpty() && (modoEntrada == br.com.aguiarsensei.entrada.Modo.JA || modoEntrada == br.com.aguiarsensei.entrada.Modo.ZH)) {
+            br.com.aguiarsensei.entrada.AtalhosModo(modoEntrada)
+        } else if (modoEntrada == br.com.aguiarsensei.entrada.Modo.JA) {
+            Row(Modifier.fillMaxSize()) {
+                br.com.aguiarsensei.entrada.AtalhosModo(modoEntrada, compacto = true)
+                Box(Modifier.weight(1f).fillMaxHeight()) { CandidatesRow() }
+            }
+        } else {
+            CandidatesRow()
+        }
+    }
     val scope = rememberCoroutineScope()
 
     val imeState by imeController.activeState.collectAsState()
     val inlineSuggestions by NlpInlineAutofill.suggestions.collectAsState()
-    LaunchedEffect(inlineSuggestions) {
+    LaunchedEffect(inlineSuggestions, modoEntrada) {
         nlpManager.autoExpandCollapseSmartbarActions(null, inlineSuggestions)
     }
     val shouldShowInlineSuggestionsUi = AndroidVersion.ATLEAST_API30_R && inlineSuggestions.isNotEmpty()
@@ -232,7 +249,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                 if (shouldShowInlineSuggestionsUi) {
                     InlineSuggestionsUi(inlineSuggestions)
                 } else {
-                    CandidatesRow()
+                    CandidatesOuAtalhos()
                 }
             }
             this@CenterContent.AnimatedVisibility(
@@ -338,7 +355,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                 if (shouldShowInlineSuggestionsUi) {
                     InlineSuggestionsUi(inlineSuggestions)
                 } else {
-                    CandidatesRow()
+                    CandidatesOuAtalhos()
                 }
             }
 

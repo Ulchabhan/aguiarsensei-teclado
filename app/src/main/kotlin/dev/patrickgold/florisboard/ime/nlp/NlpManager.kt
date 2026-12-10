@@ -311,7 +311,11 @@ class NlpManager(context: Context) {
                    // menu is visible to prevent annoying UI changes
         }*/
         val isSelection = imeController.snapshotState().content.selection.isNotCollapsed()
-        val isExpanded = list1.isNullOrEmpty() && list2.isNullOrEmpty() || isSelection
+        // Aguiar Sensei: nos modos あ e 中 a fileira fica à mostra (sem sugestão ela traz os atalhos de iniciante).
+        val modoFixo = br.com.aguiarsensei.entrada.Entrada.modo.value.let {
+            it == br.com.aguiarsensei.entrada.Modo.JA || it == br.com.aguiarsensei.entrada.Modo.ZH
+        }
+        val isExpanded = (list1.isNullOrEmpty() && list2.isNullOrEmpty() && !modoFixo) || isSelection
         scope.launch {
             prefs.smartbar.sharedActionsExpandWithAnimation.set(false)
             prefs.smartbar.sharedActionsExpanded.set(isExpanded)

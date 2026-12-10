@@ -195,6 +195,7 @@ private fun ImeInnerWindow() {
     val imeState by imeController.activeState.collectAsState()
     val windowSpec by windowController.activeWindowSpec.collectAsState()
     val activeImeUiMode by remember { derivedStateOf { imeState.flags.imeUiMode } }
+    val modoEntrada by br.com.aguiarsensei.entrada.Entrada.modo.collectAsState()
 
     ProvideActualLayoutDirection {
         val layoutDirection = LocalLayoutDirection.current
@@ -230,7 +231,8 @@ private fun ImeInnerWindow() {
     ) {
         Column {
             when (activeImeUiMode) {
-                ImeUiMode.TEXT -> TextInputLayout()
+                // Aguiar Sensei: no modo "かな" o teclado de kana (flick) toma o lugar das letras.
+                ImeUiMode.TEXT -> if (modoEntrada == br.com.aguiarsensei.entrada.Modo.KANA) br.com.aguiarsensei.entrada.PainelKana() else TextInputLayout()
                 ImeUiMode.MEDIA -> ProvideActualLayoutDirection { MediaInputLayout() }
                 ImeUiMode.CLIPBOARD -> ProvideActualLayoutDirection { ClipboardInputLayout() }
                 ImeUiMode.HANDWRITING -> br.com.aguiarsensei.escrita.PainelEscrita()

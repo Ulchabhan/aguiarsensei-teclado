@@ -20,6 +20,7 @@ import dev.patrickgold.florisboard.ime.nlp.NlpInlineAutofill
 import dev.patrickgold.florisboard.nlpManager
 import kotlinx.coroutines.Dispatchers
 import br.com.aguiarsensei.entrada.Entrada
+import br.com.aguiarsensei.entrada.Modo
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -72,9 +73,11 @@ fun SugestoesPalavras() {
                     })
                 }
                 // Mostra a fileira de sugestões quando há o que sugerir; senão, os botões de ação.
-                if (lista.isNotEmpty() != mostrando) {
-                    mostrando = lista.isNotEmpty()
-                    nlpManager.autoExpandCollapseSmartbarActions(lista, NlpInlineAutofill.suggestions.value)
+                // Nos modos あ e 中 a fileira fica sempre (sem sugestão ela mostra os atalhos de iniciante).
+                val mostrar = lista.isNotEmpty() || (par != null && (par.first == Modo.JA || par.first == Modo.ZH))
+                if (mostrar != mostrando) {
+                    mostrando = mostrar
+                    nlpManager.autoExpandCollapseSmartbarActions(if (mostrar) listOf(Unit) else emptyList<Unit>(), NlpInlineAutofill.suggestions.value)
                 }
             }
     }
