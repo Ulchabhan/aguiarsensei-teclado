@@ -24,7 +24,7 @@ Como medir:
 - Respeitar a economia de bateria: nada de laço/timer rodando com o teclado fechado.
 
 ### 2. Segurança e privacidade
-- **O que o aluno digita ou escreve nunca sai do celular.** Para a internet só vão: código de conexão, token do aparelho, pergunta "qual a língua agora?" e downloads de modelos/dicionários. Nada de log de teclas, nem em `flog`/logcat de produção.
+- **O que o aluno digita ou escreve nunca sai do celular.** Para a internet só vão: código de conexão, token do aparelho, pergunta "qual a língua agora?", UM kanji/hanzi cuja ordem dos traços saiu errada 2 em 3 vezes (para a página Revisar — exceção aprovada pelo professor em 2026-12-10, nunca o texto escrito) e downloads de modelos/dicionários. Nada de log de teclas, nem em `flog`/logcat de produção.
 - Campos de **senha**, modo anônimo e `flagTextNoSuggestions`: sem sugestões, sem aprendizado e sem consulta ao site.
 - **Tokens e segredos:**
   - token do aparelho só em SharedPreferences privadas, fora do backup (`backup_rules.xml`/`data_extraction_rules`);
@@ -78,7 +78,7 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - ⬜ **1. Escrita à mão, parte pedagógica:**
   - ✅ histórico no celular: caractere com erro de ordem em 2 das últimas 3 vezes → aviso "Vale revisar" (0.0.25);
   - ✅ interruptor "💡 Dicas: sim/não" (0.0.25);
-  - ⬜ mandar esses caracteres para a página Revisar do site (depende de decisão do professor sobre privacidade: só o caractere e o fato de a ordem estar errada);
+  - ✅ kanji/hanzi marcado vai para a página Revisar do site (Teclado 0.0.26 + site 1.5.32; decidido pelo professor em 2026-12-10: só o caractere e a língua);
   - medir falsos alarmes com mais amostras reais (meta < 2%);
   - segundo motor (cnn_chinese_hw, treinar no grupo "permissive").
 - ⬜ **2. Digitação, parte 2:**
@@ -216,6 +216,7 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - `escrita/HistoricoOrdem.kt` (teste `HistoricoOrdemTest`): por caractere (`"ZH:人"`), as últimas 3 avaliações ("C"/"E") nas prefs `aguiarsensei_escrita_hist`, só no celular. O julgamento fica PENDENTE e só é gravado quando o aluno escreve o próximo caractere ou fecha o painel (`assentar`); trocar o candidato refaz o julgamento para o escolhido. Ao entrar em revisão (2 "E" em 3) e com dicas ligadas: aviso "Ordem dos traços de X: diferente em 2 das últimas 3 vezes. Vale revisar."
 - Interruptor "💡 Dicas: sim/não" (`escrita_dicas`, padrão sim): fica na faixa de candidatos quando o quadro está vazio (no canto do quadro ocupava espaço demais). Desligado: sem mini-animação e sem aviso, mas o histórico continua.
 - Problemas conhecidos: os botões do canto do quadro (FlowRow) engolem traços que começam perto deles em quadros pequenos; 十 sintético (adb) é lido como "+"/"t" pelo ML Kit — testar com 人.
+- Envio para a página Revisar (Teclado 0.0.26): ao ENTRAR em revisão, se conectado e for kanji/hanzi (`site/FilaOrdem.kt`, teste `FilaOrdemTest`; kana fica só no celular), o item "ja:書"/"zh:人" vai para a fila `fila_ordem` (prefs do site, máx. 50) e `Site.enviarOrdem` manda `POST /api/teclado {op:"ordem", lingua, caractere}`. Sem rede/429/500: fica na fila e tenta de novo ao abrir um campo; 200/400: sai da fila; 401: apaga token e fila. No site: `users/{uid}/kanji_progress|hanzi_progress/{c}` ganha `ordemTracos {vezes, ate}` e fica vencido agora; o cartão da revisão avisa "Veio do teclado" e mostra a ordem certa na resposta (some depois de revisado). Limite no servidor: 30/h por aparelho; o mesmo caractere ainda pendente só é regravado após 6 h. Mesmo com "Dicas: não" o envio acontece (só o aviso some). Esta é a ÚNICA exceção a "nada do que é digitado sai do celular".
 
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).

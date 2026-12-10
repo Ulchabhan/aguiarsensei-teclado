@@ -160,8 +160,13 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         val p = pendente ?: return
         pendente = null
         val entrou = HistoricoOrdem.registrar(context.applicationContext, p.first, p.second, p.third)
-        if (entrou && dicasLigadas) {
-            br.com.aguiarsensei.aviso.Aviso.mostrar("Ordem dos traços de ${p.second}: diferente em 2 das últimas 3 vezes. Vale revisar.", longo = true)
+        if (!entrou) return
+        // Conectado ao site: o caractere (só ele) vai para a página Revisar.
+        val lg = if (p.first == Lingua.JA) "ja" else "zh"
+        val foi = br.com.aguiarsensei.site.Site.enviarOrdem(context, lg, p.second)
+        if (dicasLigadas) {
+            val fim = if (foi) " Vai para a página Revisar do site." else " Vale revisar."
+            br.com.aguiarsensei.aviso.Aviso.mostrar("Ordem dos traços de ${p.second}: diferente em 2 das últimas 3 vezes.$fim", longo = true)
         }
     }
     DisposableEffect(Unit) { onDispose { assentar() } }

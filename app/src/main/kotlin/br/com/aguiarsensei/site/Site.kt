@@ -25,7 +25,9 @@ import java.net.URL
  * só "em que língua é o exercício agora?" e troca o modo sozinho.
  *
  * PRIVACIDADE: nada do que é digitado sai do celular. As únicas chamadas são
- * parear (o código), consultar (sem corpo) e sair. O token fica nas preferências
+ * parear (o código), consultar (sem corpo), sair e "ordem" (só UM kanji/hanzi cuja
+ * ordem dos traços saiu errada 2 das últimas 3 vezes — vai para a página Revisar;
+ * decidido pelo professor em 2026-12-10). O token fica nas preferências
  * privadas do app (fora do backup).
  */
 object Site {
@@ -103,7 +105,7 @@ object Site {
     /** Esquece o token aqui e avisa o site (se der) para tirar o aparelho da lista. */
     suspend fun desconectar(ctx: Context) = withContext(Dispatchers.IO) {
         val token = prefs(ctx).getString("token", null)
-        prefs(ctx).edit().remove("token").remove("nome").remove("ultimo_aplicado").apply()
+        prefs(ctx).edit().remove("token").remove("nome").remove("ultimo_aplicado").remove(FILA).apply()
         if (token != null) runCatching { chamar(ctx, "POST", JSONObject().put("op", "sair"), token) }
     }
 
@@ -113,6 +115,7 @@ object Site {
      */
     fun aoAbrirCampo(ctx: Context, pacote: String?) {
         val app = ctx.applicationContext
+        esvaziarFila(app) // o que ficou sem enviar por falta de rede
         if (!TrocaAutomatica.ehNavegador(pacote)) return
         val token = prefs(app).getString("token", null) ?: return
         val agora = System.currentTimeMillis()
@@ -122,7 +125,7 @@ object Site {
             val r = runCatching { chamar(app, "GET", null, token) }.getOrNull() ?: return@launch
             if (r.status == 401) {
                 // Desconectado pelo site: esquece o token (a tela "Conectar ao site" mostra isso).
-                prefs(app).edit().remove("token").remove("ultimo_aplicado").putBoolean("removido_pelo_site", true).apply()
+                prefs(app).edit().remove("token").remove("ultimo_aplicado").remove(FILA).putBoolean("removido_pelo_site", true).apply()
                 return@launch
             }
             val j = r.json ?: return@launch
@@ -150,6 +153,63 @@ object Site {
         Entrada.trocar(ctx, d.modo)
         br.com.aguiarsensei.aviso.Aviso.mostrar(TrocaAutomatica.aviso(d.lingua, d.modo))
     }
+
+    // ── Ordem dos traços → página Revisar do site ────────────────────────────
+    private const val FILA = "fila_ordem"
+    private val travaFila = Any()
+    @Volatile private var enviando = false
+
+    private fun lerFila(ctx: Context): List<String> =
+        prefs(ctx).getString(FILA, null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+
+    private fun gravarFila(ctx: Context, fila: List<String>) {
+        prefs(ctx).edit().apply { if (fila.isEmpty()) remove(FILA) else putString(FILA, fila.joinToString("\n")) }.apply()
+    }
+
+    /**
+     * Caractere que o HistoricoOrdem acabou de marcar para revisar. Só vai se o teclado
+     * estiver conectado e for kanji/hanzi; vai SÓ o caractere e a língua. Devolve true se
+     * entrou na fila (para o aviso dizer "foi para a página Revisar").
+     */
+    fun enviarOrdem(ctx: Context, lingua: String, caractere: String): Boolean {
+        val app = ctx.applicationContext
+        if (!conectado(app)) return false
+        val item = FilaOrdem.item(lingua, caractere) ?: return false
+        synchronized(travaFila) { gravarFila(app, FilaOrdem.adicionar(lerFila(app), item)) }
+        esvaziarFila(app)
+        return true
+    }
+
+    /** Manda o que estiver na fila. O que falhar por rede fica para a próxima vez. */
+    private fun esvaziarFila(app: Context) {
+        if (enviando) return
+        val token = prefs(app).getString("token", null) ?: return
+        if (lerFila(app).isEmpty()) return
+        enviando = true
+        escopo.launch {
+            try {
+                for (item in lerFila(app)) {
+                    val (lg, c) = FilaOrdem.separar(item) ?: run { tirar(app, item); null } ?: continue
+                    val corpo = JSONObject().put("op", "ordem").put("lingua", lg).put("caractere", c)
+                    val r = runCatching { chamar(app, "POST", corpo, token) }.getOrNull() ?: break // sem rede
+                    when {
+                        r.status == 401 -> {
+                            prefs(app).edit().remove("token").remove("ultimo_aplicado").remove(FILA)
+                                .putBoolean("removido_pelo_site", true).apply()
+                            break
+                        }
+                        r.status == 200 || r.status == 400 -> tirar(app, item) // 400 = nunca vai passar
+                        else -> break // 429/500: tenta depois
+                    }
+                }
+            } finally {
+                enviando = false
+            }
+        }
+    }
+
+    private fun tirar(app: Context, item: String) =
+        synchronized(travaFila) { gravarFila(app, lerFila(app).filter { it != item }) }
 
     fun removidoPeloSite(ctx: Context): Boolean = prefs(ctx).getBoolean("removido_pelo_site", false)
     fun limparAvisoRemovido(ctx: Context) = prefs(ctx).edit().remove("removido_pelo_site").apply()
