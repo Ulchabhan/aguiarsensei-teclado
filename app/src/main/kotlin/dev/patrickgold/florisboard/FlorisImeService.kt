@@ -364,6 +364,15 @@ class FlorisImeService : LifecycleInputMethodService() {
         flogInfo { "info=${info?.debugSummarize()} restarting=$restarting" }
         super.onStartInputView(info, restarting)
         if (info == null) return
+        // Aguiar Sensei (Fase 0): o campo informa o idioma? Só metadados do campo, nunca o texto.
+        if (BuildConfig.DEBUG) {
+            android.util.Log.i(
+                "AguiarHint",
+                "pkg=${info.packageName} hintLocales=${info.hintLocales?.toLanguageTags()} " +
+                    "inputType=0x${Integer.toHexString(info.inputType)} privateImeOptions=${info.privateImeOptions} " +
+                    "hint=${info.hintText} extrasKeys=${info.extras?.keySet()}",
+            )
+        }
         currentInputConnection?.requestCursorUpdates(ImeEditor.CURSOR_UPDATES)
         val ic = WeakReference(currentInputConnection)
         val editorInfo = FlorisEditorInfo.wrap(info)
