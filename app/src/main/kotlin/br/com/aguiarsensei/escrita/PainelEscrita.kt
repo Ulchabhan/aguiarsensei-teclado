@@ -16,9 +16,9 @@ package br.com.aguiarsensei.escrita
  * Tela cheia (botão "⛶"): o quadro ocupa a maior parte da tela.
  *
  * Dica de ordem dos traços ([OrdemTracos]): quando o caractere escrito tem ordem ou
- * direção claramente diferente do gabarito, a animação da ordem sugerida toca sozinha
- * no quadro, destacando o traço errado, e some no próximo toque; "💡" na faixa repete.
- * Nunca bloqueia nem apaga nada.
+ * direção claramente diferente do gabarito, um quadradinho no canto do quadro aparece
+ * devagar, refaz o caractere certo com o traço errado em destaque e some sozinho (não
+ * recebe toque). "💡" na faixa repete. Nunca bloqueia nem apaga nada.
  */
 
 import android.content.Context
@@ -31,7 +31,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -40,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -59,13 +59,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -150,7 +151,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         trocaveis = palpites
         ultimosTracos = tracos.toList()
         dicas = OrdemTracos.dicas(lingua, texto, ultimosTracos)
-        vendoDica = dicas.isNotEmpty() // mostra sozinha; some no próximo toque no quadro
+        vendoDica = dicas.isNotEmpty() // aparece sozinha no canto e some sozinha
         if (vendoDica) dicaVez++
         limparQuadro()
     }
@@ -281,7 +282,6 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         atual.clear()
                         atual.add(Ponto(down.position.x, down.position.y, System.currentTimeMillis()))
                         down.consume()
-                        vendoDica = false
                         versao++ // cancela um reconhecimento/escrita automática pendente enquanto escreve
                         while (true) {
                             val ev = awaitPointerEvent()
@@ -313,7 +313,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             }
             val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
             if (vendoDica && gabarito != null) {
-                DicaNoQuadro(ultimo!!, gabarito, dicas, espessura, dicaVez)
+                DicaMini(
+                    ultimo!!, gabarito, dicas, dicaVez,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = if (telaCheia) 44.dp else 8.dp),
+                ) { vendoDica = false }
             }
             if (telaCheia) {
                 Text(
@@ -436,90 +439,74 @@ internal fun textoDica(caractere: String, dicas: List<Dica>): String {
     return "$caractere — " + partes.joinToString(" ")
 }
 
+/** Cor de destaque do traço errado (laranja-avermelhado legível no tema claro e no escuro). */
+private val COR_DESTAQUE = Color(0xFFE4572E)
+
 /**
- * Mostra, por cima do quadro, a ordem sugerida: cada traço do gabarito aparece na
- * sua vez, com o número e um ponto no começo. O traço que o aluno errou fica mais
- * grosso, com o número num círculo, uma seta no fim e mais tempo na animação; o
- * texto diz qual é. A cor nunca é a única informação. Some quando o aluno toca no
- * quadro (para escrever o próximo); a faixa "💡" repete a animação.
+ * Dica mini, flutuando no canto direito do quadro: aparece devagar, refaz o caractere
+ * na ordem certa (o traço errado em cor de destaque E mais grosso, com o ponto de
+ * início — nunca só cor) e some sozinha. Não recebe toque: o aluno continua
+ * escrevendo por cima sem perder o fio. Para leitor de tela, o texto vai na descrição.
  */
 @Composable
-private fun DicaNoQuadro(caractere: String, gabarito: List<List<P>>, dicas: List<Dica>, espessura: Float, vez: Int) {
+private fun DicaMini(
+    caractere: String,
+    gabarito: List<List<P>>,
+    dicas: List<Dica>,
+    vez: Int,
+    modifier: Modifier = Modifier,
+    aoTerminar: () -> Unit,
+) {
     val cor = LocalContentColor.current
     val errados = tracosErrados(dicas)
-    // Peso de tempo: o traço errado demora o dobro para chamar a atenção sem alarde.
-    val pesos = gabarito.indices.map { if ((it + 1) in errados) 2f else 1f }
+    val pesos = gabarito.indices.map { if ((it + 1) in errados) 2.5f else 1f }
     val inicios = pesos.runningFold(0f) { a, b -> a + b }
     val total = inicios.last()
+    val opacidade = remember(vez) { Animatable(0f) }
     val progresso = remember(vez) { Animatable(0f) }
     LaunchedEffect(vez) {
-        progresso.snapTo(0f)
-        progresso.animateTo(total, tween(durationMillis = (total * 550).toInt(), easing = LinearEasing))
+        opacidade.animateTo(1f, tween(350))
+        progresso.animateTo(total, tween(durationMillis = (total * 320).toInt(), easing = LinearEasing))
+        delay(1200)
+        opacidade.animateTo(0f, tween(700))
+        aoTerminar()
     }
-    Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            val lado = min(size.width, size.height) * 0.74f
-            val ox = (size.width - lado) / 2f
-            val oy = (size.height - lado) / 2f + lado * 0.07f
-            fun ponto(p: P) = Offset(ox + p.x * lado, oy + p.y * lado)
-            val tinta = android.graphics.Paint().apply {
-                isAntiAlias = true
-                textSize = lado * 0.07f
-                isFakeBoldText = true
-                textAlign = android.graphics.Paint.Align.CENTER
-                color = cor.toArgb()
-            }
-            gabarito.forEachIndexed { k, t ->
-                val errado = (k + 1) in errados
-                val inteiro = Path().apply { moveTo(ponto(t[0]).x, ponto(t[0]).y); t.drop(1).forEach { lineTo(ponto(it).x, ponto(it).y) } }
-                drawPath(inteiro, cor.copy(alpha = 0.14f), style = Stroke(width = espessura * 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                val f = ((progresso.value - inicios[k]) / pesos[k]).coerceIn(0f, 1f)
-                if (f <= 0f) return@forEachIndexed
-                val ate = f * (t.size - 1)
-                val parcial = Path().apply {
-                    moveTo(ponto(t[0]).x, ponto(t[0]).y)
-                    var i = 1
-                    while (i <= ate.toInt() && i < t.size) { lineTo(ponto(t[i]).x, ponto(t[i]).y); i++ }
-                    val resto = ate - ate.toInt()
-                    if (ate.toInt() + 1 < t.size && resto > 0f) {
-                        val a = ponto(t[ate.toInt()]); val b = ponto(t[ate.toInt() + 1])
-                        lineTo(a.x + (b.x - a.x) * resto, a.y + (b.y - a.y) * resto)
-                    }
-                }
-                drawPath(
-                    parcial, cor.copy(alpha = if (errado) 0.95f else 0.5f),
-                    style = Stroke(width = espessura * (if (errado) 2.4f else 1.4f), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                )
-                val inicio = ponto(t[0])
-                drawCircle(cor.copy(alpha = if (errado) 1f else 0.6f), radius = espessura * (if (errado) 1.9f else 1.4f), center = inicio)
-                val num = Offset(inicio.x - lado * 0.07f, inicio.y - lado * 0.05f)
-                tinta.alpha = if (errado) 255 else 160
-                drawContext.canvas.nativeCanvas.drawText("${k + 1}", num.x, num.y + tinta.textSize * 0.35f, tinta)
-                if (errado) {
-                    // Círculo em volta do número e seta no fim: o traço a corrigir.
-                    drawCircle(cor, radius = tinta.textSize * 0.85f, center = num, style = Stroke(width = espessura * 0.6f))
-                    if (f >= 1f && t.size >= 2) {
-                        val fim = ponto(t.last()); val antes = ponto(t[t.size - 2])
-                        val dx = fim.x - antes.x; val dy = fim.y - antes.y
-                        val d = kotlin.math.hypot(dx, dy).takeIf { it > 0f } ?: 1f
-                        val ux = dx / d; val uy = dy / d
-                        val tam = espessura * 4f
-                        for (s in listOf(1f, -1f)) {
-                            val px = fim.x - ux * tam + -uy * tam * 0.6f * s
-                            val py = fim.y - uy * tam + ux * tam * 0.6f * s
-                            drawLine(cor, fim, Offset(px, py), strokeWidth = espessura * 1.2f, cap = StrokeCap.Round)
-                        }
-                    }
+    val descricao = textoDica(caractere, dicas)
+    Canvas(
+        modifier
+            .size(92.dp)
+            .graphicsLayer { alpha = opacidade.value }
+            .semantics { contentDescription = "Dica de ordem dos traços: $descricao" },
+    ) {
+        val raio = CornerRadius(14.dp.toPx())
+        drawRoundRect(cor.copy(alpha = 0.07f), cornerRadius = raio)
+        drawRoundRect(cor.copy(alpha = 0.25f), cornerRadius = raio, style = Stroke(width = 1.dp.toPx()))
+        val lado = size.minDimension * 0.76f
+        val o = (size.minDimension - lado) / 2f
+        fun ponto(p: P) = Offset(o + p.x * lado, o + p.y * lado)
+        val fino = 2.2.dp.toPx()
+        gabarito.forEachIndexed { k, t ->
+            val errado = (k + 1) in errados
+            val f = ((progresso.value - inicios[k]) / pesos[k]).coerceIn(0f, 1f)
+            if (f <= 0f) return@forEachIndexed
+            val ate = f * (t.size - 1)
+            val caminho = Path().apply {
+                moveTo(ponto(t[0]).x, ponto(t[0]).y)
+                var i = 1
+                while (i <= ate.toInt() && i < t.size) { lineTo(ponto(t[i]).x, ponto(t[i]).y); i++ }
+                val resto = ate - ate.toInt()
+                if (ate.toInt() + 1 < t.size && resto > 0f) {
+                    val a = ponto(t[ate.toInt()]); val b = ponto(t[ate.toInt() + 1])
+                    lineTo(a.x + (b.x - a.x) * resto, a.y + (b.y - a.y) * resto)
                 }
             }
+            drawPath(
+                caminho,
+                if (errado) COR_DESTAQUE else cor.copy(alpha = 0.8f),
+                style = Stroke(width = if (errado) fino * 1.9f else fino, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+            if (errado) drawCircle(COR_DESTAQUE, radius = fino * 1.6f, center = ponto(t[0]))
         }
-        Text(
-            text = textoDica(caractere, dicas),
-            color = cor,
-            fontSize = 16.sp,
-            maxLines = 2,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 52.dp, end = 10.dp),
-        )
     }
 }
 
