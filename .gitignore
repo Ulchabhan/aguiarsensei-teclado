@@ -1,0 +1,19 @@
+# Android / Gradle
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Saídas e assinaturas
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Segredos
+.env*
