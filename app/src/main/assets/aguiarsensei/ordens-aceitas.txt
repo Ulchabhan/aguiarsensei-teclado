@@ -1,0 +1,5 @@
+# Ordens de traços aceitas além do gabarito (variantes entre fontes/escolas).
+# Formato: [LINGUA:]caractere<TAB>ordem — para cada traço do aluno, o número do traço no gabarito.
+# Na dúvida, a favor do aluno. Revisar com o professor.
+# 書: o professor faz a vertical antes da última horizontal do 聿 (o KanjiVG põe a vertical em 6º).
+JA:書	1 2 3 4 6 5 7 8 9 10

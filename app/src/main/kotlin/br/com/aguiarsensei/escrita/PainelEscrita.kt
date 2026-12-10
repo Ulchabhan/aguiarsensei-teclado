@@ -14,15 +14,23 @@ package br.com.aguiarsensei.escrita
  * que NÓS escrevemos: se o texto antes do cursor mudou, o toque apenas insere.
  *
  * Tela cheia (botão "⛶"): o quadro ocupa a maior parte da tela.
+ *
+ * Dica de ordem dos traços ([OrdemTracos]): quando o caractere escrito tem ordem ou
+ * direção claramente diferente do gabarito, aparece "💡" discreto na faixa; só ao
+ * tocar o quadro mostra a ordem sugerida. Nunca bloqueia nem apaga nada.
  */
 
 import android.content.Context
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -55,6 +63,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -71,13 +81,16 @@ import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
 import dev.patrickgold.florisboard.ime.keyboard3.ui.ImeKeyButton
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggButton
 import org.florisboard.lib.snygg.ui.SnyggColumn
 import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
 import org.k3lp.lib.text.asK3String
+import kotlin.math.min
 
 private const val PREFS = "aguiarsensei"
 private const val CHAVE_LINGUA = "escrita_lingua"
@@ -104,6 +117,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     LaunchedEffect(lingua) {
         prefs.edit().putString(CHAVE_LINGUA, lingua.name).apply()
         Reconhecedor.preparar(context.applicationContext, lingua)
+        withContext(Dispatchers.IO) { OrdemTracos.preparar(context.applicationContext, lingua) }
     }
 
     val tracos = remember { mutableStateListOf<List<Ponto>>() }
@@ -114,6 +128,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     // O que o painel escreveu por último e os palpites dele (para poder trocar).
     var ultimo by remember { mutableStateOf<String?>(null) }
     var trocaveis by remember { mutableStateOf<List<String>>(emptyList()) }
+    // Dica sutil de ordem/direção dos traços do último caractere (vazia = nada a dizer).
+    var ultimosTracos by remember { mutableStateOf<List<List<Ponto>>>(emptyList()) }
+    var dicas by remember { mutableStateOf<List<Dica>>(emptyList()) }
+    var vendoDica by remember { mutableStateOf(false) }
 
     fun limparQuadro() {
         tracos.clear(); atual.clear(); candidatos = emptyList(); versao++
@@ -121,12 +139,16 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
 
     fun esquecerUltimo() {
         ultimo = null; trocaveis = emptyList()
+        ultimosTracos = emptyList(); dicas = emptyList(); vendoDica = false
     }
 
     fun escrever(texto: String, palpites: List<String>) {
         imeController.updateStateBlocking { emitText(texto.asK3String()) }
         ultimo = texto
         trocaveis = palpites
+        ultimosTracos = tracos.toList()
+        dicas = OrdemTracos.dicas(lingua, texto, ultimosTracos)
+        vendoDica = false
         limparQuadro()
     }
 
@@ -142,6 +164,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             emitText(novo.asK3String())
         }
         ultimo = novo
+        dicas = OrdemTracos.dicas(lingua, novo, ultimosTracos)
+        vendoDica = false
     }
 
     // Reconhece depois de uma pausa curta; no modo automático, escreve o melhor depois do tempo escolhido.
@@ -197,6 +221,25 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     }
                 }
                 mostrandoTroca -> {
+                    if (dicas.isNotEmpty()) {
+                        val rotuloDica = if (dicas.any { it is Dica.Ordem }) "💡 Ordem dos traços" else "💡 Direção do traço"
+                        SnyggBox(
+                            elementName = FlorisImeUi.SmartbarCandidateWord.elementName,
+                            modifier = Modifier.fillMaxHeight(),
+                            clickAndSemanticsModifier = Modifier
+                                .clickable { vendoDica = !vendoDica }
+                                .semantics { contentDescription = "$rotuloDica: toque para ver no quadro" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = rotuloDica,
+                                color = LocalContentColor.current,
+                                fontSize = 15.sp,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp),
+                            )
+                        }
+                    }
                     SnyggText(
                         elementName = FlorisImeUi.SmartbarCandidateWordText.elementName,
                         modifier = Modifier.padding(start = 12.dp, end = 4.dp),
@@ -234,6 +277,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         atual.clear()
                         atual.add(Ponto(down.position.x, down.position.y, System.currentTimeMillis()))
                         down.consume()
+                        vendoDica = false
                         versao++ // cancela um reconhecimento/escrita automática pendente enquanto escreve
                         while (true) {
                             val ev = awaitPointerEvent()
@@ -262,6 +306,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     }
                     drawPath(p, cor, style = Stroke(width = espessura, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
+            }
+            val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
+            if (vendoDica && gabarito != null) {
+                DicaNoQuadro(ultimo!!, gabarito, dicas, espessura)
             }
             if (telaCheia) {
                 Text(
@@ -357,6 +405,72 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxHeight(),
             )
         }
+    }
+}
+
+/**
+ * Mostra, por cima do quadro, a ordem sugerida: cada traço do gabarito aparece na
+ * sua vez, com o número e um ponto no começo (direção). Sempre com texto explicando;
+ * a cor nunca é a única informação. Some quando o aluno toca no quadro.
+ */
+@Composable
+private fun DicaNoQuadro(caractere: String, gabarito: List<List<P>>, dicas: List<Dica>, espessura: Float) {
+    val cor = LocalContentColor.current
+    val n = gabarito.size
+    val progresso = remember(caractere) { Animatable(0f) }
+    LaunchedEffect(caractere) {
+        progresso.snapTo(0f)
+        progresso.animateTo(n.toFloat(), tween(durationMillis = n * 650, easing = LinearEasing))
+    }
+    val invertidos = dicas.filterIsInstance<Dica.Invertido>().map { it.traco }
+    val texto = buildString {
+        append("Ordem sugerida para $caractere: siga os números; o ponto marca o começo.")
+        if (invertidos.isNotEmpty()) append(" Traço ${invertidos.joinToString(", ")}: comece do outro lado.")
+    }
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            val lado = min(size.width, size.height) * 0.78f
+            val ox = (size.width - lado) / 2f
+            val oy = (size.height - lado) / 2f + lado * 0.04f
+            fun ponto(p: P) = Offset(ox + p.x * lado, oy + p.y * lado)
+            val tinta = android.graphics.Paint().apply {
+                isAntiAlias = true
+                textSize = lado * 0.07f
+                isFakeBoldText = true
+                textAlign = android.graphics.Paint.Align.CENTER
+            }
+            gabarito.forEachIndexed { k, t ->
+                // Traço inteiro bem claro, para ver o caractere todo desde o começo.
+                val inteiro = Path().apply { moveTo(ponto(t[0]).x, ponto(t[0]).y); t.drop(1).forEach { lineTo(ponto(it).x, ponto(it).y) } }
+                drawPath(inteiro, cor.copy(alpha = 0.18f), style = Stroke(width = espessura * 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                val f = (progresso.value - k).coerceIn(0f, 1f)
+                if (f <= 0f) return@forEachIndexed
+                val ate = f * (t.size - 1)
+                val parcial = Path().apply {
+                    moveTo(ponto(t[0]).x, ponto(t[0]).y)
+                    var i = 1
+                    while (i <= ate.toInt() && i < t.size) { lineTo(ponto(t[i]).x, ponto(t[i]).y); i++ }
+                    val resto = ate - ate.toInt()
+                    if (ate.toInt() + 1 < t.size && resto > 0f) {
+                        val a = ponto(t[ate.toInt()]); val b = ponto(t[ate.toInt() + 1])
+                        lineTo(a.x + (b.x - a.x) * resto, a.y + (b.y - a.y) * resto)
+                    }
+                }
+                val destaque = (k + 1) in invertidos
+                drawPath(parcial, cor.copy(alpha = if (destaque) 0.95f else 0.75f), style = Stroke(width = espessura * (if (destaque) 2.2f else 1.6f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                val inicio = ponto(t[0])
+                drawCircle(cor, radius = espessura * 1.6f, center = inicio)
+                tinta.color = cor.toArgb()
+                drawContext.canvas.nativeCanvas.drawText("${k + 1}", inicio.x - lado * 0.06f, inicio.y - lado * 0.02f, tinta)
+            }
+        }
+        Text(
+            text = texto,
+            color = cor,
+            fontSize = 15.sp,
+            maxLines = 2,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 52.dp, end = 10.dp),
+        )
     }
 }
 

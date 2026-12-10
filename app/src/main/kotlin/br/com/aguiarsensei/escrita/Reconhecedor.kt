@@ -109,7 +109,7 @@ object Reconhecedor {
      *     está no curso, este sobe para o 1º lugar (ex.: 佷 → 很). Radicais como 幺 e 厶
      *     contam como conhecidos: o aluno escreve essas peças de propósito.
      *     Medido nas 112 amostras do professor: Google sozinho 103 em 1º, com isto 110.
-     * Nada é escrito sozinho: o aluno sempre toca no candidato que quer.
+     * O modo automático do painel escreve o 1º desta lista; os outros ficam em "Trocar:".
      */
     fun reordenar(brutos: List<String>, curso: Set<String>, conhecidos: Set<String>): List<String> {
         val limpos = brutos.map { it.trim() }.filter { it.isNotEmpty() && !temBopomofo(it) }.distinct()

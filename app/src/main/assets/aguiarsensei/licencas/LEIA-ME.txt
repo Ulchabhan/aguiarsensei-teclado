@@ -1,0 +1,13 @@
+Dados de traços usados pelo verificador de ordem dos traços do teclado Aguiar Sensei
+
+tracos-zh.txt — derivado de hanzi-writer-data 2.0.1 (Make Me a Hanzi, Shaunak Kishore,
+  https://github.com/skishore/makemeahanzi), que por sua vez deriva das fontes Arphic.
+  Licença: Arphic Public License (texto completo em ARPHICPL.TXT).
+
+tracos-ja.txt — derivado do KanjiVG r20260714 (Ulrich Apel e colaboradores,
+  https://kanjivg.tagaini.net). Licença: Creative Commons Atribuição-CompartilhaIgual 3.0
+  (https://creativecommons.org/licenses/by-sa/3.0/). Este arquivo derivado é distribuído
+  sob a mesma licença.
+
+Transformação: linha central de cada traço reamostrada em 12 pontos e normalizada
+(tools/gerar-tracos.mjs).
