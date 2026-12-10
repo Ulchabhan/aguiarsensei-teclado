@@ -177,6 +177,9 @@ dependencies {
     // androidTestImplementation(composeBom)
     // My connection security code is: 9 8 5 0, check that you see the same numbers in my connection approval dialog.
 
+    // Aguiar Sensei (Fase 0): reconhecimento de escrita à mão do Google, só no laboratório da versão de teste.
+    debugImplementation("com.google.mlkit:digital-ink-recognition:19.0.0")
+
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.autofill)

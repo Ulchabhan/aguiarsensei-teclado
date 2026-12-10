@@ -70,3 +70,6 @@ target/
 .env*
 *.keystore
 keystore.properties
+
+# Aguiar Sensei: código só da versão de teste (laboratório de escrita) — não é saída de build.
+!app/src/debug/

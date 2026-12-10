@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Aguiar Sensei — SÓ na versão de teste (debug). Laboratório de escrita à mão
+  (Fase 0, "teste do 么"). A internet aqui serve apenas para baixar o modelo
+  do ML Kit; o teclado de verdade continua sem ela.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <application>
+        <activity
+            android:name="br.com.aguiarsensei.lab.HandwritingLabActivity"
+            android:exported="true"
+            android:label="Lab de escrita"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
