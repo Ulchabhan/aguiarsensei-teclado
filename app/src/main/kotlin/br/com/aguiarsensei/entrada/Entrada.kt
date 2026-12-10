@@ -5,7 +5,8 @@ package br.com.aguiarsensei.entrada
  *   PT: português/inglês com sugestões de palavras (br.com.aguiarsensei.palavras).
  *   JA: romaji vira hiragana enquanto digita; a barra oferece kanji (dicionário
  *       kana-kanji.txt: vocabulário do curso primeiro) e a versão em katakana.
- * O botão "PT"/"あ" na barra de sugestões troca o modo; a escolha fica guardada.
+ *   ZH: pinyin sem tom; a barra oferece os hanzi (Pinyin.kt); espaço escolhe o 1º.
+ * O botão "PT"/"あ"/"中" na barra de sugestões troca o modo; a escolha fica guardada.
  */
 
 import android.content.Context
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 enum class Modo(val rotulo: String, val nome: String) {
     PT("PT", "Português e inglês"),
     JA("あ", "Japonês (romaji vira kana)"),
+    ZH("中", "Chinês (pinyin)"),
 }
 
 /** Troca de texto antes do cursor: apaga [apagar] caracteres e escreve [escrever]. */
@@ -137,19 +139,29 @@ object Entrada {
     fun sugerir(antes: CharSequence): List<String> = when (_modo.value) {
         Modo.PT -> Palavras.sugerir(antes)
         Modo.JA -> sugerirJapones(antes)
+        Modo.ZH -> Pinyin.sugerir(antes)
     }
 
-    /** Trecho antes do cursor que a sugestão tocada ([texto]) substitui. */
-    fun trechoParaTrocar(antes: CharSequence, texto: String): String = when (_modo.value) {
-        Modo.PT -> Palavras.palavraAtual(antes)
-        Modo.JA -> trechoJapones(antes, texto)
+    /**
+     * O que fazer quando a sugestão [texto] é tocada: em português troca a palavra e põe espaço;
+     * em japonês troca só o final em kana; em chinês troca o pinyin (o que sobrar continua em letras).
+     */
+    fun escolher(antes: CharSequence, texto: String): Troca = when (_modo.value) {
+        Modo.PT -> Palavras.palavraAtual(antes).let { Troca(it.codePointCount(0, it.length), "$texto ") }
+        Modo.JA -> trechoJapones(antes, texto).let { Troca(it.codePointCount(0, it.length), texto) }
+        Modo.ZH -> Pinyin.escolher(antes, texto)
     }
 
-    /** Em português põe espaço depois da sugestão; em japonês não se usa espaço. */
-    fun espacoDepoisDaSugestao(): Boolean = _modo.value == Modo.PT
+    /** Tecla digitada: null = o teclado age normalmente. */
+    fun tecla(antes: CharSequence, tecla: String): Troca? = when (_modo.value) {
+        Modo.PT -> null
+        Modo.JA -> teclaJapones(antes, tecla)
+        Modo.ZH -> Pinyin.tecla(antes, tecla)
+    }
 
     fun preparar(context: Context) {
         Palavras.preparar(context)
         KanaKanji.preparar(context)
+        Pinyin.preparar(context)
     }
 }

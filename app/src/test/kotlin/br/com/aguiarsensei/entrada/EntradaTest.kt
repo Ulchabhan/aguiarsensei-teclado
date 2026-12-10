@@ -72,12 +72,12 @@ class EntradaTest {
         assertEquals("猫", s.first(), s.toString())
         assertTrue("ネコ" in s, s.toString())
         assertEquals("学校", Entrada.sugerir("がっこう").first())
-        assertEquals("ねこ", Entrada.trechoParaTrocar("私はねこ", "猫"))
+        assertEquals("ねこ", Entrada.trechoJapones("私はねこ", "猫"))
         assertEquals("学校", Entrada.sugerir("私はがっこ").first())
         assertEquals("テレビ", Entrada.sugerir("てれび").let { l -> l.first { it == "テレビ" } })
-        assertEquals("てれび", Entrada.trechoParaTrocar("てれび", "テレビ"))
+        assertEquals("てれび", Entrada.trechoJapones("てれび", "テレビ"))
         assertEquals("日本", Entrada.sugerir("にほn").first())
-        assertEquals("にほn", Entrada.trechoParaTrocar("にほn", "日本"))
+        assertEquals("にほn", Entrada.trechoJapones("にほn", "日本"))
         Entrada.usarModo(Modo.PT)
     }
 }

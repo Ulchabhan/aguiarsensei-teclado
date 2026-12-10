@@ -35,3 +35,12 @@ kana-kanji.txt — vocabulário do curso Aguiar Sensei (N5–N3 e compostos do s
 Transformação: só leituras em hiragana e grafias com kanji marcadas como comuns, sem grafias
 irregulares/antigas; ordem: curso primeiro, depois kanji de nível JLPT mais básico
 (tools/gerar-kana-kanji.mjs).
+
+Dicionário de pinyin (modo chinês do teclado)
+
+pinyin.txt — derivado do pinyin_simp.dict.yaml do rime-pinyin-simp
+  (https://github.com/rime/rime-pinyin-simp), que por sua vez deriva do dicionário do
+  PinyinIME do Android Open Source Project. Licença: Apache License 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0).
+Transformação: pinyin sem espaços e com ü escrito como v; só entradas com peso > 0 (mais os
+caracteres HSK do curso), até 12 palavras por pinyin, em ordem de peso (tools/gerar-pinyin.mjs).
