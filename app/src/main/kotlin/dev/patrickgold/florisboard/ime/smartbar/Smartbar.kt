@@ -332,6 +332,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(FlorisImeSizing.smartbarHeight),
     ) {
+        br.com.aguiarsensei.entrada.BotaoModo() // Aguiar Sensei: PT ↔ あ (japonês)
         when (smartbarLayout) {
             SmartbarLayout.SUGGESTIONS_ONLY -> {
                 if (shouldShowInlineSuggestionsUi) {

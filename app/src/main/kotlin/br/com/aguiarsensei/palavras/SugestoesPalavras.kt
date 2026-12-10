@@ -19,7 +19,9 @@ import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.NlpInlineAutofill
 import dev.patrickgold.florisboard.nlpManager
 import kotlinx.coroutines.Dispatchers
+import br.com.aguiarsensei.entrada.Entrada
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -41,10 +43,13 @@ fun SugestoesPalavras() {
     val prefs by FlorisPreferenceStore
 
     LaunchedEffect(imeController) {
-        withContext(Dispatchers.IO) { Palavras.preparar(context.applicationContext) }
+        withContext(Dispatchers.IO) {
+            Entrada.carregar(context.applicationContext)
+            Entrada.preparar(context.applicationContext)
+        }
         var mostrando = false
-        imeController.activeState
-            .map { st ->
+        combine(imeController.activeState, Entrada.modo) { st, modo -> st to modo }
+            .map { (st, modo) ->
                 val attrs = st.editor.info.inputAttributes
                 val permitido = prefs.suggestion.enabled.get() &&
                     st.flags.imeUiMode == ImeUiMode.TEXT &&
@@ -54,11 +59,11 @@ fun SugestoesPalavras() {
                     attrs.variation !in SEM_SUGESTAO &&
                     !attrs.flagTextNoSuggestions &&
                     st.content.selection.isCollapsed()
-                if (permitido) st.content.surroundingText.textBefore.toString().takeLast(80) else null
+                if (permitido) modo to st.content.surroundingText.textBefore.toString().takeLast(80) else null
             }
             .distinctUntilChanged()
-            .collectLatest { antes ->
-                val lista = if (antes == null) emptyList() else withContext(Dispatchers.Default) { Palavras.sugerir(antes) }
+            .collectLatest { par ->
+                val lista = if (par == null) emptyList() else withContext(Dispatchers.Default) { Entrada.sugerir(par.second) }
                 if (lista.isEmpty()) {
                     nlpManager.clearSuggestions()
                 } else {

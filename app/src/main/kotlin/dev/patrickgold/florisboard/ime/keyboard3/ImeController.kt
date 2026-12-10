@@ -324,6 +324,19 @@ class ImeController(
                 interceptor.onEmit(value)
                 return
             }
+            // Aguiar Sensei: no modo japonês, romaji vira hiragana enquanto se digita.
+            if (value is K3String && !state.editor.info.isRawInputEditor &&
+                br.com.aguiarsensei.entrada.Entrada.modo.value == br.com.aguiarsensei.entrada.Modo.JA
+            ) {
+                val troca = br.com.aguiarsensei.entrada.Entrada.teclaJapones(
+                    state.content.surroundingText.textBefore, value.toText(),
+                )
+                if (troca != null) {
+                    repeat(troca.apagar) { emitBackspace() }
+                    emitText(troca.escrever.asK3String())
+                    return
+                }
+            }
             super.emit(value)
         }
 
@@ -542,10 +555,11 @@ class ImeController(
             if (text.isEmpty() || state.editor.info.isRawInputEditor) return false
             // Aguiar Sensei: troca o pedaço de palavra antes do cursor pela sugestão e põe um espaço.
             val antes = state.content.surroundingText.textBefore.toString()
-            val atual = br.com.aguiarsensei.palavras.Palavras.palavraAtual(antes)
+            val atual = br.com.aguiarsensei.entrada.Entrada.trechoParaTrocar(antes, text)
             repeat(atual.codePointCount(0, atual.length)) { emitBackspace() }
-            emitText("$text ".asK3String())
-            espacoDaSugestao = true
+            val comEspaco = br.com.aguiarsensei.entrada.Entrada.espacoDepoisDaSugestao()
+            emitText((if (comEspaco) "$text " else text).asK3String())
+            espacoDaSugestao = comEspaco
             return true
 //            val content = activeContent
 //            return if (content.composing.isValid) {

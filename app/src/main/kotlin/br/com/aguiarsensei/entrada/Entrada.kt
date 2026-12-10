@@ -1,0 +1,155 @@
+package br.com.aguiarsensei.entrada
+
+/*
+ * Aguiar Sensei — modos de digitação do teclado normal.
+ *   PT: português/inglês com sugestões de palavras (br.com.aguiarsensei.palavras).
+ *   JA: romaji vira hiragana enquanto digita; a barra oferece kanji (dicionário
+ *       kana-kanji.txt: vocabulário do curso primeiro) e a versão em katakana.
+ * O botão "PT"/"あ" na barra de sugestões troca o modo; a escolha fica guardada.
+ */
+
+import android.content.Context
+import br.com.aguiarsensei.palavras.Palavras
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+enum class Modo(val rotulo: String, val nome: String) {
+    PT("PT", "Português e inglês"),
+    JA("あ", "Japonês (romaji vira kana)"),
+}
+
+/** Troca de texto antes do cursor: apaga [apagar] caracteres e escreve [escrever]. */
+data class Troca(val apagar: Int, val escrever: String)
+
+object Entrada {
+    private const val PREFS = "aguiarsensei_entrada"
+    private val _modo = MutableStateFlow(Modo.PT)
+    val modo: StateFlow<Modo> = _modo
+
+    fun carregar(context: Context) {
+        val s = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("modo", null)
+        _modo.value = Modo.entries.firstOrNull { it.name == s } ?: Modo.PT
+    }
+
+    fun trocar(context: Context, novo: Modo) {
+        _modo.value = novo
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("modo", novo.name).apply()
+    }
+
+    /** Só para testes. */
+    fun usarModo(m: Modo) { _modo.value = m }
+
+    // ── Japonês ──────────────────────────────────────────────────────────
+
+    private val PONTUACAO_JA = mapOf('.' to "。", ',' to "、", '?' to "？", '!' to "！")
+
+    /**
+     * Romaji ainda não convertido no fim do texto ("k", "ky", "n", "nn"…): o maior final (até 3 letras)
+     * que ainda pode virar sílaba. Palavras em letras latinas escritas antes ("hello") não entram.
+     */
+    fun romajiPendente(antes: CharSequence): String {
+        for (n in minOf(3, antes.length) downTo 1) {
+            val s = antes.substring(antes.length - n)
+            if (Romaji.ehPendente(s)) return s
+        }
+        return ""
+    }
+
+    /**
+     * O que fazer quando o aluno toca [tecla] no modo japonês (null = deixar o teclado agir).
+     * Letras: junta com o romaji pendente e converte. Pontuação/espaço/enter: fecha o "n" pendente
+     * e usa a pontuação japonesa (。、？！).
+     */
+    fun teclaJapones(antes: CharSequence, tecla: String): Troca? {
+        if (tecla.length != 1) return null
+        val c = tecla[0]
+        val pendente = romajiPendente(antes)
+        if (c in 'a'..'z' || c in 'A'..'Z' || c == '-' || (c == '\'' && pendente.endsWith("n"))) {
+            val (kana, resto) = Romaji.converter(pendente + c.lowercaseChar())
+            return Troca(pendente.length, kana + resto)
+        }
+        val pont = PONTUACAO_JA[c]
+        if (pont != null || c == ' ' || c == '\n') {
+            if (pendente.isEmpty() && pont == null) return null
+            return Troca(pendente.length, Romaji.finalizar(pendente) + (pont ?: c.toString()))
+        }
+        return null
+    }
+
+    /** Fim do texto em hiragana (o que pode virar kanji/katakana), até 12 caracteres. */
+    fun trechoKana(antes: CharSequence): String {
+        var i = antes.length
+        while (i > 0 && antes.length - i < 12 && Romaji.ehHiragana(antes[i - 1])) i--
+        return antes.substring(i)
+    }
+
+    /** Finais do trecho em kana, do maior para o menor ("はねこ", "ねこ", "こ"). */
+    private fun finais(kana: String) = (0 until kana.length).map { kana.substring(it) }
+
+    /**
+     * Partículas grudam no trecho ("私はねこ" → "はねこ"), então os kanji vêm do MAIOR final
+     * que está no dicionário ("ねこ" → 猫). A katakana é do trecho inteiro (palavras estrangeiras).
+     * Se um final mais longo só existe como começo de palavra ("がっこ" → 学校), a previsão vem antes.
+     */
+    /** "にほn": o n pendente conta como ん para sugerir (日本 aparece sem precisar do 2º n). */
+    private fun comNFechado(antes: CharSequence): CharSequence {
+        val p = romajiPendente(antes)
+        return if (p == "n" || p == "nn") antes.substring(0, antes.length - p.length) + "ん" else antes
+    }
+
+    fun sugerirJapones(antes0: CharSequence, max: Int = 8): List<String> {
+        val antes = comNFechado(antes0)
+        val kana = trechoKana(antes)
+        if (kana.isEmpty()) return emptyList()
+        val fs = finais(kana)
+        // Final de 1 sílaba só conta se o trecho inteiro é essa sílaba (き → 木), senão vira ruído.
+        val segExato = fs.firstOrNull { (it.length >= 2 || it == kana) && KanaKanji.exatas(it).isNotEmpty() }
+        val segPrev = fs.firstOrNull { it.length >= 2 && KanaKanji.comecandoCom(it, 1).isNotEmpty() }
+        val exatas = segExato?.let { KanaKanji.exatas(it) } ?: emptyList()
+        val previstas = segPrev?.let { KanaKanji.comecandoCom(it, 4) } ?: emptyList()
+        val kataSeg = segExato?.let { Romaji.paraKatakana(it) }
+        val kata = if (kataSeg != null && segExato != kana) listOf(kataSeg, Romaji.paraKatakana(kana)) else listOf(Romaji.paraKatakana(kana))
+        val lista = if (segPrev != null && segPrev.length > (segExato?.length ?: 0)) {
+            previstas.take(2) + exatas.take(1) + kata + previstas.drop(2) + exatas.drop(1)
+        } else {
+            exatas.take(2) + kata + exatas.drop(2) + previstas
+        }
+        return lista.distinct().take(max)
+    }
+
+    /** Qual final do trecho em kana a sugestão [texto] substitui (o mesmo cálculo de [sugerirJapones]). */
+    fun trechoJapones(antes0: CharSequence, texto: String): String {
+        val p = romajiPendente(antes0)
+        val antes = comNFechado(antes0)
+        val kana = trechoKana(antes)
+        var achado = kana
+        for (f in finais(kana)) {
+            if (texto == Romaji.paraKatakana(f) || ((f.length >= 2 || f == kana) && texto in KanaKanji.exatas(f)) ||
+                (f.length >= 2 && texto in KanaKanji.comecandoCom(f, 4))
+            ) { achado = f; break }
+        }
+        // O ん "virtual" ocupa, no texto de verdade, o n ou nn pendente.
+        return if (antes !== antes0 && achado.endsWith("ん")) achado.dropLast(1) + p else achado
+    }
+
+    // ── Comum aos modos ──────────────────────────────────────────────────
+
+    fun sugerir(antes: CharSequence): List<String> = when (_modo.value) {
+        Modo.PT -> Palavras.sugerir(antes)
+        Modo.JA -> sugerirJapones(antes)
+    }
+
+    /** Trecho antes do cursor que a sugestão tocada ([texto]) substitui. */
+    fun trechoParaTrocar(antes: CharSequence, texto: String): String = when (_modo.value) {
+        Modo.PT -> Palavras.palavraAtual(antes)
+        Modo.JA -> trechoJapones(antes, texto)
+    }
+
+    /** Em português põe espaço depois da sugestão; em japonês não se usa espaço. */
+    fun espacoDepoisDaSugestao(): Boolean = _modo.value == Modo.PT
+
+    fun preparar(context: Context) {
+        Palavras.preparar(context)
+        KanaKanji.preparar(context)
+    }
+}

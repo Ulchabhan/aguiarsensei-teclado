@@ -23,3 +23,15 @@ Transformação: só palavras com contagem ≥ 30, só letras, sem palavrões (f
 lista LDNOOBW, CC BY 4.0, que não vai no aplicativo), sem restos de código HTML e sem grafias
 que só diferem no acento quando são 40× mais raras; mantida a ordem de frequência
 (tools/gerar-palavras.mjs).
+
+Dicionário de conversão kana → kanji (modo japonês do teclado)
+
+kana-kanji.txt — vocabulário do curso Aguiar Sensei (N5–N3 e compostos do site) e palavras
+  "comuns" do JMdict (Electronic Dictionary Research and Development Group — EDRDG,
+  https://www.edrdg.org/jmdict/j_jmdict.html), lidas da versão jmdict-simplified
+  (https://github.com/scriptin/jmdict-simplified). Licença do JMdict: Creative Commons
+  Atribuição-CompartilhaIgual 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), conforme
+  https://www.edrdg.org/edrdg/licence.html. Este arquivo derivado é distribuído sob a mesma licença.
+Transformação: só leituras em hiragana e grafias com kanji marcadas como comuns, sem grafias
+irregulares/antigas; ordem: curso primeiro, depois kanji de nível JLPT mais básico
+(tools/gerar-kana-kanji.mjs).
