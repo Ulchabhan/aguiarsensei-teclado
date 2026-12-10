@@ -59,6 +59,7 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
 - Listas em `app/src/main/assets/aguiarsensei/` geradas a partir do site por `node tools/gerar-listas-caracteres.mjs` (HSK + caracteres do site; kanji N5–N1; radicais de `radicals.ts`). Rodar de novo quando o site ganhar caracteres.
 - Nada é escrito sozinho: o aluno toca no candidato (ou em "✓ Usar"). Regra de justiça do CLAUDE.md vale aqui.
 - Pendente: verificador de ordem dos traços (só aviso sutil quando a ordem está claramente errada ou invertida; nunca por traço partido — o professor escreveu 去 com 6 traços e 我 com 8 no modo caprichado), lista de frequência geral (Jun Da: confirmar licença antes de usar).
+- Layout (Teclado 0.0.9): o FlorisBoard 0.6 (reescrita "keyboard3") carrega UM layout fixo em `keyboard3/extension/Loader.kt`; trocamos o alemão por `assets/extensions/org.florisboard.k3.foundation/keyboard/qwerty-pt.xml` (QWERTY, Ç na linha do meio, acentos do português primeiro ao segurar). A troca de idioma por subtipo ainda não existe nessa versão; por isso a tecla de função (ao lado da vírgula) abre a escrita à mão e, segurando, troca o teclado do sistema.
 - Emulador: depois de `adb install -r`, a tela de configurações do FlorisBoard às vezes fica branca; `am force-stop` faz o sistema trocar de teclado (voltar com `adb shell ime set dev.patrickgold.florisboard.debug/dev.patrickgold.florisboard.FlorisImeService`). Testar num campo do Chrome é mais estável.
 
 ## Como compilar (PC do professor)

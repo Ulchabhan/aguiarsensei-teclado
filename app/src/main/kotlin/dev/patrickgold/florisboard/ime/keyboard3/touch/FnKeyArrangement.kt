@@ -39,7 +39,8 @@ data class FnKeyArrangement(
 
     companion object {
         val Default = FnKeyArrangement(
-            simpleAction = FnKeyAction(ImeActions.SwitchToNextSubtype),
+            // Aguiar Sensei: o toque abre a escrita à mão (chinês/japonês); segurar troca de teclado do sistema.
+            simpleAction = FnKeyAction(ImeActions.ShowHandwritingPanel),
             longPressActions = listOf(
                 FnKeyAction(ImeActions.ShowInputMethodPicker),
             ),

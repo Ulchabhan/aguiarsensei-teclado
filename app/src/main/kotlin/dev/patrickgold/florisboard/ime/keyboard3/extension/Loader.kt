@@ -58,7 +58,8 @@ suspend fun loadFoundationKeyboard(imeController: ImeController, storage: Storag
         displays = listOf("flex://org.florisboard.k3.foundation/displays-implied.xml"),
         keys = listOf("flex://org.florisboard.k3.foundation/keys-implied.xml"),
     )
-    val file = loadAssetFile("keyboard/qwertz.xml")
+    // Aguiar Sensei: português (QWERTY com Ç) no lugar do alemão fixo do FlorisBoard 0.6.
+    val file = loadAssetFile("keyboard/qwerty-pt.xml")
     val result = file.compileToModel(importResolver, impliedImports)
     for (report in result.reports) {
         flogError { report.cause?.stackTraceToString() ?: "" }
