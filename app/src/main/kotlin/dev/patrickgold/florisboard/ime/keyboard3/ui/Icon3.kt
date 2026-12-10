@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentCut
@@ -158,6 +159,7 @@ fun staticIcon3(value: K3Descriptor, context: Context): ImageVector? {
         ImeIcons.LanguageSwitch -> Icons.Default.Language
         ImeIcons.ClipboardPanel -> Icons.AutoMirrored.Outlined.Assignment
         ImeIcons.MediaPanel -> Icons.Default.SentimentSatisfiedAlt
+        ImeIcons.HandwritingPanel -> Icons.Default.Draw
         ImeIcons.TextPanel -> context.vectorResource(R.drawable.ic_abc)
         ImeIcons.Noop -> Icons.Default.Close
         ImeIcons.Redo -> Icons.AutoMirrored.Filled.Redo

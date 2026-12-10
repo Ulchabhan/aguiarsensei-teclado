@@ -50,7 +50,16 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
 ## Resultados da Fase 0
 - 2026-12-10: o Chrome (Android 17, emulador) **não** repassa o `lang` do campo ao teclado. `hintLocales` chega null em `input`/`textarea`/`contenteditable` com `lang`, e também com `div lang`. Só chegam o `inputType` (WEB_EDIT_TEXT, AUTO_CORRECT, CAP_SENTENCES, MULTI_LINE) e o pacote `com.android.chrome`. → A troca automática pelo exercício precisa vir pela conta (Firestore: o site grava a língua do exercício atual; o teclado escuta).
 - Emulador: o AVD tem `hw.keyboard=yes`; para o teclado aparecer na tela, `adb shell settings put secure show_ime_with_hard_keyboard 1`. O FlorisBoard só aparece depois de concluir o assistente inicial (abrir o app uma vez).
-- Pendente: "teste do 么" (escrita à mão) no celular real e a escolha dos motores (ML Kit, cnn_chinese_hw, motor próprio; Rime para pinyin).
+- "Teste do 么" (lab de escrita, só na versão de teste: `app/src/debug/.../lab/`): 112 amostras do professor, guardadas FORA do git em `../teclado-dados/` (com LEIA-ME; 飲 tem ordem incerta). ML Kit pôs o alvo em 1º em 103/112; erros = 幺→ㄠ, 厶→ㄙ (bopomofo), 很→佷 (variante rara) e 么↔幺.
+
+## Escrita à mão no teclado (Teclado 0.0.8)
+- Painel novo `ImeUiMode.HANDWRITING`, aberto pelo botão de caneta (1º da barra; ação `ImeActions.ShowHandwritingPanel`). Código em `app/src/main/kotlin/br/com/aguiarsensei/escrita/` (`Reconhecedor.kt`, `PainelEscrita.kt`).
+- Motor: ML Kit Digital Ink no aparelho (modelo ~20 MB por língua, baixado uma vez). Por isso o app agora tem a permissão INTERNET (o FlorisBoard original não tinha) — os traços e o texto **não** saem do celular.
+- Desempate (`Reconhecedor.reordenar`, com teste em `app/src/test/.../ReordenarTest.kt`): tira bopomofo; se o 1º palpite é raro (fora do curso e não é radical) e um dos 3 primeiros é ideograma do curso, ele sobe. Medido nas 112 amostras: 103 → 110 em 1º. Os 2 restantes (么↔幺) ficam para o verificador de ordem dos traços.
+- Listas em `app/src/main/assets/aguiarsensei/` geradas a partir do site por `node tools/gerar-listas-caracteres.mjs` (HSK + caracteres do site; kanji N5–N1; radicais de `radicals.ts`). Rodar de novo quando o site ganhar caracteres.
+- Nada é escrito sozinho: o aluno toca no candidato (ou em "✓ Usar"). Regra de justiça do CLAUDE.md vale aqui.
+- Pendente: verificador de ordem dos traços (só aviso sutil quando a ordem está claramente errada ou invertida; nunca por traço partido — o professor escreveu 去 com 6 traços e 我 com 8 no modo caprichado), lista de frequência geral (Jun Da: confirmar licença antes de usar).
+- Emulador: depois de `adb install -r`, a tela de configurações do FlorisBoard às vezes fica branca; `am force-stop` faz o sistema trocar de teclado (voltar com `adb shell ime set dev.patrickgold.florisboard.debug/dev.patrickgold.florisboard.FlorisImeService`). Testar num campo do Chrome é mais estável.
 
 ## Como compilar (PC do professor)
 - Ferramentas instrumentais (podem ser baixadas de novo) em `F:\AndroidData`: `sdk\` (ANDROID_HOME, com NDK 29.0.14206865 e CMake 4.1.2), `gradle\` (GRADLE_USER_HOME), `avd\` (ANDROID_AVD_HOME), `rust\` (RUSTUP_HOME/CARGO_HOME, toolchain 1.93.0 com host gnu). JDK: `E:\Android Studio\jbr` (JAVA_HOME).

@@ -233,6 +233,7 @@ private fun ImeInnerWindow() {
                 ImeUiMode.TEXT -> TextInputLayout()
                 ImeUiMode.MEDIA -> ProvideActualLayoutDirection { MediaInputLayout() }
                 ImeUiMode.CLIPBOARD -> ProvideActualLayoutDirection { ClipboardInputLayout() }
+                ImeUiMode.HANDWRITING -> br.com.aguiarsensei.escrita.PainelEscrita()
             }
             ImeSystemUiFloating()
         }

@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permission needed to vibrate if the user has key press vibration enabled -->
+    <!-- Aguiar Sensei: internet só para baixar o modelo de escrita à mão (uma vez por língua)
+         e, no futuro, sincronizar o perfil com o site. O que se digita NUNCA é enviado. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
 
     <!-- Permission needed to create notifications on devices running Android 13+ -->

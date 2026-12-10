@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Aguiar Sensei — SÓ na versão de teste (debug). Laboratório de escrita à mão
-  (Fase 0, "teste do 么"). A internet aqui serve apenas para baixar o modelo
-  do ML Kit; o teclado de verdade continua sem ela.
+  (Fase 0, "teste do 么"). A permissão de internet vem do manifesto principal.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <uses-permission android:name="android.permission.INTERNET"/>
 
     <application>
         <activity

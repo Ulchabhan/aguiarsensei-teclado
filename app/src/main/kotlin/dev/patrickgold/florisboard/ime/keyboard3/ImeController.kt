@@ -395,6 +395,11 @@ class ImeController(
                         flags = state.flags.withImeUiMode(ImeUiMode.CLIPBOARD),
                     )
                 }
+                ImeActions.ShowHandwritingPanel -> {
+                    state = state.copy(
+                        flags = state.flags.withImeUiMode(ImeUiMode.HANDWRITING),
+                    )
+                }
                 ImeActions.Undo -> state.editor.performUndo()
                 ImeActions.Redo -> state.editor.performRedo()
                 ImeActions.Settings -> FlorisImeService.launchSettings()

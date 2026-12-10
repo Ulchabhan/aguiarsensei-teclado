@@ -36,6 +36,7 @@ object ImeIcons {
     val LanguageSwitch = flIcon("language_switch")
     val ClipboardPanel = flIcon("clipboard_panel")
     val MediaPanel = flIcon("media_panel")
+    val HandwritingPanel = flIcon("handwriting_panel") // Aguiar Sensei
     val TextPanel = flIcon("text_panel")
     val Noop = flIcon("noop")
     val Redo = flIcon("redo")
