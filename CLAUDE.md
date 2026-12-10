@@ -6,7 +6,18 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
 ## Decisões já tomadas
 - Repositório separado do site; os dois são abertos juntos pelo `../aguiarsensei.code-workspace`.
 - Base prevista: fork do **FlorisBoard** (Apache 2.0, Kotlin). Conferir a licença de todo motor ou dicionário que for adicionado (kanji, pinyin, escrita à mão).
-- Escrita à mão: ML Kit Digital Ink (no aparelho, sem internet) + camada própria de ordem dos traços, usando os dados do site.
+- Escrita à mão (ja/zh): **motor próprio que combina os melhores motores**. Os candidatos rodam juntos, sempre no aparelho:
+  - (a) motor nosso que compara a ordem dos traços com os dados do site (Hanzi Writer / Make Me a Hanzi);
+  - (b) um motor que tolera ordem errada: ML Kit Digital Ink e/ou cnn_chinese_hw (LGPL 2.1, Keras → converter para TFLite; conferir a licença dos pesos);
+  - (c) Zinnia/Tegaki, em avaliação.
+  
+  A escolha do vencedor vem do "teste do 么" da Fase 0.
+- **Princípio pedagógico da escrita:**
+  - o teclado aceita a **intenção** do aluno (o caractere mais provável), mesmo que a ordem esteja errada;
+  - quando o motor (a) detecta ordem errada, mostra **sutilmente** a ordem correta: uma mini-animação ao lado do candidato, com os traços numerados (nunca só por cor);
+  - não bloqueia, não exige clique e pode ser desligado num interruptor;
+  - escrever na ordem certa sobe o caractere na lista de candidatos.
+- Pinyin: avaliar o Rime (librime, BSD).
 - O site é a fonte da verdade: dicionários, ordem dos traços, artefatos e temas vêm de um script de exportação no site, não são copiados à mão.
 - Por enquanto: só Android, só para uso do professor (APK instalado direto no celular). Depois um aluno; Play Store e iOS ficam para mais tarde.
 
