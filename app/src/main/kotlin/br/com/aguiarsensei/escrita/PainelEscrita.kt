@@ -31,6 +31,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -100,10 +101,14 @@ private const val PREFS = "aguiarsensei"
 private const val CHAVE_LINGUA = "escrita_lingua"
 private const val CHAVE_AUTO = "escrita_auto_ms"
 private const val CHAVE_CHEIA = "escrita_tela_cheia"
+private const val CHAVE_TRACO = "escrita_traco_dp"
 private const val PAUSA_MS = 400L
 
 /** Tempos do modo automático (0 = desligado), com o rótulo escrito por extenso. */
 private val OPCOES_AUTO = listOf(0L to "Auto: não", 600L to "Auto: 0,6 s", 1000L to "Auto: 1 s", 1500L to "Auto: 1,5 s")
+
+/** Espessura do traço no quadro (dp), para todos; só muda o desenho, não o reconhecimento. */
+internal val OPCOES_TRACO = listOf(3f to "fino", 5f to "médio", 8f to "grosso", 12f to "bem grosso")
 
 @Composable
 fun PainelEscrita(modifier: Modifier = Modifier) {
@@ -116,6 +121,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
     var autoMs by remember { mutableLongStateOf(prefs.getLong(CHAVE_AUTO, 0L)) }
     var telaCheia by remember { mutableStateOf(prefs.getBoolean(CHAVE_CHEIA, false)) }
+    var tracoDp by remember { mutableStateOf(prefs.getFloat(CHAVE_TRACO, 5f)) }
     val estados by Reconhecedor.estado.collectAsState()
     val estado = estados[lingua]
     LaunchedEffect(lingua) {
@@ -205,7 +211,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 
     val alturaLinha = FlorisImeSizing.keyboardRowBaseHeight
-    val espessura = with(LocalDensity.current) { 5.dp.toPx() }
+    val espessura = with(LocalDensity.current) { tracoDp.dp.toPx() }
     val alturaPainel = if (telaCheia) {
         (LocalConfiguration.current.screenHeightDp * 0.62f).dp
     } else {
@@ -344,9 +350,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 )
             }
             // Ajustes rápidos no canto do quadro (por cima dos traços, sempre com texto).
-            Row(
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            FlowRow(
+                modifier = Modifier.align(Alignment.TopEnd).fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 val rotuloAuto = OPCOES_AUTO.firstOrNull { it.first == autoMs }?.second ?: "Auto: não"
                 SnyggButton(
@@ -361,6 +368,19 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         contentDescription = "$rotuloAuto. Toque para mudar o tempo de escrever sozinho"
                     },
                 ) { Rotulo("⏱ $rotuloAuto") }
+                val rotuloTraco = OPCOES_TRACO.firstOrNull { it.first == tracoDp }?.second ?: "médio"
+                SnyggButton(
+                    elementName = FlorisImeUi.MediaBottomRowButton.elementName,
+                    onClick = {
+                        val i = OPCOES_TRACO.indexOfFirst { it.first == tracoDp }
+                        tracoDp = OPCOES_TRACO[(i + 1) % OPCOES_TRACO.size].first
+                        prefs.edit().putFloat(CHAVE_TRACO, tracoDp).apply()
+                    },
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    modifier = Modifier.heightIn(min = 44.dp).semantics {
+                        contentDescription = "Traço $rotuloTraco. Toque para mudar a espessura do traço"
+                    },
+                ) { Rotulo("✎ Traço: $rotuloTraco") }
                 SnyggButton(
                     elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                     onClick = {
