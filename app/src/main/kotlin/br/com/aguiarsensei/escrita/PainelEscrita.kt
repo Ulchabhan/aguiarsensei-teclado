@@ -16,8 +16,9 @@ package br.com.aguiarsensei.escrita
  * Tela cheia (botão "⛶"): o quadro ocupa a maior parte da tela.
  *
  * Dica de ordem dos traços ([OrdemTracos]): quando o caractere escrito tem ordem ou
- * direção claramente diferente do gabarito, aparece "💡" discreto na faixa; só ao
- * tocar o quadro mostra a ordem sugerida. Nunca bloqueia nem apaga nada.
+ * direção claramente diferente do gabarito, a animação da ordem sugerida toca sozinha
+ * no quadro, destacando o traço errado, e some no próximo toque; "💡" na faixa repete.
+ * Nunca bloqueia nem apaga nada.
  */
 
 import android.content.Context
@@ -132,6 +133,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     var ultimosTracos by remember { mutableStateOf<List<List<Ponto>>>(emptyList()) }
     var dicas by remember { mutableStateOf<List<Dica>>(emptyList()) }
     var vendoDica by remember { mutableStateOf(false) }
+    var dicaVez by remember { mutableIntStateOf(0) } // muda para (re)tocar a animação
 
     fun limparQuadro() {
         tracos.clear(); atual.clear(); candidatos = emptyList(); versao++
@@ -148,7 +150,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         trocaveis = palpites
         ultimosTracos = tracos.toList()
         dicas = OrdemTracos.dicas(lingua, texto, ultimosTracos)
-        vendoDica = false
+        vendoDica = dicas.isNotEmpty() // mostra sozinha; some no próximo toque no quadro
+        if (vendoDica) dicaVez++
         limparQuadro()
     }
 
@@ -165,7 +168,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         }
         ultimo = novo
         dicas = OrdemTracos.dicas(lingua, novo, ultimosTracos)
-        vendoDica = false
+        vendoDica = dicas.isNotEmpty()
+        if (vendoDica) dicaVez++
     }
 
     // Reconhece depois de uma pausa curta; no modo automático, escreve o melhor depois do tempo escolhido.
@@ -227,8 +231,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                             elementName = FlorisImeUi.SmartbarCandidateWord.elementName,
                             modifier = Modifier.fillMaxHeight(),
                             clickAndSemanticsModifier = Modifier
-                                .clickable { vendoDica = !vendoDica }
-                                .semantics { contentDescription = "$rotuloDica: toque para ver no quadro" },
+                                .clickable { vendoDica = true; dicaVez++ }
+                                .semantics { contentDescription = "$rotuloDica: toque para ver de novo no quadro" },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -309,7 +313,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             }
             val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
             if (vendoDica && gabarito != null) {
-                DicaNoQuadro(ultimo!!, gabarito, dicas, espessura)
+                DicaNoQuadro(ultimo!!, gabarito, dicas, espessura, dicaVez)
             }
             if (telaCheia) {
                 Text(
@@ -408,42 +412,68 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 }
 
+/** Traços do GABARITO (1, 2, …) que o aluno errou: fora de ordem ou ao contrário. */
+internal fun tracosErrados(dicas: List<Dica>): Set<Int> = dicas.flatMap { d ->
+    when (d) {
+        is Dica.Ordem -> d.fora.map { it.second }
+        is Dica.Invertido -> listOf(d.traco)
+    }
+}.toSet()
+
+/** Frase curta e concreta sobre o que mudar (sempre em palavras, nunca só cor). */
+internal fun textoDica(caractere: String, dicas: List<Dica>): String {
+    val partes = mutableListOf<String>()
+    val ordem = dicas.filterIsInstance<Dica.Ordem>().flatMap { it.fora }.sortedBy { it.second }
+    when {
+        ordem.size == 2 && ordem[0].first == ordem[1].second && ordem[1].first == ordem[0].second ->
+            partes += "Os traços ${ordem[0].second} e ${ordem[1].second} ficaram trocados."
+        ordem.size in 1..2 -> ordem.forEach { (aluno, gab) -> partes += "Atenção ao traço $gab: você o fez em ${aluno}º." }
+        ordem.size > 2 -> partes += "Atenção aos traços ${ordem.take(4).joinToString(", ") { "${it.second}" }}: a ordem ficou diferente."
+    }
+    val inv = dicas.filterIsInstance<Dica.Invertido>().map { it.traco }.sorted()
+    if (inv.size == 1) partes += "Traço ${inv[0]}: comece pelo ponto."
+    if (inv.size > 1) partes += "Traços ${inv.joinToString(", ")}: comece pelo ponto."
+    return "$caractere — " + partes.joinToString(" ")
+}
+
 /**
  * Mostra, por cima do quadro, a ordem sugerida: cada traço do gabarito aparece na
- * sua vez, com o número e um ponto no começo (direção). Sempre com texto explicando;
- * a cor nunca é a única informação. Some quando o aluno toca no quadro.
+ * sua vez, com o número e um ponto no começo. O traço que o aluno errou fica mais
+ * grosso, com o número num círculo, uma seta no fim e mais tempo na animação; o
+ * texto diz qual é. A cor nunca é a única informação. Some quando o aluno toca no
+ * quadro (para escrever o próximo); a faixa "💡" repete a animação.
  */
 @Composable
-private fun DicaNoQuadro(caractere: String, gabarito: List<List<P>>, dicas: List<Dica>, espessura: Float) {
+private fun DicaNoQuadro(caractere: String, gabarito: List<List<P>>, dicas: List<Dica>, espessura: Float, vez: Int) {
     val cor = LocalContentColor.current
-    val n = gabarito.size
-    val progresso = remember(caractere) { Animatable(0f) }
-    LaunchedEffect(caractere) {
+    val errados = tracosErrados(dicas)
+    // Peso de tempo: o traço errado demora o dobro para chamar a atenção sem alarde.
+    val pesos = gabarito.indices.map { if ((it + 1) in errados) 2f else 1f }
+    val inicios = pesos.runningFold(0f) { a, b -> a + b }
+    val total = inicios.last()
+    val progresso = remember(vez) { Animatable(0f) }
+    LaunchedEffect(vez) {
         progresso.snapTo(0f)
-        progresso.animateTo(n.toFloat(), tween(durationMillis = n * 650, easing = LinearEasing))
-    }
-    val invertidos = dicas.filterIsInstance<Dica.Invertido>().map { it.traco }
-    val texto = buildString {
-        append("Ordem sugerida para $caractere: siga os números; o ponto marca o começo.")
-        if (invertidos.isNotEmpty()) append(" Traço ${invertidos.joinToString(", ")}: comece do outro lado.")
+        progresso.animateTo(total, tween(durationMillis = (total * 550).toInt(), easing = LinearEasing))
     }
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
-            val lado = min(size.width, size.height) * 0.78f
+            val lado = min(size.width, size.height) * 0.74f
             val ox = (size.width - lado) / 2f
-            val oy = (size.height - lado) / 2f + lado * 0.04f
+            val oy = (size.height - lado) / 2f + lado * 0.07f
             fun ponto(p: P) = Offset(ox + p.x * lado, oy + p.y * lado)
             val tinta = android.graphics.Paint().apply {
                 isAntiAlias = true
                 textSize = lado * 0.07f
                 isFakeBoldText = true
                 textAlign = android.graphics.Paint.Align.CENTER
+                color = cor.toArgb()
             }
             gabarito.forEachIndexed { k, t ->
-                // Traço inteiro bem claro, para ver o caractere todo desde o começo.
+                val errado = (k + 1) in errados
                 val inteiro = Path().apply { moveTo(ponto(t[0]).x, ponto(t[0]).y); t.drop(1).forEach { lineTo(ponto(it).x, ponto(it).y) } }
-                drawPath(inteiro, cor.copy(alpha = 0.18f), style = Stroke(width = espessura * 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                val f = (progresso.value - k).coerceIn(0f, 1f)
+                drawPath(inteiro, cor.copy(alpha = 0.14f), style = Stroke(width = espessura * 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                val f = ((progresso.value - inicios[k]) / pesos[k]).coerceIn(0f, 1f)
                 if (f <= 0f) return@forEachIndexed
                 val ate = f * (t.size - 1)
                 val parcial = Path().apply {
@@ -456,18 +486,37 @@ private fun DicaNoQuadro(caractere: String, gabarito: List<List<P>>, dicas: List
                         lineTo(a.x + (b.x - a.x) * resto, a.y + (b.y - a.y) * resto)
                     }
                 }
-                val destaque = (k + 1) in invertidos
-                drawPath(parcial, cor.copy(alpha = if (destaque) 0.95f else 0.75f), style = Stroke(width = espessura * (if (destaque) 2.2f else 1.6f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(
+                    parcial, cor.copy(alpha = if (errado) 0.95f else 0.5f),
+                    style = Stroke(width = espessura * (if (errado) 2.4f else 1.4f), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
                 val inicio = ponto(t[0])
-                drawCircle(cor, radius = espessura * 1.6f, center = inicio)
-                tinta.color = cor.toArgb()
-                drawContext.canvas.nativeCanvas.drawText("${k + 1}", inicio.x - lado * 0.06f, inicio.y - lado * 0.02f, tinta)
+                drawCircle(cor.copy(alpha = if (errado) 1f else 0.6f), radius = espessura * (if (errado) 1.9f else 1.4f), center = inicio)
+                val num = Offset(inicio.x - lado * 0.07f, inicio.y - lado * 0.05f)
+                tinta.alpha = if (errado) 255 else 160
+                drawContext.canvas.nativeCanvas.drawText("${k + 1}", num.x, num.y + tinta.textSize * 0.35f, tinta)
+                if (errado) {
+                    // Círculo em volta do número e seta no fim: o traço a corrigir.
+                    drawCircle(cor, radius = tinta.textSize * 0.85f, center = num, style = Stroke(width = espessura * 0.6f))
+                    if (f >= 1f && t.size >= 2) {
+                        val fim = ponto(t.last()); val antes = ponto(t[t.size - 2])
+                        val dx = fim.x - antes.x; val dy = fim.y - antes.y
+                        val d = kotlin.math.hypot(dx, dy).takeIf { it > 0f } ?: 1f
+                        val ux = dx / d; val uy = dy / d
+                        val tam = espessura * 4f
+                        for (s in listOf(1f, -1f)) {
+                            val px = fim.x - ux * tam + -uy * tam * 0.6f * s
+                            val py = fim.y - uy * tam + ux * tam * 0.6f * s
+                            drawLine(cor, fim, Offset(px, py), strokeWidth = espessura * 1.2f, cap = StrokeCap.Round)
+                        }
+                    }
+                }
             }
         }
         Text(
-            text = texto,
+            text = textoDica(caractere, dicas),
             color = cor,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             maxLines = 2,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 52.dp, end = 10.dp),
         )

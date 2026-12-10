@@ -9,14 +9,14 @@ package br.com.aguiarsensei.escrita
  *  - o número de traços difere do gabarito (traço partido ou emendado — aceitamos
  *    o jeito do aluno);
  *  - a forma está longe do gabarito (escrita apressada: não dá para saber a ordem);
- *  - a ordem do aluno é uma variante aceita (ordens-aceitas.txt, ex.: 書).
+ *  - a ordem do aluno é uma variante aceita (ordens-aceitas.txt, conferida em duas fontes).
  *
  * Gabaritos: tracos-zh.txt (Make Me a Hanzi, Arphic PL) e tracos-ja.txt (KanjiVG,
  * CC BY-SA 3.0), gerados por tools/gerar-tracos.mjs.
- * Calibrado nas 112 amostras do professor (2026-12-10): 72 aprovadas, 5 dicas em
+ * Calibrado nas 112 amostras do professor (2026-12-10): 72 aprovadas, 8 dicas em
  * erros reais (这 com 辶 primeiro, 2 ぬ e 2 め com o laço primeiro, conferidos pelos
- * horários dos traços), 書 virou variante aceita; erros sintéticos: troca de ordem
- * 72/72, traço invertido 70/72.
+ * horários dos traços; 3 書 com a vertical do 聿 cedo demais — KanjiVG e animCJK
+ * concordam). Erros sintéticos: troca de ordem 72/72, traço invertido 70/72.
  */
 
 import android.content.Context
@@ -30,7 +30,7 @@ data class P(val x: Float, val y: Float)
 sealed interface Dica {
     /** traços do aluno (1, 2, …) que pertencem a outra posição: aluno -> gabarito. */
     data class Ordem(val fora: List<Pair<Int, Int>>) : Dica
-    /** traço (1, 2, …) feito no sentido contrário. */
+    /** traço do GABARITO (1, 2, …) que o aluno fez no sentido contrário. */
     data class Invertido(val traco: Int) : Dica
 }
 
@@ -126,7 +126,7 @@ object OrdemTracos {
             val j = corresp[i]
             if (comprimento(r[j]) < INV_MIN) continue
             if (hypot(r[j].first().x - r[j].last().x, r[j].first().y - r[j].last().y) < INV_LACO) continue
-            if (fwd[i][j] - rev[i][j] > INV_MARGEM) dicas += Dica.Invertido(i + 1)
+            if (fwd[i][j] - rev[i][j] > INV_MARGEM) dicas += Dica.Invertido(j + 1)
         }
         return dicas
     }
