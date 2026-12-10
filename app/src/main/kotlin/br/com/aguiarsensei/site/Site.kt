@@ -31,7 +31,9 @@ import java.net.URL
  */
 object Site {
     private const val PREFS = "aguiarsensei_site"
-    private const val PADRAO = "https://aguiarsensei.com.br"
+    // Com "www": o domínio sem www redireciona (307), e no redirecionamento o Android
+    // descarta o token e não repete o POST.
+    private const val PADRAO = "https://www.aguiarsensei.com.br"
     private const val INTERVALO_MS = 5_000L
 
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.IO)
