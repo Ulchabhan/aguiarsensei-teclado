@@ -370,6 +370,8 @@ class FlorisImeService : LifecycleInputMethodService() {
         imeController.updateStateBlocking {
             handleStartInputView(ic, editorInfo)
         }
+        // Aguiar Sensei: num navegador, pergunta ao site a língua do exercício (se conectado).
+        br.com.aguiarsensei.site.Site.aoAbrirCampo(this, info.packageName)
     }
 
     override fun onEvaluateInputViewShown(): Boolean {

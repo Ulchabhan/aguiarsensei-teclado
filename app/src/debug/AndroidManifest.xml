@@ -5,7 +5,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application>
+    <!-- usesCleartextTraffic: só no teste, para falar com o next dev do computador (http://10.0.2.2:3000). -->
+    <application android:usesCleartextTraffic="true">
         <activity
             android:name="br.com.aguiarsensei.lab.HandwritingLabActivity"
             android:exported="true"

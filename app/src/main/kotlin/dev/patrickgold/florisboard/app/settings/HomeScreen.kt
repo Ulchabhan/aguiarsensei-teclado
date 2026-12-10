@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.SentimentSatisfiedAlt
 import androidx.compose.material.icons.filled.SmartButton
 import androidx.compose.material.icons.filled.Spellcheck
@@ -67,6 +68,17 @@ fun HomeScreen() {
                     showIcon = false,
                     text = stringRes(R.string.settings__home__ime_not_selected),
                     onClick = { InputMethodUtils.showImePicker(context) },
+                )
+            }
+
+            // Aguiar Sensei: ligar o teclado à conta do site (troca automática de língua).
+            SegmentedListColumn {
+                Preference(
+                    shapes = ListItemDefaults.segmentedShapes(0, 1),
+                    icon = Icons.Default.Link,
+                    title = "Conectar ao site Aguiar Sensei",
+                    summary = if (br.com.aguiarsensei.site.Site.conectado(context)) "Conectado: troca a língua sozinho nos exercícios" else "Não conectado — toque para digitar o código do site",
+                    onClick = { context.startActivity(android.content.Intent(context, br.com.aguiarsensei.site.ConectarSiteActivity::class.java)) },
                 )
             }
 

@@ -96,6 +96,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Aguiar Sensei: conectar o teclado à conta do site (código de 8 números) -->
+        <activity
+            android:name="br.com.aguiarsensei.site.ConectarSiteActivity"
+            android:label="Conectar ao site"
+            android:launchMode="singleTop"
+            android:theme="@style/FlorisAppTheme"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="aguiarteclado" android:host="conectar"/>
+            </intent-filter>
+        </activity>
+
         <!-- Using an activity alias to disable/enable the app icon in the launcher -->
         <activity-alias
             android:name="dev.patrickgold.florisboard.SettingsLauncherAlias"
