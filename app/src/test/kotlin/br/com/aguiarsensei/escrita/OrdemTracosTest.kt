@@ -59,6 +59,28 @@ class OrdemTracosTest {
         assertEquals("字 — Atenção ao traço 4: você o fez em 2º.", textoDica("字", listOf(Dica.Ordem(listOf(2 to 4)))))
     }
 
+    @Test fun `traço partido no lugar certo passa sem dica`() {
+        val ref = ja.getValue("ね")
+        val t = escrever(ref)
+        val partido = listOf(t[0], t[1].take(4), t[1].drop(4)) // levantou a caneta no meio do 2º
+        assertEquals(emptyList(), OrdemTracos.verificar(partido, ref))
+    }
+
+    @Test fun `pedaço do 2º traço antes do 1º recebe dica de ordem (ね do professor)`() {
+        val ref = ja.getValue("ね")
+        val t = escrever(ref)
+        // horizontal curta (começo do 2º) ANTES da vertical; depois o resto do 2º.
+        val aluno = listOf(t[1].take(4), t[0], t[1].drop(4))
+        val ordem = OrdemTracos.verificar(aluno, ref).filterIsInstance<Dica.Ordem>().single()
+        assertEquals(listOf(1 to 2, 2 to 1), ordem.fora)
+    }
+
+    @Test fun `traços emendados não são julgados`() {
+        val ref = ja.getValue("三")
+        val t = escrever(ref)
+        assertEquals(emptyList(), OrdemTracos.verificar(listOf(t[0] + t[1], t[2]), ref))
+    }
+
     @Test fun `variante aceita silencia a dica`() {
         val alts = OrdemTracos.lerAceitas(sequenceOf("# teste", "JA:十\t2 1")).getValue("JA:十")
         val ref = ja.getValue("十")
@@ -79,13 +101,15 @@ class OrdemTracosTest {
             val tracos = l.substringAfter("\"strokes\":[").split("]],[").map { t ->
                 Regex("\\[(-?[\\d.]+),(-?[\\d.]+),\\d+]").findAll(t).map { P(it.groupValues[1].toFloat(), it.groupValues[2].toFloat()) }.toList()
             }
-            if (tracos.size != g.size) return@forEachLine
+            if (tracos.size != g.size && tracos.size != g.size + 1) return@forEachLine
             val alts = aceitas["${lang.uppercase()}:$alvo"] ?: aceitas[alvo] ?: emptyList()
             if (OrdemTracos.verificar(tracos, g, alts).isEmpty()) ok++ else dicas++
         }
-        // 8 dicas = erros reais: 这 com 辶 primeiro; 2 ぬ e 2 め com o laço primeiro (horários dos traços);
+        // 8 dicas com a contagem certa: 这 com 辶 primeiro; 2 ぬ e 2 め com o laço primeiro (horários);
         // 3 書 com a vertical do 聿 em 5º (KanjiVG e animCJK põem em 6º).
-        assertEquals(8, dicas, "dicas")
+        // + 17 com um traço a mais: 15 ね/れ/わ com a horizontal curta antes da vertical (KanjiVG e
+        // animCJK: vertical em 1º) e 2 飲. 去, 我, ぬ e 話 partidos passam sem dica.
+        assertEquals(25, dicas, "dicas")
         assertTrue(ok >= 70, "aprovadas: $ok")
     }
 }

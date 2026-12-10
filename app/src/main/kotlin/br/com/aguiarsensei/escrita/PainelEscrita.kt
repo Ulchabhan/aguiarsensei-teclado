@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,6 +86,7 @@ import dev.patrickgold.florisboard.ime.keyboard3.ui.ImeKeyButton
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggButton
@@ -136,6 +138,21 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     var vendoDica by remember { mutableStateOf(false) }
     var dicaVez by remember { mutableIntStateOf(0) } // muda para (re)tocar a animação
 
+    val escopo = rememberCoroutineScope()
+
+    /** Confere a ordem fora da linha da tela (com traço partido testa vários pares). */
+    fun conferirOrdem(caractere: String) {
+        val tr = ultimosTracos
+        val lg = lingua
+        escopo.launch {
+            val d = withContext(Dispatchers.Default) { OrdemTracos.dicas(lg, caractere, tr) }
+            // Só vale se o aluno não escreveu nem trocou nada nesse meio-tempo.
+            if (ultimo == caractere && ultimosTracos === tr && d.isNotEmpty()) {
+                dicas = d; vendoDica = true; dicaVez++
+            }
+        }
+    }
+
     fun limparQuadro() {
         tracos.clear(); atual.clear(); candidatos = emptyList(); versao++
     }
@@ -150,9 +167,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         ultimo = texto
         trocaveis = palpites
         ultimosTracos = tracos.toList()
-        dicas = OrdemTracos.dicas(lingua, texto, ultimosTracos)
-        vendoDica = dicas.isNotEmpty() // aparece sozinha no canto e some sozinha
-        if (vendoDica) dicaVez++
+        dicas = emptyList(); vendoDica = false
+        conferirOrdem(texto) // aparece sozinha no canto e some sozinha
         limparQuadro()
     }
 
@@ -168,9 +184,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             emitText(novo.asK3String())
         }
         ultimo = novo
-        dicas = OrdemTracos.dicas(lingua, novo, ultimosTracos)
-        vendoDica = dicas.isNotEmpty()
-        if (vendoDica) dicaVez++
+        dicas = emptyList(); vendoDica = false
+        conferirOrdem(novo)
     }
 
     // Reconhece depois de uma pausa curta; no modo automático, escreve o melhor depois do tempo escolhido.

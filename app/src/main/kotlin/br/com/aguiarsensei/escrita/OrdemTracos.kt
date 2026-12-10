@@ -6,8 +6,9 @@ package br.com.aguiarsensei.escrita
  * Princípio: "na dúvida, a favor do aluno". Só damos dica quando a escrita é
  * claramente explicada por outra ordem (ou pelo traço feito ao contrário). Nunca
  * avisamos quando:
- *  - o número de traços difere do gabarito (traço partido ou emendado — aceitamos
- *    o jeito do aluno);
+ *  - o número de traços difere do gabarito em mais de um a mais, ou a menos (traço
+ *    emendado) — aceitamos o jeito do aluno. Com UM traço a mais, unimos os pedaços
+ *    (ver [verificar]): partir o traço não é erro, começá-lo fora de hora é;
  *  - a forma está longe do gabarito (escrita apressada: não dá para saber a ordem);
  *  - a ordem do aluno é uma variante aceita (ordens-aceitas.txt, conferida em duas fontes).
  *
@@ -17,6 +18,9 @@ package br.com.aguiarsensei.escrita
  * erros reais (这 com 辶 primeiro, 2 ぬ e 2 め com o laço primeiro, conferidos pelos
  * horários dos traços; 3 書 com a vertical do 聿 cedo demais — KanjiVG e animCJK
  * concordam). Erros sintéticos: troca de ordem 72/72, traço invertido 70/72.
+ * Com a união de traço partido (0.0.14): + 15 dicas em ね/れ/わ (horizontal curta antes da
+ * vertical — KanjiVG e animCJK põem a vertical em 1º) e 2 em 飲; 去, 我, ぬ e 話 partidos
+ * passam sem dica.
  */
 
 import android.content.Context
@@ -41,6 +45,7 @@ object OrdemTracos {
     const val INV_MARGEM = 0.12f   // o sentido contrário precisa encaixar claramente melhor
     const val INV_MIN = 0.25f      // traços curtos (pontos) não têm direção clara
     const val INV_LACO = 0.15f     // traços que voltam ao começo (laços) também não
+    const val FORMA_JUNTA = 0.20f  // com um traço unido, a forma precisa encaixar melhor
 
     private val gabaritos = mutableMapOf<Lingua, Map<String, List<List<P>>>>()
     private var aceitas: Map<String, List<List<Int>>>? = null
@@ -96,10 +101,38 @@ object OrdemTracos {
      * Núcleo puro (testável). [aluno] em qualquer escala; [ref] normalizado.
      * [alternativas]: ordens aceitas, cada uma listando o traço do gabarito (0-based)
      * que corresponde a cada traço do aluno.
+     *
+     * Um traço A MAIS (o aluno levantou a caneta no meio de um traço): testamos unir
+     * cada par de traços (i, j), na ordem em que foram escritos, e ficamos com a união
+     * que melhor reproduz o gabarito. O traço unido conta na posição de i (quando o
+     * aluno o COMEÇOU). Partir o traço nunca é erro; começar um traço antes da hora é
+     * (ex.: ね/れ/わ com a horizontal curta antes da vertical). Por prudência a união
+     * precisa encaixar bem (custo ≤ [FORMA_JUNTA]) e a direção do traço unido não é julgada.
      */
     fun verificar(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>> = emptyList()): List<Dica> {
+        if (aluno.size == ref.size + 1 && ref.isNotEmpty()) return verificarComJuncao(aluno, ref, alternativas)
+        return avaliar(aluno, ref, alternativas, semDirecao = -1)?.second.orEmpty()
+    }
+
+    private fun verificarComJuncao(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>>): List<Dica> {
+        if (aluno.any { it.isEmpty() }) return emptyList()
+        var melhor: Triple<Int, Int, Pair<Float, List<Dica>>>? = null
+        for (i in aluno.indices) for (j in i + 1 until aluno.size) {
+            val unido = aluno.filterIndexed { k, _ -> k != j }.mapIndexed { k, t -> if (k == i) aluno[i] + aluno[j] else t }
+            val r = avaliar(unido, ref, alternativas, semDirecao = i) ?: continue
+            if (melhor == null || r.first < melhor.third.first) melhor = Triple(i, j, r)
+        }
+        val (_, j, r) = melhor ?: return emptyList()
+        if (r.first > FORMA_JUNTA) return emptyList()
+        // Volta a numeração para os traços como o aluno os escreveu (o j some da lista unida).
+        fun original(n1: Int): Int = (n1 - 1).let { k -> if (k < j) k else k + 1 } + 1
+        return r.second.map { d -> if (d is Dica.Ordem) Dica.Ordem(d.fora.map { original(it.first) to it.second }) else d }
+    }
+
+    /** Custo médio da melhor correspondência e as dicas; null = não dá para opinar. */
+    private fun avaliar(aluno: List<List<P>>, ref: List<List<P>>, alternativas: List<List<Int>>, semDirecao: Int): Pair<Float, List<Dica>>? {
         val n = ref.size
-        if (aluno.size != n || n == 0 || aluno.any { it.isEmpty() }) return emptyList()
+        if (aluno.size != n || n == 0 || aluno.any { it.isEmpty() }) return null
         val a = normalizar(aluno).map { reamostrar(it) }
         val r = normalizar(ref).map { reamostrar(it) }
         val fwd = Array(n) { i -> FloatArray(n) { j -> dist(a[i], r[j]) } }
@@ -107,7 +140,7 @@ object OrdemTracos {
         val custo = Array(n) { i -> FloatArray(n) { j -> min(fwd[i][j], rev[i][j]) } }
         val achada = hungaro(custo)
         val otimo = (0 until n).sumOf { custo[it][achada[it]].toDouble() }.toFloat() / n
-        if (otimo > FORMA_MAX) return emptyList()
+        if (otimo > FORMA_MAX) return null
 
         // A ordem "certa" é a do gabarito ou qualquer variante aceita; vale a que melhor explica.
         val candidatas = listOf(List(n) { it }) + alternativas.filter { alt -> alt.size == n && alt.sorted() == List(n) { it } }
@@ -123,12 +156,13 @@ object OrdemTracos {
             corresp = melhorCerta
         }
         for (i in 0 until n) {
+            if (i == semDirecao) continue
             val j = corresp[i]
             if (comprimento(r[j]) < INV_MIN) continue
             if (hypot(r[j].first().x - r[j].last().x, r[j].first().y - r[j].last().y) < INV_LACO) continue
             if (fwd[i][j] - rev[i][j] > INV_MARGEM) dicas += Dica.Invertido(j + 1)
         }
-        return dicas
+        return otimo to dicas
     }
 
     // ── geometria ──────────────────────────────────────────────────────────────
