@@ -47,6 +47,11 @@ Projeto irmão do site, que está em `../Aguiarsensei` (Next.js + Firebase). Res
 - Chaves e segredos nunca entram no repositório (`google-services.json` só se a configuração do Firebase permitir; nada de chave de servidor).
 - Firestore: as regras ficam no Console do Firebase. Qualquer leitura ou escrita nova vem com o trecho de regra pronto para colar (mesmo padrão do CLAUDE.md do site).
 
+## Resultados da Fase 0
+- 2026-12-10: o Chrome (Android 17, emulador) **não** repassa o `lang` do campo ao teclado. `hintLocales` chega null em `input`/`textarea`/`contenteditable` com `lang`, e também com `div lang`. Só chegam o `inputType` (WEB_EDIT_TEXT, AUTO_CORRECT, CAP_SENTENCES, MULTI_LINE) e o pacote `com.android.chrome`. → A troca automática pelo exercício precisa vir pela conta (Firestore: o site grava a língua do exercício atual; o teclado escuta).
+- Emulador: o AVD tem `hw.keyboard=yes`; para o teclado aparecer na tela, `adb shell settings put secure show_ime_with_hard_keyboard 1`. O FlorisBoard só aparece depois de concluir o assistente inicial (abrir o app uma vez).
+- Pendente: "teste do 么" (escrita à mão) no celular real e a escolha dos motores (ML Kit, cnn_chinese_hw, motor próprio; Rime para pinyin).
+
 ## Como compilar (PC do professor)
 - Ferramentas instrumentais (podem ser baixadas de novo) em `F:\AndroidData`: `sdk\` (ANDROID_HOME, com NDK 29.0.14206865 e CMake 4.1.2), `gradle\` (GRADLE_USER_HOME), `avd\` (ANDROID_AVD_HOME), `rust\` (RUSTUP_HOME/CARGO_HOME, toolchain 1.93.0 com host gnu). JDK: `E:\Android Studio\jbr` (JAVA_HOME).
 - `./gradlew :app:assembleDebug` gera `app/build/outputs/apk/debug/app-debug.apk`.
