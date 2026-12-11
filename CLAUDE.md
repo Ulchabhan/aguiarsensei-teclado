@@ -326,6 +326,10 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - Arte: textura `res/drawable-nodpi/washi_senbazuru.png` feita no PhotoCraft (Render › Fibers cruzado + Clouds; o MaterialCraft instalado não tem nós de ruído). Som: `res/raw/senbazuru_papel.wav` (ruído rosa filtrado em laço, SoundCraft: `arte-teclado/sons/sons-senbazuru.session`; no gerador de sinal, `waveform` 5 = rosa, 4 = branco). O laço segue a velocidade do dedo (`SomSenbazuru`); dobras e carimbo reusam os sons das teclas. Só toca com "Som das teclas" ligado e o ajuste "Som de papel" em Ligado.
 - Padrões discretos de todos (antes fixos): Tanabata nebulosa 30%, estrelas 12%, poeira 4%; Kitsune chamas 80%, tremor 80%, brilho 90%, névoa 90%, faíscas 25%, 3 bolinhas; Senbazuru papel ×1,5, dobra ×1,6, luz 60%, fibras 20%, 3 tsurus.
 
+## Tela toda acompanha as trocas (Teclado 0.0.48)
+
+- O conteúdo da `CamadaTelaToda` era instalado uma vez (`DisposableEffect(Unit)`) e guardava o estilo, o tema, o acabamento e o "é mágico" do momento em que a tela toda abriu: o ✎ Estilo mudava a preferência mas o desenho e a marca "em uso" ficavam no estilo antigo. Agora o PainelEscrita monta o conteúdo a cada recomposição e a camada lê por `rememberUpdatedState` — **qualquer valor novo usado dentro da tela toda vale na hora; não instalar de novo um lambda que guarde valores**.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

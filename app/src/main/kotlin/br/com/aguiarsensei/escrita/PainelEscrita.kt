@@ -59,6 +59,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -557,8 +558,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             // Tela toda: o quadro vira uma camada transparente acima do teclado (CamadaTelaToda).
             val densidade = LocalDensity.current
             val linguaAgora = androidx.compose.runtime.rememberUpdatedState(lingua)
-            DisposableEffect(Unit) {
-                CamadaTelaToda.conteudo.value = {
+            // O conteúdo é refeito a cada recomposição e lido por um estado (0.0.48): antes ele era
+            // instalado uma vez só e guardava o estilo, o tema e o acabamento do momento em que a tela
+            // toda abriu — trocar o estilo pelo ✎ Estilo não mudava o desenho até sair e entrar de novo.
+            val conteudoTelaToda: @Composable BoxScope.() -> Unit = {
                     val esp = with(densidade) { (tracoDp * 1.4f).dp.toPx() }
                     // Tinta escura com borda clara no tema claro; tinta clara com borda escura no noturno.
                     val tinta = if (noturno) COR_PAPEL else COR_TINTA
@@ -687,6 +690,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         }
                     }
                 }
+            val conteudoVivo = androidx.compose.runtime.rememberUpdatedState(conteudoTelaToda)
+            DisposableEffect(Unit) {
+                CamadaTelaToda.conteudo.value = { conteudoVivo.value(this) }
                 onDispose { CamadaTelaToda.conteudo.value = null }
             }
         }
