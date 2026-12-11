@@ -163,6 +163,14 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val luzKitsune = estilo == EstiloTraco.KITSUNE && br.com.aguiarsensei.cosmeticos.KitsuneBi.disponivel
     val luzMagica = luzTanabata || luzKitsune
     val onibi = remember { br.com.aguiarsensei.cosmeticos.Onibi() }
+    val tsurus = remember { br.com.aguiarsensei.cosmeticos.Tsurus() }
+    remember { br.com.aguiarsensei.cosmeticos.AjustesEfeito.carregar(context) }
+    LaunchedEffect(estilo) {
+        if (estilo == EstiloTraco.SENBAZURU) withContext(Dispatchers.IO) {
+            br.com.aguiarsensei.cosmeticos.Senbazuru.preparar(context.applicationContext)
+            br.com.aguiarsensei.cosmeticos.SomSenbazuru.preparar(context.applicationContext)
+        }
+    }
     val poeira = remember { br.com.aguiarsensei.cosmeticos.PoeiraEstelar() }
     val relogio = br.com.aguiarsensei.cosmeticos.relogioMagico(
         animarMagia && (tracos.isNotEmpty() || atual.isNotEmpty() || saindo.isNotEmpty()),
@@ -248,6 +256,15 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         if (animarMagia) {
             val dens = context.resources.displayMetrics.density
             if (estilo == EstiloTraco.KITSUNE) onibi.virarBolinhas(saindo, dens, tracoDp * br.com.aguiarsensei.cosmeticos.TanabataLuz.ESCALA_ESPESSURA)
+            else if (estilo == EstiloTraco.SENBAZURU) {
+                val aj = br.com.aguiarsensei.cosmeticos.AjustesEfeito
+                val comSelo = aj.sim(EstiloTraco.SENBAZURU, "selo")
+                tsurus.virar(
+                    saindo, aj.valor(EstiloTraco.SENBAZURU, "tsurus").toInt(), aj.valor(EstiloTraco.SENBAZURU, "cores").toInt(),
+                    dens, tracoDp, relogio.value, comSelo,
+                )
+                br.com.aguiarsensei.cosmeticos.SomSenbazuru.dobrar(comSelo)
+            }
             else poeira.subirAoCeu(saindo, dens)
         }
         tarefaSaindo[0]?.cancel()
@@ -468,6 +485,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara, magia = magia(), ultimoAberto = atual.isNotEmpty())
                 }
                 if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, !noturno)
+                else if (animarMagia && estilo == EstiloTraco.SENBAZURU) br.com.aguiarsensei.cosmeticos.TsurusNoQuadro(tsurus, relogio, atual)
                 else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, !noturno)
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
@@ -611,6 +629,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         }
                         // Sobre o site o fundo é desconhecido: as bolinhas levam a névoa escura para aparecer.
                         if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, true)
+                        else if (animarMagia && estilo == EstiloTraco.SENBAZURU) br.com.aguiarsensei.cosmeticos.TsurusNoQuadro(tsurus, relogio, atual)
                         else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, false)
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.
@@ -907,7 +926,7 @@ private fun OnibiNoQuadro(
 ) {
     Canvas(Modifier.fillMaxSize()) {
         val ponta = atual.lastOrNull()?.let { Offset(it.x, it.y) }
-        onibi.passo(relogio.value, ponta, density)
+        onibi.passo(relogio.value, ponta, density, br.com.aguiarsensei.cosmeticos.AjustesEfeito.valor(EstiloTraco.KITSUNE, "faiscas"))
         onibi.desenhar(this, acabamento, fundoClaro)
     }
 }
@@ -923,7 +942,7 @@ private fun PoeiraNoQuadro(
 ) {
     Canvas(Modifier.fillMaxSize()) {
         val ponta = atual.lastOrNull()?.let { Offset(it.x, it.y) }
-        poeira.passo(relogio.value, ponta, density, br.com.aguiarsensei.cosmeticos.TanabataLuz.K_POEIRA)
+        poeira.passo(relogio.value, ponta, density, br.com.aguiarsensei.cosmeticos.AjustesEfeito.valor(EstiloTraco.TANABATA, "poeira"))
         poeira.desenhar(this, acabamento, fundoClaro)
     }
 }

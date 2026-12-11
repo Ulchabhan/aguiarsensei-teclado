@@ -207,10 +207,11 @@ half4 main(float2 fp){
             shader.setFloatUniform("dpr", densidade)
             shader.setFloatUniform("escuro", if (escuro) 1f else 0f)
             shader.setFloatUniform("acab", acab.toFloat())
-            shader.setFloatUniform("kNeb", K_NEBULOSA)
-            shader.setFloatUniform("kNoite", K_NOITE)
-            shader.setFloatUniform("kEst", K_ESTRELAS)
-            shader.setFloatUniform("kBrilho", K_BRILHO)
+            val e = br.com.aguiarsensei.escrita.EstiloTraco.TANABATA
+            shader.setFloatUniform("kNeb", AjustesEfeito.valor(e, "nebulosa"))
+            shader.setFloatUniform("kNoite", AjustesEfeito.valor(e, "noite"))
+            shader.setFloatUniform("kEst", AjustesEfeito.valor(e, "estrelas"))
+            shader.setFloatUniform("kBrilho", AjustesEfeito.valor(e, "brilho"))
             shader.setFloatUniform("anima", if (animar) 1f else 0f)
             return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "mask"), soma)
         }

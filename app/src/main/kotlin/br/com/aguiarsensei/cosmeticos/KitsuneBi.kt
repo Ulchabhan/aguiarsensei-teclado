@@ -242,10 +242,11 @@ half4 main(float2 fp){
             shader.setFloatUniform("larg", baseDp)
             shader.setFloatUniform("escuro", if (escuro) 1f else 0f)
             shader.setFloatUniform("acab", acab.toFloat())
-            shader.setFloatUniform("kChama", K_CHAMA)
-            shader.setFloatUniform("kTremor", K_TREMOR)
-            shader.setFloatUniform("kBrilho", K_BRILHO)
-            shader.setFloatUniform("kNevoa", K_NEVOA)
+            val e = br.com.aguiarsensei.escrita.EstiloTraco.KITSUNE
+            shader.setFloatUniform("kChama", AjustesEfeito.valor(e, "chama"))
+            shader.setFloatUniform("kTremor", AjustesEfeito.valor(e, "tremor"))
+            shader.setFloatUniform("kBrilho", AjustesEfeito.valor(e, "brilho"))
+            shader.setFloatUniform("kNevoa", AjustesEfeito.valor(e, "nevoa"))
             shader.setFloatUniform("ganho", GANHO)
             shader.setFloatUniform("anima", if (animar) 1f else 0f)
             return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "mask"), soma)
@@ -319,7 +320,7 @@ class Onibi(val capacidade: Int = 120) {
     }
 
     /** O traço virou letra: [n] bolinhas espalhadas pela letra, do tamanho da espessura do aluno. */
-    fun virarBolinhas(tracos: List<List<Ponto>>, densidade: Float, baseDp: Float, n: Int = KitsuneBi.BOLINHAS) {
+    fun virarBolinhas(tracos: List<List<Ponto>>, densidade: Float, baseDp: Float, n: Int = AjustesEfeito.valor(br.com.aguiarsensei.escrita.EstiloTraco.KITSUNE, "bolinhas").toInt()) {
         val esc = KitsuneBi.escala(baseDp)
         for (p in KitsuneBi.pontosAoLongo(tracos, n)) {
             emitir(p.x, p.y, 0f, -(18f + sorteio() * 16f) * densidade, 1.2f + sorteio() * 0.4f, (44f + sorteio() * 12f) * esc * densidade, true)

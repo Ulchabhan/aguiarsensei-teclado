@@ -31,6 +31,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     TANABATA("Tanabata 天の川", "Escrever vira desenhar uma constelação: rio de luz, nebulosa e estrelas", "ja-tanabata"),
     /** Cosmético do artefato Kitsune-men (0.0.46): fogo-fátuo azul que vira bolinhas de fogo. */
     KITSUNE("Kitsune-bi 狐火", "O traço acende como fogo-fátuo azul e vira bolinhas de fogo que flutuam", "ja-kitsune-men"),
+    /** Cosmético do artefato Senbazuru (0.0.47): tira de papel dobrado que vira tsurus, selo 千 e som de papel. */
+    SENBAZURU("Senbazuru 千羽鶴", "O traço vira uma tira de papel dobrado; a letra pronta vira tsurus que voam", "ja-senbazuru"),
     ;
 
     val magico get() = cosmetico != null
@@ -192,6 +194,14 @@ fun DrawScope.desenharTracos(
             if (comHalo) for (t in validos) drawPath(caminho(t), borda, style = Stroke(fora + 4.dp.toPx(), cap = cap, join = join))
             for (t in validos) drawPath(caminho(t), tinta, style = Stroke(fora, cap = cap, join = join))
             for (t in validos) drawPath(caminho(t), Color.Black, style = Stroke(fora - 2 * linha, cap = cap, join = join), blendMode = BlendMode.Clear)
+        }
+        EstiloTraco.SENBAZURU -> with(br.com.aguiarsensei.cosmeticos.Senbazuru) {
+            // Ao virar letra o papel some depressa (fade^2,2): os tsurus nascem dele.
+            val apagar = magia?.apagar ?: 1f
+            tiras(
+                validos, larg, apagar * apagar * kotlin.math.sqrt(apagar), System.currentTimeMillis(), magia?.tempo ?: 0f, ultimoAberto,
+                magia?.acabamento ?: 0, escuro = tinta.luminance() > 0.5f, animar = magia?.animar ?: false,
+            )
         }
         EstiloTraco.KITSUNE -> with(br.com.aguiarsensei.cosmeticos.KitsuneBi) {
             // Sem shader (Android 12 ou menos, amostras): halo azul em camadas e o fio claro.

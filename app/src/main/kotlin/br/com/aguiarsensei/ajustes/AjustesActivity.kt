@@ -47,6 +47,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,6 +73,8 @@ class AjustesActivity : ComponentActivity() {
         enableEdgeToEdge()
         PrefsEscrita.carregar(this)
         br.com.aguiarsensei.cosmeticos.Desbloqueios.carregar(this)
+        br.com.aguiarsensei.cosmeticos.AjustesEfeito.carregar(this)
+        br.com.aguiarsensei.cosmeticos.Senbazuru.preparar(this)
         TemaTeclado.carregar(this)
         setContent {
             val escuro = isSystemInDarkTheme()
@@ -132,6 +136,24 @@ private fun Tela(fechar: () -> Unit) {
         Opcoes(EstiloTraco.entries.filter { br.com.aguiarsensei.cosmeticos.Desbloqueios.liberado(it, desbloqueados) }, estilo, { it.rotulo }, { it.explicacao }, desenho = { e ->
             Amostra(e, traco)
         }) { PrefsEscrita.mudarEstilo(ctx, it) }
+
+        // Ajustes do efeito mágico em uso (0.0.47): o aluno deixa do jeito que preferir; o padrão é discreto.
+        val aj = br.com.aguiarsensei.cosmeticos.AjustesEfeito
+        val valoresEf by aj.valores.collectAsState()
+        val params = aj.parametros(estilo)
+        if (params.isNotEmpty()) {
+            Titulo("Ajustes do ${estilo.rotulo}")
+            Text("O padrão é discreto. Mude o que quiser: vale na hora no teclado.", fontSize = 16.sp)
+            for (p in params) {
+                AjusteEfeito(p, aj.valor(estilo, p.id, valoresEf)) { aj.mudar(ctx, estilo, p.id, it) }
+            }
+            val mudou = params.any { aj.valor(estilo, it.id, valoresEf) != it.padrao }
+            OutlinedButton(
+                onClick = { aj.restaurar(ctx, estilo) },
+                enabled = mudou,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) { Text(if (mudou) "Voltar ao padrão discreto" else "Está no padrão discreto", fontSize = 17.sp) }
+        }
 
         Titulo("Espessura do traço")
         Opcoes(PrefsEscrita.OPCOES_TRACO.map { it.first }, traco, { PrefsEscrita.rotuloTraco(it).replaceFirstChar(Char::uppercase) }, { null }, desenho = { dp ->
@@ -278,5 +300,44 @@ private fun Interruptor(titulo: String, explicacao: String, ligado: Boolean, mud
         Text(if (ligado) "Sim" else "Não", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(8.dp))
         Switch(checked = ligado, onCheckedChange = null)
+    }
+}
+
+/** Um ajuste de efeito: nome, valor em palavras, explicação; controle deslizante com − e + grandes. */
+@Composable
+private fun AjusteEfeito(p: br.com.aguiarsensei.cosmeticos.Parametro, valor: Float, mudar: (Float) -> Unit) {
+    if (p.formato == br.com.aguiarsensei.cosmeticos.Formato.OPCAO) {
+        Text(p.rotulo, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+        Text(p.explicacao, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Opcoes(p.opcoes.indices.toList(), valor.toInt(), { p.opcoes[it] }, { null }) { mudar(it.toFloat()) }
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(p.rotulo, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(p.texto(valor) + if (valor == p.padrao) " (padrão)" else "", fontSize = 17.sp)
+        }
+        Text(p.explicacao, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = { mudar(valor - p.passo) },
+                enabled = valor > p.min,
+                modifier = Modifier.size(56.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            ) { Text("−", fontSize = 24.sp, modifier = Modifier.semantics { contentDescription = "Diminuir " + p.rotulo }) }
+            androidx.compose.material3.Slider(
+                value = valor,
+                onValueChange = mudar,
+                valueRange = p.min..p.max,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 48.dp)
+                    .semantics { stateDescription = p.texto(valor) },
+            )
+            OutlinedButton(
+                onClick = { mudar(valor + p.passo) },
+                enabled = valor < p.max,
+                modifier = Modifier.size(56.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            ) { Text("+", fontSize = 24.sp, modifier = Modifier.semantics { contentDescription = "Aumentar " + p.rotulo }) }
+        }
     }
 }

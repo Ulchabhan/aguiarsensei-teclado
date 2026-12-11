@@ -15,12 +15,15 @@ enum class JeitoDeSumir {
     SUBIR_ESTRELAS,
     /** Kitsune-bi (0.0.46): o fogo se recolhe em bolinhas (onibi) que sobem em ziguezague. */
     ONIBI,
+    /** Senbazuru (0.0.47): o papel some enquanto os tsurus voam e o selo 千 carimba. */
+    TSURUS,
     ;
 
     companion object {
         fun doEstilo(e: EstiloTraco): JeitoDeSumir = when (e) {
             EstiloTraco.TANABATA -> SUBIR_ESTRELAS
             EstiloTraco.KITSUNE -> ONIBI
+            EstiloTraco.SENBAZURU -> TSURUS
             else -> ESMAECER
         }
     }

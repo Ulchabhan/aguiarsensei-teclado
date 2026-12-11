@@ -54,9 +54,9 @@ class KitsuneBiTest {
         var t = 1000L
         o.passo(t, null, 2f)
         o.virarBolinhas(listOf(reta(0f, 40)), 2f, 6f)
-        assertEquals(KitsuneBi.BOLINHAS, o.bolinhas())
+        assertEquals(3, o.bolinhas())
         repeat(30) { t += 16; o.passo(t, null, 2f) }
-        assertEquals(KitsuneBi.BOLINHAS, o.bolinhas())
+        assertEquals(3, o.bolinhas())
         repeat(120) { t += 16; o.passo(t, null, 2f) } // ~2,4 s: todas apagaram
         assertEquals(0, o.vivas())
         repeat(60) { t += 16; o.passo(t, androidx.compose.ui.geometry.Offset(it * 4f, 10f), 2f) }

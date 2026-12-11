@@ -47,6 +47,7 @@ object Tempos {
         Movimento.NORMAL -> when (jeito) {
             JeitoDeSumir.SUBIR_ESTRELAS -> 1100
             JeitoDeSumir.ONIBI -> 1600 // as bolinhas vivem até 1,6 s
+            JeitoDeSumir.TSURUS -> 2100 // até o último tsuru e o selo sumirem
             JeitoDeSumir.ESMAECER -> 320
         }
         Movimento.MENOS -> 160
