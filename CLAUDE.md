@@ -240,7 +240,13 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - Identidade aprovada na prancha 01 (`arte-teclado/prancha-01-direcao-visual`, feita no VectorCraft). Temas `aguiar_washi` (dia, papel do site) e `aguiar_sumi` (noite) em `assets/extensions/org.florisboard.themes/stylesheets/`, gerados a partir de `floris_day.json` (só cores e regras de tecla mudam). São o padrão de dia/noite (`AppPrefs.theme`); `TemaTeclado.carregar` passa quem ainda estava em floris_day/floris_night (tema escolhido à mão fica).
 - Teclas de função (camadas e apagar) em tom de papel mais escuro (`--func`); Enter no vermelho do carimbo com a ação em palavra (`visual/TeclaEnviar.kt`: Enviar/OK/Ir/Seguir/Buscar; quebra de linha mantém o ícone). Em "Enviar" vai o selo 送.
 - Animações (`visual/Movimento.kt`, preferência "Animações do teclado" nos Ajustes, como `data-motion` do site): tecla afunda 1,5 dp em 90 ms / volta em 140 ms (graphicsLayer, só a camada da tecla), carimbo do 送 em 260 ms ao soltar, rastro do deslizar some em 180 ms. "Menos": só a cor muda; "Paradas" (ou Android com animações desligadas): nada se mexe.
+- Os temas são gerados por `tools/gerar-temas.cjs` (0.0.36): mude lá e rode, não edite o JSON à mão. A linha de baixo dos painéis (`media-bottom-row-button`) tem cara de tecla e margem interna de 2 dp — a do FlorisBoard (16 dp dos lados) espremia os botões estreitos do quadro de escrita.
 - `VisualTest` valida as duas folhas no Snygg em modo estrito — mudar a folha à mão sem rodar o teste pode quebrar o tema no celular.
+
+## Quadro na tela toda: faixa de cima e Enter (Teclado 0.0.36)
+
+- Na tela toda, aviso e botões (⏱ Auto, ✕ Sair) ficam numa só `Row` no topo: o aviso tem `weight(1f)` e quebra em 2 linhas; antes o aviso reservava 120 dp e os botões usavam ~260 dp (ficavam sobrepostos).
+- O Enter do quadro usa `visual.ConteudoEnter` (mesmo rótulo e selo 送 da tecla do teclado) e as mesmas margens dos outros botões da linha; pesos ABC 1 · língua 1 · ↶ 1 · espaço 2 · ⌫ 1,2 · Enter 1,8 (≈ 43 dp nos estreitos em 390 dp).
 
 ## Correção automática, contexto e som (Teclado 0.0.35)
 

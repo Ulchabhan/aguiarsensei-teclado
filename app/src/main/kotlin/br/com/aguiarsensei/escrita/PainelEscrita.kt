@@ -1,5 +1,9 @@
 package br.com.aguiarsensei.escrita
 
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+
+import androidx.compose.runtime.CompositionLocalProvider
+
 /*
  * Aguiar Sensei — painel de escrita à mão dentro do teclado.
  *
@@ -500,27 +504,31 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                             // "Simples" ganha um halo fino: sem ele a tinta some sobre texto do site da mesma cor.
                             desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES)
                         }
-                        if (tracos.isEmpty() && atual.isEmpty()) {
-                            Text(
-                                text = "✍ Escreva em qualquer lugar · um toque sai (volta na próxima questão)",
-                                color = Color.White,
-                                fontSize = 16.sp,
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .padding(start = 12.dp, top = 12.dp, end = 120.dp)
-                                    .background(COR_TINTA.copy(alpha = 0.88f), RoundedCornerShape(14.dp))
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                            )
-                        }
+                        // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
+                        // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.
                         Row(
-                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(8.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.Top,
                         ) {
+                            Box(Modifier.weight(1f)) {
+                                if (tracos.isEmpty() && atual.isEmpty()) {
+                                    Text(
+                                        text = "✍ Escreva em qualquer lugar. Um toque rápido sai.",
+                                        color = Color.White,
+                                        fontSize = 16.sp,
+                                        maxLines = 2,
+                                        modifier = Modifier
+                                            .background(COR_TINTA.copy(alpha = 0.88f), RoundedCornerShape(14.dp))
+                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    )
+                                }
+                            }
                             val rotuloAuto = "Auto: " + PrefsEscrita.rotuloAuto(autoMs)
                             BotaoCamada("⏱ $rotuloAuto", "$rotuloAuto. Toque para mudar o tempo de escrever sozinho") {
                                 PrefsEscrita.mudarAuto(context, PrefsEscrita.proximoAuto(autoMs))
                             }
-                            BotaoCamada("✕ Sair", "Sair da escrita na tela toda") { sairDaTelaToda() }
+                            BotaoCamada("✕ Sair", "Sair da escrita na tela toda (volta na próxima questão)") { sairDaTelaToda() }
                         }
                         val ult = ultimo
                         val gab = ult?.let { OrdemTracos.gabarito(linguaAgora.value, it) }
@@ -576,7 +584,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     }
                 },
                 contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(2.4f).fillMaxHeight().semantics {
+                modifier = Modifier.weight(2.0f).fillMaxHeight().semantics {
                     contentDescription = if (candidatos.isNotEmpty()) "Usar o melhor palpite" else "Espaço"
                 },
             ) { Rotulo(if (candidatos.isNotEmpty()) "✓ Usar" else "Espaço") }
@@ -585,20 +593,32 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 output = ImeActions.Backspace,
                 modifier = Modifier.weight(1.2f).fillMaxHeight().semantics { contentDescription = "Apagar" },
             )
+            // Enter com a mesma cara da tecla do teclado (0.0.36): carimbo vermelho, ação em palavra
+            // ("Enviar" com o selo 送, "OK", "Ir"…) e as mesmas margens dos outros botões da linha.
+            val toqueEnter = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val enterApertado by toqueEnter.collectIsPressedAsState()
+            val corEnter = if (noturno) COR_CARIMBO_NOITE else COR_CARIMBO
+            val tintaEnter = if (noturno) COR_TINTA else Color.White
             Box(
                 modifier = Modifier
-                    .weight(1.9f)
+                    .weight(1.8f)
                     .fillMaxHeight()
-                    .padding(horizontal = 4.dp, vertical = 5.dp)
-                    .background(COR_CARIMBO, RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button) {
+                    .padding(horizontal = 3.dp, vertical = 5.dp)
+                    .background(if (enterApertado) corEnter.copy(alpha = 0.82f) else corEnter, RoundedCornerShape(10.dp))
+                    .clickable(interactionSource = toqueEnter, indication = null, role = Role.Button) {
                         candidatos.firstOrNull()?.let { escrever(it, candidatos) }
                         imeController.updateStateBlocking { emitDescriptor(ImeActions.Enter) }
                         esquecerUltimo()
                     }
-                    .semantics { contentDescription = "Enviar a resposta; se houver palpite, escreve o melhor antes" },
+                    .semantics { contentDescription = "Enter: confirma a resposta; se houver palpite, escreve o melhor antes" },
                 contentAlignment = Alignment.Center,
-            ) { Text("↵ Enviar", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+            ) {
+                CompositionLocalProvider(LocalContentColor provides tintaEnter) {
+                    br.com.aguiarsensei.visual.ConteudoEnter(pressionada = enterApertado) {
+                        Text("↵", color = tintaEnter, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
+            }
         }
     }
 }
@@ -630,6 +650,7 @@ internal fun textoDica(caractere: String, dicas: List<Dica>): String {
 /** Tinta e carimbo do curso (os mesmos do site). */
 private val COR_TINTA = Color(0xFF17191F)
 private val COR_CARIMBO = Color(0xFFC0281E)
+private val COR_CARIMBO_NOITE = Color(0xFFE24A3E)
 private val COR_PAPEL = Color(0xFFF4EFE6)
 
 /** Botão da camada da tela toda: pílula escura com texto (alvo de 48 dp), legível sobre qualquer página. */
