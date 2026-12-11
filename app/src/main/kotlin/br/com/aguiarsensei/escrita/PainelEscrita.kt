@@ -606,6 +606,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     .padding(horizontal = 3.dp, vertical = 5.dp)
                     .background(if (enterApertado) corEnter.copy(alpha = 0.82f) else corEnter, RoundedCornerShape(10.dp))
                     .clickable(interactionSource = toqueEnter, indication = null, role = Role.Button) {
+                        br.com.aguiarsensei.visual.SonsTeclado.tocarSeLigado(br.com.aguiarsensei.visual.SomTecla.CARIMBO)
                         candidatos.firstOrNull()?.let { escrever(it, candidatos) }
                         imeController.updateStateBlocking { emitDescriptor(ImeActions.Enter) }
                         esquecerUltimo()

@@ -155,6 +155,13 @@ private class AndroidInteractionController(
             InteractionKind.TextHandleMove -> 0.4
         }
         val volume = (feedbackOptions.getAudioVolume() * factor) / 100.0
+        // Aguiar Sensei 0.0.37: sons de papel e carimbo (só ao apertar: o FlorisBoard também pedia
+        // som ao soltar, o que dava dois cliques por tecla). Se ainda não carregaram, vai o do Android.
+        if (br.com.aguiarsensei.escrita.PrefsEscrita.tipoSom.value == br.com.aguiarsensei.visual.TipoSom.PAPEL) {
+            if (kind == InteractionKind.KeyRelease) return
+            val som = br.com.aguiarsensei.visual.somPara(output)
+            if (br.com.aguiarsensei.visual.SonsTeclado.tocar(som, (feedbackOptions.getAudioVolume() * factor / 100.0).toFloat())) return
+        }
         if (volume in 0.01..1.00) {
             audioManager.playSoundEffect(effect, volume.toFloat())
         }

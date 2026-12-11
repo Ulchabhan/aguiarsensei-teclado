@@ -54,6 +54,7 @@ import br.com.aguiarsensei.escrita.EstiloTraco
 import br.com.aguiarsensei.escrita.Ponto
 import br.com.aguiarsensei.escrita.PrefsEscrita
 import br.com.aguiarsensei.visual.Movimento
+import br.com.aguiarsensei.visual.TipoSom
 import kotlinx.coroutines.launch
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import br.com.aguiarsensei.escrita.desenharTracos
@@ -111,6 +112,7 @@ private fun Tela(fechar: () -> Unit) {
     val floris by dev.patrickgold.florisboard.app.FlorisPreferenceStore
     val som by floris.inputFeedback.audioEnabled.collectAsState()
     val vibrar by floris.inputFeedback.hapticEnabled.collectAsState()
+    val tipoSom by PrefsEscrita.tipoSom.collectAsState()
     val escopo = androidx.compose.runtime.rememberCoroutineScope()
     val movimento by PrefsEscrita.movimentoEscolhido.collectAsState()
     val movimentoReal by PrefsEscrita.movimento.collectAsState()
@@ -172,6 +174,18 @@ private fun Tela(fechar: () -> Unit) {
             "Desligue para o teclado ficar em silêncio, mesmo com o som do celular ligado.",
             som,
         ) { v -> escopo.launch { floris.inputFeedback.audioEnabled.set(v) } }
+        if (som) {
+            Opcoes(TipoSom.entries, tipoSom, { it.rotulo }, { it.explicacao }) {
+                PrefsEscrita.mudarTipoSom(ctx, it)
+                // Amostra na hora, para o aluno ouvir o que escolheu.
+                if (it == TipoSom.PAPEL) escopo.launch {
+                    kotlinx.coroutines.delay(250)
+                    br.com.aguiarsensei.visual.SonsTeclado.tocar(br.com.aguiarsensei.visual.SomTecla.LETRA, 0.6f)
+                    kotlinx.coroutines.delay(220)
+                    br.com.aguiarsensei.visual.SonsTeclado.tocar(br.com.aguiarsensei.visual.SomTecla.CARIMBO, 0.6f)
+                }
+            }
+        }
         Interruptor(
             "Vibrar ao tocar",
             "Uma vibração curta a cada tecla.",

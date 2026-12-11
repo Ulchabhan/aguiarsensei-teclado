@@ -255,6 +255,12 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - `CorretorTest.avaliacaoComErrosAleatorios` mede 364 erros sintéticos: ~64% corrigidos certo, ~30% deixados, ~5% trocados errado (casos ambíguos). Mexeu nos pesos? Rode e compare.
 - Som das teclas e vibração: interruptores em "Escrita à mão e aparência", ligados às preferências do FlorisBoard (`inputFeedback.audioEnabled/hapticEnabled`). Os sons próprios do passo 4 devem respeitar o mesmo `audioEnabled`.
 
+## Sons de papel e carimbo (Teclado 0.0.37)
+
+- Feitos no SoundCraft (`arte-teclado/sons/sons-teclado.session` + os WAV): ruído filtrado com queda rápida — papel (letras, 27 ms, ~3,8 kHz), apagar (32 ms, ~1,7 kHz), espaço (41 ms, ~1 kHz) — e carimbo no Enter (seno de 118 Hz saturado + estalo, 139 ms). Em `res/raw/tecla_*.wav` (mono, 16 bits, 23 KB no total).
+- `visual/SonsTeclado.kt`: SoundPool (4 vozes, tom ±4% a cada toque), carregado em `PrefsEscrita.carregar`. `AndroidInteractionController.performAudioFeedback` usa nossos sons quando "Tipo de som" = Papel e carimbo, **só ao apertar** (o FlorisBoard pedia som também ao soltar: dois cliques por tecla); se ainda não carregou, cai no clique do Android. O Enter do quadro de escrita chama `SonsTeclado.tocarSeLigado`.
+- Tudo respeita "Som das teclas" (`inputFeedback.audioEnabled`) e o volume do FlorisBoard.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

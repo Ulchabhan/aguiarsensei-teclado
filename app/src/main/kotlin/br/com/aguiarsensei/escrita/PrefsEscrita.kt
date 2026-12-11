@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Settings
 import br.com.aguiarsensei.visual.Movimento
 import br.com.aguiarsensei.visual.Tempos
+import br.com.aguiarsensei.visual.TipoSom
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -40,6 +41,7 @@ object PrefsEscrita {
     private const val CHAVE_DESLIZAR = "deslizar_ligado"
     private const val CHAVE_MOVIMENTO = "movimento"
     private const val CHAVE_CORRIGIR = "corrigir_ligado"
+    private const val CHAVE_TIPO_SOM = "som_tipo"
 
     /** Tempos do modo automático (0 = desligado), com o rótulo escrito por extenso. */
     val OPCOES_AUTO = listOf(0L to "não", 600L to "0,6 s", 1000L to "1 s", 1500L to "1,5 s")
@@ -69,6 +71,9 @@ object PrefsEscrita {
     /** Correção automática no português (Teclado 0.0.35; padrão ligada). */
     private val _corrigir = MutableStateFlow(true)
     val corrigir: StateFlow<Boolean> = _corrigir
+    /** Sons de papel e carimbo ou o clique do Android (Teclado 0.0.37). */
+    private val _tipoSom = MutableStateFlow(TipoSom.PAPEL)
+    val tipoSom: StateFlow<TipoSom> = _tipoSom
 
     @Volatile private var lido = false
 
@@ -82,6 +87,8 @@ object PrefsEscrita {
         _estilo.value = runCatching { EstiloTraco.valueOf(p.getString(CHAVE_ESTILO, null)!!) }.getOrDefault(EstiloTraco.SIMPLES)
         _deslizar.value = p.getBoolean(CHAVE_DESLIZAR, true)
         _corrigir.value = p.getBoolean(CHAVE_CORRIGIR, true)
+        _tipoSom.value = runCatching { TipoSom.valueOf(p.getString(CHAVE_TIPO_SOM, null)!!) }.getOrDefault(TipoSom.PAPEL)
+        if (_tipoSom.value == TipoSom.PAPEL) br.com.aguiarsensei.visual.SonsTeclado.preparar(ctx)
         _movimentoEscolhido.value = runCatching { Movimento.valueOf(p.getString(CHAVE_MOVIMENTO, null)!!) }.getOrDefault(Movimento.NORMAL)
         escalaSistema = runCatching {
             Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
@@ -97,6 +104,11 @@ object PrefsEscrita {
     fun mudarTraco(ctx: Context, v: Float) { _tracoDp.value = v; prefs(ctx).edit().putFloat(CHAVE_TRACO, v).apply() }
     fun mudarDicas(ctx: Context, v: Boolean) { _dicas.value = v; prefs(ctx).edit().putBoolean(CHAVE_DICAS, v).apply() }
     fun mudarDeslizar(ctx: Context, v: Boolean) { _deslizar.value = v; prefs(ctx).edit().putBoolean(CHAVE_DESLIZAR, v).apply() }
+    fun mudarTipoSom(ctx: Context, v: TipoSom) {
+        _tipoSom.value = v
+        if (v == TipoSom.PAPEL) br.com.aguiarsensei.visual.SonsTeclado.preparar(ctx)
+        prefs(ctx).edit().putString(CHAVE_TIPO_SOM, v.name).apply()
+    }
     fun mudarCorrigir(ctx: Context, v: Boolean) { _corrigir.value = v; prefs(ctx).edit().putBoolean(CHAVE_CORRIGIR, v).apply() }
     fun mudarMovimento(ctx: Context, v: Movimento) {
         _movimentoEscolhido.value = v

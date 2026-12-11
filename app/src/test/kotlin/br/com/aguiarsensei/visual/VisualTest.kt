@@ -45,6 +45,18 @@ class VisualTest {
     }
 
     @Test
+    fun cadaTeclaTemSeuSom() {
+        assertEquals(SomTecla.CARIMBO, somPara(dev.patrickgold.florisboard.ime.keyboard3.ImeActions.Enter))
+        assertEquals(SomTecla.APAGAR, somPara(dev.patrickgold.florisboard.ime.keyboard3.ImeActions.Backspace))
+        assertEquals(SomTecla.ESPACO, somPara(dev.patrickgold.florisboard.ime.keyboard3.interaction.InteractionTimingOptions.ASCII_SPACE))
+        assertEquals(SomTecla.LETRA, somPara(null))
+        for (nome in listOf("tecla_papel", "tecla_apagar", "tecla_espaco", "tecla_carimbo")) {
+            val f = File("src/main/res/raw/$nome.wav")
+            assertTrue(f.exists() && f.length() < 20_000, "$nome.wav: existe e é pequeno")
+        }
+    }
+
+    @Test
     fun enterDizAAcaoEmPalavras() {
         assertEquals("Enviar", palavraDoEnter(ImeOptions.Action.SEND))
         assertEquals("OK", palavraDoEnter(ImeOptions.Action.DONE))
