@@ -3,31 +3,27 @@
 // Uso: node tools/gerar-pinyin.mjs <pinyin_simp.dict.yaml>
 //   Fonte: rime-pinyin-simp (https://github.com/rime/rime-pinyin-simp), licença Apache 2.0,
 //   derivado do PinyinIME do Android (AOSP). Traz palavra, pinyin sem tom e um peso de frequência.
-//   Caracteres do curso (HSK do site irmão ../Aguiarsensei) com peso 0 recebem um peso mínimo,
+//   Caracteres do curso (HSK, de tools/curso-do-site.json — exportado pelo site) com peso 0 recebem um peso mínimo,
 //   para nunca sumirem.
 //
 // Saída: app/src/main/assets/aguiarsensei/pinyin.txt — "pinyin-sem-espaço<TAB>peso-máximo<TAB>palavra palavra …"
 // (palavras da mais para a menos frequente; "ü" escrito como "v", como nos teclados chineses).
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { lerCurso, raiz, variantes } from './curso.mjs'
 
 const arq = process.argv[2]
 if (!arq) {
   console.error('uso: node tools/gerar-pinyin.mjs <pinyin_simp.dict.yaml>')
   process.exit(1)
 }
-const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dados = path.join(raiz, '..', 'Aguiarsensei', 'src', 'data')
+const curso = lerCurso()
 const saida = path.join(raiz, 'app', 'src', 'main', 'assets', 'aguiarsensei', 'pinyin.txt')
 const MAX_POR_CHAVE = 12
 
-const doCurso = new Set()
-for (const f of ['hsk.ts', 'hsk-dict.ts']) {
-  for (const m of fs.readFileSync(path.join(dados, f), 'utf8').matchAll(/\p{Script=Han}/gu)) doCurso.add(m[0])
-}
+const doCurso = new Set(curso.zh.hanziNosDados)
 
-// Prioridade do curso: PALAVRAS do vocabulário oficial HSK 1–3 do site (VocabularyDashboard.tsx) vêm
+// Prioridade do curso: PALAVRAS do vocabulário oficial HSK 1–3 do site (zh.vocab do curso-do-site.json) vêm
 // antes das outras da mesma chave, HSK 1 antes de 2 antes de 3, se a leitura bate ("liu": 六 antes de
 // 刘; "si": 四 antes de 死; "lianxi": 练习 antes de 联系). Só palavras: caractere que no curso só aparece
 // dentro de palavra (衬 de 衬衫, 诉 de 告诉) não sobe. O resto segue a frequência do rime; acima do HSK 3
@@ -36,17 +32,11 @@ const NIVEL_MAX = 3
 const semTom = (py) => py.normalize('NFD').replace(/[\u0300\u0301\u0304\u030C]/g, '').replace(/u\u0308/g, 'v')
   .normalize('NFC').toLowerCase().replace(/[\s'’-]/g, '')
 const nivelPar = new Map() // "chave\tpalavra" → nível HSK
-{
-  const vocab = fs.readFileSync(path.join(raiz, '..', 'Aguiarsensei', 'src', 'components', 'VocabularyDashboard.tsx'), 'utf8')
-  for (const m of vocab.matchAll(/level:\s*(\d+),\s*word:\s*'([^']+)',\s*pinyin:\s*'([^']+)'/g)) {
-    const nv = Number(m[1])
-    if (nv > NIVEL_MAX) continue
-    const ws = m[2].split(/\s*[/／]\s*/)
-    const ps = m[3].split(/\s*[/／]\s*/)
-    ws.forEach((w, i) => {
-      const par = semTom(ps[i] ?? ps[0]) + '\t' + w
-      nivelPar.set(par, Math.min(nivelPar.get(par) ?? 9, nv))
-    })
+for (const [palavra, pinyin, nv] of curso.zh.vocab) {
+  if (nv > NIVEL_MAX) continue
+  for (const [w, p] of variantes(palavra, pinyin, /\s*[/／]\s*/)) {
+    const par = semTom(p) + '\t' + w
+    nivelPar.set(par, Math.min(nivelPar.get(par) ?? 9, nv))
   }
 }
 

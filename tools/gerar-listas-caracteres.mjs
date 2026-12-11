@@ -1,27 +1,18 @@
 // Aguiar Sensei — gera as listas de caracteres "do curso" que o teclado usa para
 // desempatar o reconhecimento de escrita (ex.: 很 na frente da variante rara 佷).
-// Lê os dados do site (repositório irmão ../Aguiarsensei) e grava em
+// Lê tools/curso-do-site.json (exportado pelo site: node scripts/exportar-teclado.mjs) e grava em
 // app/src/main/assets/aguiarsensei/. Rodar de novo quando o site ganhar caracteres:
 //   node tools/gerar-listas-caracteres.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { assets as saida, lerCurso } from './curso.mjs';
 
-const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dados = join(raiz, '..', 'Aguiarsensei', 'src', 'data');
-const saida = join(raiz, 'app', 'src', 'main', 'assets', 'aguiarsensei');
-
-const han = (arquivos) => {
-  const s = new Set();
-  for (const f of arquivos) for (const m of readFileSync(join(dados, f), 'utf8').matchAll(/\p{Script=Han}/gu)) s.add(m[0]);
-  return [...s].sort();
-};
-
-const zh = han(['hsk.ts', 'hsk-dict.ts', 'hanzi-stroke-counts.ts']);
-const ja = han(['kanji-stroke-counts.ts', 'n5-kanji.ts', 'n4-kanji.ts', 'n3-kanji.ts', 'n2-kanji.ts', 'n1-kanji.ts']);
+const curso = lerCurso();
+const zh = [...curso.zh.caracteres];
+const ja = [...curso.ja.caracteres];
 // Radicais Kangxi e formas combinantes (chaves de RADICAL_MEANINGS): o aluno escreve
 // essas peças de propósito (幺, 厶…), então nunca são tratadas como "raras".
-const radicais = [...new Set([...readFileSync(join(dados, 'radicals.ts'), 'utf8').matchAll(/^\s*'(\p{Script=Han})'\s*:/gmu)].map((m) => m[1]))].sort();
+const radicais = [...curso.radicais];
 writeFileSync(join(saida, 'radicais.txt'), radicais.join('') + '\n');
 writeFileSync(join(saida, 'caracteres-zh.txt'), zh.join('') + '\n');
 writeFileSync(join(saida, 'caracteres-ja.txt'), ja.join('') + '\n');

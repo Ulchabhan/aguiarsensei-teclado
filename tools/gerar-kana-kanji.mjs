@@ -1,23 +1,22 @@
 // Gera o dicionário de conversão kana → kanji do teclado (modo japonês).
 //
 // Uso: node tools/gerar-kana-kanji.mjs <jmdict-eng-common-*.json>
-//   1) Vocabulário do curso (site irmão ../Aguiarsensei: n5/n4/n3-vocab.ts e ja-extra-compounds.ts) vem PRIMEIRO.
+//   1) Vocabulário do curso (N5, N4, N3 e compostos extras, de tools/curso-do-site.json — exportado pelo site) vem PRIMEIRO.
 //   2) JMdict "common" (EDRDG, CC BY-SA 4.0, via jmdict-simplified https://github.com/scriptin/jmdict-simplified)
 //      completa. Sem frequência no arquivo: entre homófonos ganha o que usa kanji de nível JLPT mais básico
-//      (listas n5…n1-kanji.ts do site); palavras marcadas "normalmente em kana" (uk) ficam por último.
+//      (kanji dos dados de cada nível, no curso-do-site.json); palavras marcadas "normalmente em kana" (uk) ficam por último.
 //
 // Saída: app/src/main/assets/aguiarsensei/kana-kanji.txt — "leitura<TAB>palavra1 palavra2 …" (melhor primeiro).
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { lerCurso, raiz, variantes } from './curso.mjs'
 
 const arqJm = process.argv[2]
 if (!arqJm) {
   console.error('uso: node tools/gerar-kana-kanji.mjs <jmdict-eng-common-*.json>')
   process.exit(1)
 }
-const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dados = path.join(raiz, '..', 'Aguiarsensei', 'src', 'data')
+const curso = lerCurso()
 const saida = path.join(raiz, 'app', 'src', 'main', 'assets', 'aguiarsensei', 'kana-kanji.txt')
 
 const HAN = /\p{Script=Han}/u
@@ -27,9 +26,7 @@ const MAX_POR_LEITURA = 10
 // Nível JLPT de cada kanji (1 = N5 … 5 = N1; fora das listas = 6).
 const nivel = new Map()
 ;['n5', 'n4', 'n3', 'n2', 'n1'].forEach((n, i) => {
-  for (const m of fs.readFileSync(path.join(dados, `${n}-kanji.ts`), 'utf8').matchAll(/\p{Script=Han}/gu)) {
-    if (!nivel.has(m[0])) nivel.set(m[0], i + 1)
-  }
+  for (const c of curso.ja.kanjiNosDados[n]) if (!nivel.has(c)) nivel.set(c, i + 1)
 })
 const dificuldade = (w) => Math.max(0, ...[...w].filter((c) => HAN.test(c)).map((c) => nivel.get(c) ?? 6))
 
@@ -44,14 +41,12 @@ function por(leitura, palavra, nota) {
 
 // 1) Curso: N5 (0–), N4 (1000–), N3 (2000–), compostos extras (3000–), na ordem do arquivo.
 let doCurso = 0
-;[['n5-vocab.ts', 0], ['n4-vocab.ts', 1000], ['n3-vocab.ts', 2000], ['ja-extra-compounds.ts', 3000]].forEach(([arq, base]) => {
-  const txt = fs.readFileSync(path.join(dados, arq), 'utf8')
+;[['n5', 0], ['n4', 1000], ['n3', 2000], ['extra', 3000]].forEach(([nv, base]) => {
   let i = 0
-  for (const m of txt.matchAll(/word:\s*'([^']+)',\s*furigana:\s*'([^']+)'/g)) {
+  for (const [palavra, leitura, n] of curso.ja.vocab) {
+    if (n !== nv) continue
     // Algumas entradas trazem variantes "a / b" ou "a・b": cada uma vale.
-    const ws = m[1].split(/\s*[/・、]\s*/)
-    const fs_ = m[2].split(/\s*[/・、]\s*/)
-    ws.forEach((w, k) => por(fs_[k] ?? fs_[0], w, base + i / 10))
+    for (const [w, r] of variantes(palavra, leitura)) por(r, w, base + i / 10)
     i++
     doCurso++
   }

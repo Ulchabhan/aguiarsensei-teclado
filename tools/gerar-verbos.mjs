@@ -10,15 +10,13 @@
 //   vs (substantivo que vira verbo com する: 勉強 → 勉強します), adj-i (高い).
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { assets, lerCurso, variantes } from './curso.mjs'
 
 const arqJm = process.argv[2]
 if (!arqJm) {
   console.error('uso: node tools/gerar-verbos.mjs <jmdict-eng-common-*.json>')
   process.exit(1)
 }
-const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const assets = path.join(raiz, 'app', 'src', 'main', 'assets', 'aguiarsensei')
 const saida = path.join(assets, 'verbos-ja.txt')
 
 const HAN = /\p{Script=Han}/u
@@ -41,15 +39,11 @@ const CLASSE = {
 
 // Palavras do curso (site irmão): um verbo "normalmente em kana" só entra se o curso o escreve com kanji
 // (分かる, 出来る, 頂く entram; 有る, 成る, 下さる, 貰う não — ninguém escreve 有ります).
-const dados = path.join(raiz, '..', 'Aguiarsensei', 'src', 'data')
 const doCurso = new Set() // palavras
 const parCurso = new Set() // "leitura\tpalavra" (入る conta para はいる, não para いる)
-for (const arq of ['n5-vocab.ts', 'n4-vocab.ts', 'n3-vocab.ts', 'ja-extra-compounds.ts']) {
-  for (const m of fs.readFileSync(path.join(dados, arq), 'utf8').matchAll(/word:\s*'([^']+)',\s*furigana:\s*'([^']+)'/g)) {
-    const ws = m[1].split(/\s*[/・、]\s*/)
-    const rs = m[2].split(/\s*[/・、]\s*/)
-    ws.forEach((w, i) => { doCurso.add(w); parCurso.add((rs[i] ?? rs[0]) + '\t' + w) })
-  }
+for (const [palavra, leitura, nv] of lerCurso().ja.vocab) {
+  if (!['n5', 'n4', 'n3', 'extra'].includes(nv)) continue
+  for (const [w, r] of variantes(palavra, leitura)) { doCurso.add(w); parCurso.add(r + '\t' + w) }
 }
 // Leituras que quase sempre são kana como verbo/auxiliar (〜ています, 〜になります, 〜ております…):
 // ficam de fora mesmo que o curso tenha um homófono com kanji.
