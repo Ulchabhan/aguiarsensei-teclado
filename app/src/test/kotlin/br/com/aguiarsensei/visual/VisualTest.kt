@@ -64,4 +64,27 @@ class VisualTest {
         assertNull(palavraDoEnter(ImeOptions.Action.UNSPECIFIED))
         assertNull(palavraDoEnter(null))
     }
+
+    /** Rasgo no espaço (0.0.39): borda irregular, estável enquanto o traço cresce, e barata. */
+    @Test
+    fun rasgoTemBordaIrregularEEstavel() {
+        val reta = floatArrayOf(0f, 0f, 100f, 0f)
+        val r = Rasgo.rasgar(reta, 5f, 2f)
+        assertTrue(r.size / 2 >= 20, "um ponto a cada 5 px")
+        assertEquals(0f, r[0]); assertEquals(100f, r[r.size - 2]) // pontas no lugar
+        val ys = (1 until r.size / 2 - 1).map { r[2 * it + 1] }
+        assertTrue(ys.all { kotlin.math.abs(it) <= 2f }, "não passa do desvio")
+        assertTrue(ys.count { kotlin.math.abs(it) > 0.3f } > ys.size / 2, "borda de fato irregular")
+        // Continuar o traço não muda o começo (o rasgo não treme enquanto se escreve).
+        val maior = Rasgo.rasgar(floatArrayOf(0f, 0f, 100f, 0f, 100f, 60f), 5f, 2f)
+        for (i in 0 until r.size - 2) assertEquals(r[i], maior[i], "ponto $i mudou")
+        // Toque rápido (um ponto só) passa direto.
+        assertEquals(2, Rasgo.rasgar(floatArrayOf(5f, 5f), 5f, 2f).size)
+        // Um traço longo (2000 pontos) é rápido de rasgar.
+        val longo = FloatArray(4000) { if (it % 2 == 0) it * 0.5f else (it % 7).toFloat() }
+        val t0 = System.nanoTime()
+        repeat(20) { Rasgo.rasgar(longo, 9f, 4f) }
+        val ms = (System.nanoTime() - t0) / 20 / 1e6
+        assertTrue(ms < 10, "rasgar levou $ms ms")
+    }
 }

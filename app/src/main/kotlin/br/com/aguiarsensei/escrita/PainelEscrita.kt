@@ -141,6 +141,11 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 
     val tracos = remember { mutableStateListOf<List<Ponto>>() }
+    // Rasgo no espaço (0.0.39): o céu só desliza com animações normais e enquanto há traço na tela.
+    val movimentoRasgo by PrefsEscrita.movimento.collectAsState()
+    val deriva = br.com.aguiarsensei.visual.derivaRasgo(
+        estilo == EstiloTraco.RASGO && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL && tracos.isNotEmpty(),
+    )
     val atual = remember { mutableStateListOf<Ponto>() }
     var versao by remember { mutableIntStateOf(0) } // muda a cada traço começado/terminado
     var candidatos by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -394,7 +399,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 // Camada própria: o estilo "Contorno" apaga o miolo do traço sem apagar as guias.
                 Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                     val bordaClara = if (noturno) COR_TINTA else Color.White
-                    desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara)
+                    desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara, deriva = deriva.value)
                 }
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
@@ -502,7 +507,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         // Traços numa camada própria (o "Contorno" deixa o site aparecer por dentro do traço).
                         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                             // "Simples" ganha um halo fino: sem ele a tinta some sobre texto do site da mesma cor.
-                            desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES)
+                            desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, deriva = deriva.value)
                         }
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.

@@ -266,6 +266,13 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - O site mantém o MESMO campo aberto entre exercícios e só apaga a resposta (`setAnswer("")`), então `onStartInputView` não roda de novo. `ImeController.handleUpdateSelection` chama `Site.aoMudarTexto`: com o cursor no início, confere no campo se está vazio; campo que tinha texto e esvaziou = exercício novo → pergunta a língua depois de 1 s e confirma 2,5 s depois (`TrocaAutomatica.campoEsvaziou`).
 - Log `AguiarSite` (logcat): só eventos e o código da língua, nunca texto.
 
+## Rasgo no espaço (Teclado 0.0.39)
+
+- Estilo de traço `EstiloTraco.RASGO` (passo 5 da identidade). Referência no EffectCraft: `arte-teclado/rasgo/rasgo.ecproj` e `rasgo-referencia.png` (fora do git, como os sons).
+- `visual/Rasgo.kt`: céu de 320 px gerado uma vez em código (fundo #12062A, nebulosas #4C1D95/#7C3AED, 90 estrelas), repetível sem emenda, como `BitmapShader`; `rasgar()` refaz o traço com pontos a cada 3,5 dp empurrados até 1,6 dp por um ruído fixo (o começo não treme enquanto se escreve). Desenho em `desenharTracos`: dois brilhos lilás (servem de halo sobre o site), borda clara rasgada e o céu por dentro.
+- Canvas comum em todas as versões (sem AGSL: o resultado é o mesmo e fica um caminho só). O céu desliza (24 s por volta) só com animações "normais" e enquanto há traço; `derivaRasgo` é lido dentro do Canvas, então só o desenho se refaz.
+- Ainda é um estilo livre; virar cosmético desbloqueável fica para o passo 6 (o professor decide o catálogo).
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.
