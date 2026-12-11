@@ -84,7 +84,7 @@ fun HomeScreen() {
                     shapes = ListItemDefaults.segmentedShapes(1, 2),
                     icon = Icons.Default.Gesture,
                     title = "Escrita à mão e aparência",
-                    summary = "Tema claro/escuro, estilo e espessura do traço, tela toda",
+                    summary = "Tema claro/escuro, traço, tela toda, deslizar para digitar",
                     onClick = { br.com.aguiarsensei.ajustes.AjustesActivity.abrir(context) },
                 )
             }

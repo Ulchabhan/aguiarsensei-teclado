@@ -34,6 +34,7 @@ object PrefsEscrita {
     private const val CHAVE_TRACO = "escrita_traco_dp"
     private const val CHAVE_DICAS = "escrita_dicas"
     private const val CHAVE_ESTILO = "escrita_estilo"
+    private const val CHAVE_DESLIZAR = "deslizar_ligado"
 
     /** Tempos do modo automático (0 = desligado), com o rótulo escrito por extenso. */
     val OPCOES_AUTO = listOf(0L to "não", 600L to "0,6 s", 1000L to "1 s", 1500L to "1,5 s")
@@ -51,6 +52,9 @@ object PrefsEscrita {
     val tracoDp: StateFlow<Float> = _tracoDp
     val dicas: StateFlow<Boolean> = _dicas
     val estilo: StateFlow<EstiloTraco> = _estilo
+    /** Deslizar para digitar no português (Teclado 0.0.33; antes dependia da opção de depuração do FlorisBoard). */
+    private val _deslizar = MutableStateFlow(true)
+    val deslizar: StateFlow<Boolean> = _deslizar
 
     @Volatile private var lido = false
 
@@ -62,6 +66,7 @@ object PrefsEscrita {
         _tracoDp.value = p.getFloat(CHAVE_TRACO, 5f)
         _dicas.value = p.getBoolean(CHAVE_DICAS, true)
         _estilo.value = runCatching { EstiloTraco.valueOf(p.getString(CHAVE_ESTILO, null)!!) }.getOrDefault(EstiloTraco.SIMPLES)
+        _deslizar.value = p.getBoolean(CHAVE_DESLIZAR, true)
         lido = true
     }
 
@@ -71,6 +76,7 @@ object PrefsEscrita {
     fun mudarTelaToda(ctx: Context, v: Boolean) { _telaToda.value = v; prefs(ctx).edit().putBoolean(CHAVE_CHEIA, v).apply() }
     fun mudarTraco(ctx: Context, v: Float) { _tracoDp.value = v; prefs(ctx).edit().putFloat(CHAVE_TRACO, v).apply() }
     fun mudarDicas(ctx: Context, v: Boolean) { _dicas.value = v; prefs(ctx).edit().putBoolean(CHAVE_DICAS, v).apply() }
+    fun mudarDeslizar(ctx: Context, v: Boolean) { _deslizar.value = v; prefs(ctx).edit().putBoolean(CHAVE_DESLIZAR, v).apply() }
     fun mudarEstilo(ctx: Context, v: EstiloTraco) { _estilo.value = v; prefs(ctx).edit().putString(CHAVE_ESTILO, v.name).apply() }
 
     fun rotuloAuto(ms: Long) = OPCOES_AUTO.firstOrNull { it.first == ms }?.second ?: "não"

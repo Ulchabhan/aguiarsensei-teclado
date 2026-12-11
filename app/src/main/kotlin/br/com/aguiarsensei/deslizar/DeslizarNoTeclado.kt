@@ -8,7 +8,6 @@ import br.com.aguiarsensei.entrada.Entrada
 import br.com.aguiarsensei.entrada.Modo
 import br.com.aguiarsensei.palavras.Palavras
 import dev.patrickgold.florisboard.FlorisApplication
-import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.keyboard3.touch.InputShiftState
 import dev.patrickgold.florisboard.ime.keyboard3.touch.TouchKey
 import kotlinx.coroutines.CoroutineScope
@@ -41,10 +40,8 @@ object DeslizarNoTeclado {
         private set
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    fun ligado(): Boolean {
-        val prefs by FlorisPreferenceStore
-        return Entrada.modo.value == Modo.PT && prefs.glide.enabled.get()
-    }
+    fun ligado(): Boolean =
+        Entrada.modo.value == Modo.PT && br.com.aguiarsensei.escrita.PrefsEscrita.deslizar.value
 
     /** Letra a–z que a tecla escreve (minúscula), ou null. */
     fun letra(key: TouchKey?): Char? {
@@ -72,6 +69,7 @@ object DeslizarNoTeclado {
         assinatura = ass
         larguraTeclaPx = larg
         val app = ctx.applicationContext
+        br.com.aguiarsensei.escrita.PrefsEscrita.carregar(app)
         escopo.launch {
             Palavras.preparar(app)
             val m = Deslizar(centros, larg, Palavras.paraDeslizar())

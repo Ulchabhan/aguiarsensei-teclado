@@ -56,7 +56,7 @@ import br.com.aguiarsensei.escrita.PrefsEscrita
 import br.com.aguiarsensei.escrita.desenharTracos
 
 /**
- * "Escrita à mão e aparência" (Teclado 0.0.31): onde o aluno escolhe o tema (igual ao site,
+ * "Escrita à mão e aparência" (Teclado 0.0.31; deslizar para digitar na 0.0.33): onde o aluno escolhe o tema (igual ao site,
  * claro, escuro ou igual ao celular), o estilo e a espessura do traço, a escrita automática,
  * se a escrita abre sempre na tela toda e as dicas de ordem. Tudo vale na hora no teclado.
  * Abre pelos Ajustes do app e pelo botão "⚙ Ajustes" do quadro de escrita.
@@ -102,6 +102,7 @@ private fun Tela(fechar: () -> Unit) {
     val auto by PrefsEscrita.autoMs.collectAsState()
     val telaToda by PrefsEscrita.telaToda.collectAsState()
     val dicas by PrefsEscrita.dicas.collectAsState()
+    val deslizar by PrefsEscrita.deslizar.collectAsState()
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -135,6 +136,13 @@ private fun Tela(fechar: () -> Unit) {
             "Você escreve em qualquer lugar da tela, vendo a questão por baixo. Um toque sai só até a próxima questão.",
             telaToda,
         ) { PrefsEscrita.mudarTelaToda(ctx, it) }
+
+        Titulo("Teclado de letras")
+        Interruptor(
+            "Deslizar para digitar (português)",
+            "Passe o dedo pelas letras sem soltar; ao soltar, sai a palavra. As outras opções aparecem na faixa de cima.",
+            deslizar,
+        ) { PrefsEscrita.mudarDeslizar(ctx, it) }
 
         Titulo("Dicas")
         Interruptor(
