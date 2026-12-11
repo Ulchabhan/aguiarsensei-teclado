@@ -33,6 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
@@ -62,6 +65,8 @@ fun MediaInputLayout(
     }
 
     var isEmojiSearch by remember { mutableStateOf(false) }
+    // Aguiar Sensei 0.0.43: abas Emoji / Kaomoji (a escolha fica enquanto o teclado está aberto).
+    var kaomoji by remember { mutableStateOf(br.com.aguiarsensei.emoji.AbaEmoji.kaomoji) }
     if (isEmojiSearch) {
         EmojiSearchLayout()
     } else {
@@ -71,10 +76,14 @@ fun MediaInputLayout(
                 .fillMaxWidth()
                 .height(FlorisImeSizing.imeUiHeight()),
         ) {
-            EmojiPaletteView(
-                modifier = Modifier.weight(1f),
-                fullEmojiMappings = emojiLayoutDataMap,
-            )
+            if (kaomoji) {
+                br.com.aguiarsensei.emoji.PainelKaomoji(modifier = Modifier.weight(1f))
+            } else {
+                EmojiPaletteView(
+                    modifier = Modifier.weight(1f),
+                    fullEmojiMappings = emojiLayoutDataMap,
+                )
+            }
             SnyggRow(
                 elementName = FlorisImeUi.MediaBottomRow.elementName,
                 modifier = Modifier
@@ -87,6 +96,21 @@ fun MediaInputLayout(
                     modifier = Modifier.fillMaxHeight(),
                 )
                 Spacer(modifier = Modifier.weight(1f))
+                for (k in listOf(false, true)) {
+                    val escolhida = k == kaomoji
+                    SnyggButton(
+                        elementName = FlorisImeUi.MediaBottomRowButton.elementName,
+                        onClick = { kaomoji = k; br.com.aguiarsensei.emoji.AbaEmoji.kaomoji = k },
+                        modifier = Modifier.fillMaxHeight().semantics {
+                            contentDescription = (if (k) "Kaomoji, rostos de letras" else "Emojis") + if (escolhida) ", aberto" else ""
+                            selected = escolhida
+                        },
+                    ) {
+                        SnyggText(
+                            text = (if (escolhida) "✓ " else "") + if (k) "(＾▽＾) Kaomoji" else "😀 Emoji",
+                        )
+                    }
+                }
                 // TODO no feature gate once emoji search PR is implemented!
                 val experimentalEmojiSearch by prefs.emoji.experimentalEmojiSearchEnabled.collectAsState()
                 if (experimentalEmojiSearch) {

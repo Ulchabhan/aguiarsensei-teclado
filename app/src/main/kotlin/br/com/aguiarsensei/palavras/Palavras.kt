@@ -117,16 +117,22 @@ object Palavras {
 
     @Synchronized
     fun preparar(context: Context) {
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        val faltava = pt == null
         if (pt == null) pt = ler(context, "aguiarsensei/palavras-pt.txt")
         if (en == null) en = ler(context, "aguiarsensei/palavras-en.txt")
         if (pares == null) pares = runCatching {
             context.assets.open("aguiarsensei/pares-pt.txt").bufferedReader().useLines { Pares(it) }
-        }.getOrNull()
+        }.onFailure { android.util.Log.e(LOG, "pares: falhou (${it.javaClass.simpleName})") }.getOrNull()
+        // Diagnóstico (0.0.43): só contagens e tempo, nunca texto.
+        if (faltava) android.util.Log.i(LOG, "listas: pt=${pt?.tamanho ?: -1} en=${en?.tamanho ?: -1} pares=${pares != null} em ${android.os.SystemClock.elapsedRealtime() - t0} ms")
     }
+
+    const val LOG = "AguiarPalavras"
 
     private fun ler(context: Context, arq: String): Dicionario? = runCatching {
         context.assets.open(arq).bufferedReader().useLines { ls -> Dicionario(ls.filter { it.isNotBlank() && !it.startsWith("#") }.toList()) }
-    }.getOrNull()
+    }.onFailure { android.util.Log.e(LOG, "$arq: falhou (${it.javaClass.simpleName})") }.getOrNull()
 
     /** Usado nos testes, sem Android. */
     @Synchronized

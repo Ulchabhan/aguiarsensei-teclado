@@ -343,9 +343,17 @@ class ImeController(
             if (value is K3String) {
                 ultimaCorrecao = null
                 val sep = value.toText()
-                if (sep.length == 1 && sep[0] in SEPARADORES_CORRECAO && podeCorrigir()) {
+                val separador = sep.length == 1 && sep[0] in SEPARADORES_CORRECAO
+                val motivo = if (separador) motivoSemCorrecao() else null
+                if (separador && motivo != null) android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "correcao: nao tenta ($motivo)")
+                if (separador && motivo == null) {
                     val antes = state.content.surroundingText.textBefore
                     val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes)
+                    android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "correcao: " + when {
+                        c == null -> "nada a corrigir"
+                        !antes.endsWith(c.first) -> "texto do campo nao confere"
+                        else -> "corrigiu"
+                    })
                     if (c != null && antes.endsWith(c.first)) {
                         repeat(c.first.codePointCount(0, c.first.length)) { emitBackspace() }
                         emitText(c.second.asK3String())
@@ -599,17 +607,21 @@ class ImeController(
          * e-mail, endereço, campo "sem sugestões" nem em campo do navegador/site que pediu
          * autocorrect="off" (resposta de exercício do Aguiar Sensei: o erro do aluno tem de aparecer).
          */
-        private fun podeCorrigir(): Boolean {
-            if (!br.com.aguiarsensei.escrita.PrefsEscrita.corrigir.value) return false
-            if (br.com.aguiarsensei.entrada.Entrada.modo.value != br.com.aguiarsensei.entrada.Modo.PT) return false
+        /** Por que NÃO corrigir aqui (null = pode). Só o motivo vai para o log de diagnóstico. */
+        private fun motivoSemCorrecao(): String? {
+            if (!br.com.aguiarsensei.escrita.PrefsEscrita.corrigir.value) return "opcao_desligada"
+            if (br.com.aguiarsensei.entrada.Entrada.modo.value != br.com.aguiarsensei.entrada.Modo.PT) return "modo_${br.com.aguiarsensei.entrada.Entrada.modo.value}"
             val info = state.editor.info
-            if (info.isRawInputEditor || state.flags.imeUiMode != ImeUiMode.TEXT) return false
+            if (info.isRawInputEditor) return "campo_cru"
+            if (state.flags.imeUiMode != ImeUiMode.TEXT) return "painel"
             val attrs = info.inputAttributes
-            if (attrs.type != dev.patrickgold.florisboard.ime.editor.InputAttributes.Type.TEXT) return false
-            if (attrs.flagTextNoSuggestions || attrs.variation in SEM_CORRECAO) return false
-            val pacote = info.packageName.orEmpty()
-            val navegador = NAVEGADORES.any { pacote.contains(it) }
-            return !(navegador && !attrs.flagTextAutoCorrect)
+            if (attrs.type != dev.patrickgold.florisboard.ime.editor.InputAttributes.Type.TEXT) return "tipo_${attrs.type}"
+            if (attrs.variation in SEM_CORRECAO) return "variacao_${attrs.variation}"
+            // 0.0.43: regra comum com a barra de sugestões (br.com.aguiarsensei.palavras.RegraCampo).
+            return br.com.aguiarsensei.palavras.RegraCampo.motivoSemCorrecao(
+                br.com.aguiarsensei.palavras.RegraCampo.ehNavegador(info.packageName),
+                attrs.flagTextNoSuggestions, attrs.flagTextAutoCorrect,
+            )
         }
 
         fun emitCompletion(candidate: SuggestionCandidate): Boolean {
@@ -753,7 +765,6 @@ class ImeController(
         private val NEWLINE_SEQ = "\n".asK3String()
         private val PONTUACAO_JUNTA = ".,!?;:".map { it.toString().asK3String() }.toSet()
         private const val SEPARADORES_CORRECAO = " .,!?;:"
-        private val NAVEGADORES = listOf("chrome", "webapk", "browser", "firefox", "mozilla", "brave", "emmx", "opera", "duckduckgo", "vivaldi")
         private val SEM_CORRECAO = setOf(
             dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.PASSWORD,
             dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.VISIBLE_PASSWORD,

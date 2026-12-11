@@ -290,6 +290,12 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - **Otimização:** `han.sqlite3` (pacote chinês por formato, 7,4 MB) estava desligado no próprio FlorisBoard — removido. Bibliotecas nativas só ARM no beta/release (+ x86_64 no debug, para emulador). APK debug 76 → 60 MB; release (R8) 23 MB, lint sem erros. Corretor: filtro de letras (`Dicionario.mascara`, `Corretor.letrasDiferentesMax`) + pares buscados uma vez (`Pares.chancesDepois`): correção 2,1 → 0,6 ms por palavra, sugestões 1,7 → 1,2 ms por tecla (PC, JIT aquecido), mesma avaliação (234/111/19).
 - Ainda não testado: o APK release no celular (precisa de assinatura; fica para o beta do aluno de teste — conferir se o R8 não quebrou nada).
 
+## Emojis, kaomoji e sugestões em todo app (Teclado 0.0.43)
+
+- Tecla 😊 (`emoji`, `@fl:action/show_media_panel`) na linha de baixo do português, entre a vírgula e a tecla de função. O painel tem abas "😀 Emoji" (o do FlorisBoard) e "(＾▽＾) Kaomoji" (`emoji/PainelKaomoji.kt`, dados em `emoji/Kaomoji.kt`: 13 grupos com nome em português + japonês, incluindo os emoticons clássicos; teste `KaomojiTest`). A aba escolhida fica lembrada enquanto o teclado está aberto (`AbaEmoji`).
+- **Instagram e outros apps marcam o campo como "sem sugestões"** e a barra sumia. Regra nova em `palavras/RegraCampo.kt` (teste `RegraCampoTest`), usada pela barra e pelo corretor: app comum mostra a barra mesmo assim (correção como 1ª opção) e só corrige sozinho se o campo aceitar autocorreção; navegador (respostas do site) obedece como antes.
+- Diagnóstico no logcat, etiqueta `AguiarPalavras` (só motivos e contagens, nunca texto): carga das listas (tamanho e ms), "sugestoes bloqueado:<motivo>" / "sugestoes PT:3", "correcao: nao tenta (<motivo>)" / "corrigiu". Foi assim que se achou o caso do Instagram (o MIUI não deixa o adb digitar: o teste precisa do professor).
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

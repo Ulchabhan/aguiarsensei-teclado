@@ -49,6 +49,8 @@ fun SugestoesPalavras() {
             Entrada.preparar(context.applicationContext)
         }
         var mostrando = false
+        var motivo = ""
+        var ultimoDiag = ""
         combine(imeController.activeState, Entrada.modo) { st, modo -> st to modo }
             .map { (st, modo) ->
                 val attrs = st.editor.info.inputAttributes
@@ -58,13 +60,28 @@ fun SugestoesPalavras() {
                     !st.editor.info.isRawInputEditor &&
                     attrs.type == InputAttributes.Type.TEXT &&
                     attrs.variation !in SEM_SUGESTAO &&
-                    !attrs.flagTextNoSuggestions &&
+                    RegraCampo.sugere(RegraCampo.ehNavegador(st.editor.info.packageName), attrs.flagTextNoSuggestions) &&
                     st.content.selection.isCollapsed()
+                if (!permitido) {
+                    // Diagnóstico (0.0.43): o motivo, sem texto; distinctUntilChanged evita repetir.
+                    motivo = when {
+                        !prefs.suggestion.enabled.get() -> "opcao_desligada"
+                        st.flags.imeUiMode != ImeUiMode.TEXT -> "painel_${st.flags.imeUiMode}"
+                        st.flags.isIncognitoMode -> "anonimo"
+                        st.editor.info.isRawInputEditor -> "campo_cru"
+                        attrs.type != InputAttributes.Type.TEXT -> "tipo_${attrs.type}"
+                        attrs.variation in SEM_SUGESTAO -> "variacao_${attrs.variation}"
+                        attrs.flagTextNoSuggestions -> "navegador_sem_sugestoes"
+                        else -> "selecao"
+                    }
+                }
                 if (permitido) modo to st.content.surroundingText.textBefore.toString().takeLast(80) else null
             }
             .distinctUntilChanged()
             .collectLatest { par ->
                 val lista = if (par == null) emptyList() else withContext(Dispatchers.Default) { Entrada.sugerir(par.second) }
+                val diag = if (par == null) "bloqueado:$motivo" else "${par.first}:${if (lista.isEmpty()) 0 else lista.size}"
+                if (diag != ultimoDiag) { ultimoDiag = diag; android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "sugestoes $diag") }
                 if (lista.isEmpty()) {
                     nlpManager.clearSuggestions()
                 } else {
