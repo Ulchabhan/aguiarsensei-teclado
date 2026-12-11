@@ -39,6 +39,9 @@ object TrocaAutomatica {
     }
 
     /** Quanto esperar antes de perguntar de novo ao site: nada, ou o que falta para o intervalo mínimo. */
+    /** O campo tinha texto e ficou vazio (o site apagou a resposta ao passar de exercício). Regra pura. */
+    fun campoEsvaziou(tinhaTexto: Boolean, vazioAgora: Boolean) = tinhaTexto && vazioAgora
+
     fun espera(agora: Long, ultima: Long, intervalo: Long): Long =
         (ultima + intervalo - agora).coerceIn(0L, intervalo)
 

@@ -261,6 +261,11 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - `visual/SonsTeclado.kt`: SoundPool (4 vozes, tom ±4% a cada toque), carregado em `PrefsEscrita.carregar`. `AndroidInteractionController.performAudioFeedback` usa nossos sons quando "Tipo de som" = Papel e carimbo, **só ao apertar** (o FlorisBoard pedia som também ao soltar: dois cliques por tecla); se ainda não carregou, cai no clique do Android. O Enter do quadro de escrita chama `SonsTeclado.tocarSeLigado`.
 - Tudo respeita "Som das teclas" (`inputFeedback.audioEnabled`) e o volume do FlorisBoard.
 
+## Troca de língua sem fechar o teclado (Teclado 0.0.38)
+
+- O site mantém o MESMO campo aberto entre exercícios e só apaga a resposta (`setAnswer("")`), então `onStartInputView` não roda de novo. `ImeController.handleUpdateSelection` chama `Site.aoMudarTexto`: com o cursor no início, confere no campo se está vazio; campo que tinha texto e esvaziou = exercício novo → pergunta a língua depois de 1 s e confirma 2,5 s depois (`TrocaAutomatica.campoEsvaziou`).
+- Log `AguiarSite` (logcat): só eventos e o código da língua, nunca texto.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

@@ -315,10 +315,15 @@ class ImeController(
             val content = expectedContentQueue.popUntilOrNull { it.selection == newSelection }
             if (content != null) {
                 flogDebug { "DEDUPLICATED!!1" }
-                return
+            } else {
+                resetContent(newSelection, state.editor.getSurroundingText(50, 10))
+                expectedContentQueue.push(state.content)
             }
-            resetContent(newSelection, state.editor.getSurroundingText(50, 10))
-            expectedContentQueue.push(state.content)
+            // Aguiar Sensei 0.0.38: campo que esvaziou no site = exercício novo → pergunta a língua.
+            // Só com o cursor no início pergunta ao campo de verdade (a cópia guardada pode estar atrasada).
+            val vazio = newSelection.start == 0 && newSelection.end == 0 &&
+                state.editor.getSurroundingText(1, 1).let { it.textBefore.isEmpty() && it.textAfter.isEmpty() }
+            br.com.aguiarsensei.site.Site.aoMudarTexto(FlorisApplication.getHack(), state.editor.info.packageName, vazio)
         }
 
         override fun emit(value: K3StringOrDescriptor) {

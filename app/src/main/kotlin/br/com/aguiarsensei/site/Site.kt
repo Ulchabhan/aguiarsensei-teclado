@@ -126,11 +126,31 @@ object Site {
     fun aoAbrirCampo(ctx: Context, pacote: String?) {
         val app = ctx.applicationContext
         esvaziarFila(app) // o que ficou sem enviar por falta de rede
+        tinhaTexto = false
+        perguntar(app, pacote, minimoMs = 0L)
+    }
+
+    /**
+     * Teclado 0.0.38: o site mantém o MESMO campo aberto de um exercício para o outro e só apaga a
+     * resposta (setAnswer('')), então o teclado não recebe "campo novo". Chamado a cada mudança do
+     * texto/cursor: quando o campo, que tinha texto, fica vazio, é exercício novo — pergunta a língua
+     * (depois de ~1 s: o site grava a língua 600 ms após a troca) e confirma 2,5 s depois.
+     */
+    fun aoMudarTexto(ctx: Context, pacote: String?, vazio: Boolean) {
+        if (TrocaAutomatica.campoEsvaziou(tinhaTexto, vazio)) android.util.Log.i("AguiarSite", "campo esvaziou: exercício novo, perguntando a língua")
+        if (TrocaAutomatica.campoEsvaziou(tinhaTexto, vazio)) perguntar(ctx.applicationContext, pacote, minimoMs = PRIMEIRA_APOS_LIMPAR_MS)
+        tinhaTexto = !vazio
+    }
+
+    @Volatile private var tinhaTexto = false
+    private const val PRIMEIRA_APOS_LIMPAR_MS = 1_000L
+
+    private fun perguntar(app: Context, pacote: String?, minimoMs: Long) {
         if (!TrocaAutomatica.ehNavegador(pacote)) return
         val token = prefs(app).getString("token", null) ?: return
         consultas?.cancel()
         consultas = escopo.launch {
-            delay(TrocaAutomatica.espera(System.currentTimeMillis(), ultimaConsulta, INTERVALO_MS))
+            delay(maxOf(minimoMs, TrocaAutomatica.espera(System.currentTimeMillis(), ultimaConsulta, INTERVALO_MS)))
             if (!consultar(app, token)) return@launch
             delay(CONFIRMAR_MS)
             consultar(app, token)
@@ -157,7 +177,9 @@ object Site {
         val p = prefs(app)
         val ultimoJa = Entrada.ultimoJapones(app)
         val d = TrocaAutomatica.decidir(lingua, ate, agoraSrv, p.getString("ultimo_aplicado", null), ultimoJa)
-            ?: return true
+        // Só eventos e o código da língua (nada do que o aluno digita).
+        android.util.Log.i("AguiarSite", "site disse: ${lingua ?: "nada"}; ${if (d == null) "sem troca" else "troca para " + d.modo}")
+        if (d == null) return true
         p.edit().putString("ultimo_aplicado", d.chave).apply()
         Handler(Looper.getMainLooper()).post { aplicar(app, d) }
         return true

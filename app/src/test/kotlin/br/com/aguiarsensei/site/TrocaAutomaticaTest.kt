@@ -57,4 +57,12 @@ class TrocaAutomaticaTest {
         val d = TrocaAutomatica.decidir("zh", agora - 1_000, agora, null, null)!!
         assertNull(TrocaAutomatica.decidir("zh", agora - 1_000, agora + 2_500, d.chave, null))
     }
+
+    @Test
+    fun exercicioNovoQuandoOCampoEsvazia() {
+        // O site apaga a resposta ao passar de exercício (mesmo campo, teclado aberto): só aí pergunta.
+        assertTrue(TrocaAutomatica.campoEsvaziou(tinhaTexto = true, vazioAgora = true))
+        assertFalse(TrocaAutomatica.campoEsvaziou(tinhaTexto = false, vazioAgora = true)) // já estava vazio
+        assertFalse(TrocaAutomatica.campoEsvaziou(tinhaTexto = true, vazioAgora = false)) // ainda digitando
+    }
 }
