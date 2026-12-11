@@ -47,7 +47,7 @@ data class Cosmetico(
 
 object Cosmeticos {
     val CATALOGO = listOf(
-        Cosmetico("ja-kitsune-men", "ja", "Kitsune-bi 狐火", "Kitsune-men, a máscara de raposa", Degrau.TRACO),
+        Cosmetico("ja-kitsune-men", "ja", "Kitsune-bi 狐火", "Kitsune-men, a máscara de raposa", Degrau.TRACO, EstiloTraco.KITSUNE),
         Cosmetico("ja-tanabata", "ja", "Tanabata 天の川", "Tanabata, o festival das estrelas", Degrau.TRACO, EstiloTraco.TANABATA),
         Cosmetico("ja-senbazuru", "ja", "Senbazuru 千羽鶴", "Senbazuru, os mil tsurus", Degrau.FEITICO),
         Cosmetico("ja-orochi", "ja", "Orochi 八岐大蛇", "Yamata no Orochi, a serpente de oito cabeças", Degrau.TECLADO),

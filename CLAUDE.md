@@ -310,6 +310,14 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - Ajustado numa página de teste (artefato "Tanabata: teste do traço", WebGL) e aprovado pelo professor com: espessura 6, brilho do rio 5%, nebulosa 40%, céu noturno 105%, estrelas 15%, ponta incandescente 0,25 s, poeira 5% (constantes em `TanabataLuz`).
 - `cosmeticos/TanabataLuz.kt` (Android 13+): máscara (R luz, G calor, B céu) → desfoque médio 4,6 dp ×0,3 + largo 17 dp ×0,7 (RenderEffect, somados com PLUS) → shader AGSL (bolsão de noite com borda de nuvem, nebulosa, estrelas) → miolo nítido em Canvas. Ao virar letra a luz apaga em fade³ e o céu em fade^0,35 (as estrelas sobem com o céu ainda lá). No fundo claro as estrelas que sobem são violeta com halo de noite. O shader é compilado uma vez; se falhar, logcat `AguiarTanabata` e volta para o desenho simples (`Tanabata.kt`, que também foi suavizado). Na tela toda o bolsão usa a noite inteira (o fundo é o site).
 
+## Kitsune-bi 狐火 (Teclado 0.0.46)
+
+- Cosmético 🖋 Traço do artefato Kitsune-men (`ja-kitsune-men`, `EstiloTraco.KITSUNE`). O traço acende como fogo-fátuo: chamas azuis e frias sobem tremulando de um fio de luz; ao virar letra, o fogo se recolhe em 4 bolinhas (onibi) que sobem em ziguezague e se apagam (`JeitoDeSumir.ONIBI`, 1600 ms).
+- Regra do professor para todos os cosméticos: **o miolo não precisa ser sólido** (aqui ele cintila, mas nunca abaixo de 70%), desde que a letra fique legível e tudo acompanhe a espessura do aluno (`KitsuneBi.escala`).
+- Aprovado na página de teste (artefato "Kitsune-bi 狐火: teste do traço") com os ajustes padrão: chamas, tremor, brilho e névoa 100%, faíscas 40%, 4 bolinhas.
+- `cosmeticos/KitsuneBi.kt`: mesmo caminho do TanabataLuz, mas o desfoque médio vai só em R/G (luz, calor) e o largo só em B (névoa), por ColorMatrix. No shader, cada ponto procura o traço logo abaixo dele (8 amostras por um caminho torto de ruído): são as chamas. `GANHO` (1,8) compensa o desfoque do Android; se as chamas ficarem fracas ou grossas demais no aparelho, é ele que se ajusta. Faíscas e bolinhas em `Onibi` (arrays fixos). O shader é testado uma vez (logcat `AguiarKitsune`); sem ele (Android 12 ou menos, amostras do ✎ Estilo), `desenharSimples` faz um halo azul em camadas.
+- No PainelEscrita: `luzMagica = luzTanabata || luzKitsune` esconde as camadas antigas. Na tela toda as bolinhas levam a névoa escura, porque o fundo é o site.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

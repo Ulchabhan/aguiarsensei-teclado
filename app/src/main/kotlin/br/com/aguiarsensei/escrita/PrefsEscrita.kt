@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +29,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     PINCEL("Pincel", "Engrossa devagar e afina rápido, como pincel de caligrafia"),
     /** Cosmético do artefato Tanabata (0.0.44): só aparece desbloqueado (Desbloqueios). Substitui o Rasgo. */
     TANABATA("Tanabata 天の川", "Escrever vira desenhar uma constelação: rio de luz, nebulosa e estrelas", "ja-tanabata"),
+    /** Cosmético do artefato Kitsune-men (0.0.46): fogo-fátuo azul que vira bolinhas de fogo. */
+    KITSUNE("Kitsune-bi 狐火", "O traço acende como fogo-fátuo azul e vira bolinhas de fogo que flutuam", "ja-kitsune-men"),
     ;
 
     val magico get() = cosmetico != null
@@ -189,6 +192,10 @@ fun DrawScope.desenharTracos(
             if (comHalo) for (t in validos) drawPath(caminho(t), borda, style = Stroke(fora + 4.dp.toPx(), cap = cap, join = join))
             for (t in validos) drawPath(caminho(t), tinta, style = Stroke(fora, cap = cap, join = join))
             for (t in validos) drawPath(caminho(t), Color.Black, style = Stroke(fora - 2 * linha, cap = cap, join = join), blendMode = BlendMode.Clear)
+        }
+        EstiloTraco.KITSUNE -> with(br.com.aguiarsensei.cosmeticos.KitsuneBi) {
+            // Sem shader (Android 12 ou menos, amostras): halo azul em camadas e o fio claro.
+            desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0, tinta.luminance() < 0.5f)
         }
         EstiloTraco.TANABATA -> with(Tanabata) {
             // Sem magia (amostras, ajustes): parado, em bronze.

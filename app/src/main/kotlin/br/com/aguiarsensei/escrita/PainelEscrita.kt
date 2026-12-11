@@ -160,6 +160,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     // normais e enquanto há traço na tela; o relógio é lido só dentro do Canvas.
     val animarMagia = estilo.magico && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL
     val luzTanabata = estilo == EstiloTraco.TANABATA && br.com.aguiarsensei.cosmeticos.TanabataLuz.disponivel
+    val luzKitsune = estilo == EstiloTraco.KITSUNE && br.com.aguiarsensei.cosmeticos.KitsuneBi.disponivel
+    val luzMagica = luzTanabata || luzKitsune
+    val onibi = remember { br.com.aguiarsensei.cosmeticos.Onibi() }
     val poeira = remember { br.com.aguiarsensei.cosmeticos.PoeiraEstelar() }
     val relogio = br.com.aguiarsensei.cosmeticos.relogioMagico(
         animarMagia && (tracos.isNotEmpty() || atual.isNotEmpty() || saindo.isNotEmpty()),
@@ -242,7 +245,11 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         if (tracos.isEmpty()) return
         val de = opTracos.value
         saindo = tracos.toList()
-        if (animarMagia) poeira.subirAoCeu(saindo, context.resources.displayMetrics.density)
+        if (animarMagia) {
+            val dens = context.resources.displayMetrics.density
+            if (estilo == EstiloTraco.KITSUNE) onibi.virarBolinhas(saindo, dens, tracoDp * br.com.aguiarsensei.cosmeticos.TanabataLuz.ESCALA_ESPESSURA)
+            else poeira.subirAoCeu(saindo, dens)
+        }
         tarefaSaindo[0]?.cancel()
         tarefaSaindo[0] = escopo.launch {
             opSaindo.snapTo(de)
@@ -445,19 +452,23 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 if (luzTanabata) {
                     CamadasTanabata(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
                 }
+                if (luzKitsune) {
+                    br.com.aguiarsensei.cosmeticos.CamadasKitsune(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
+                }
                 // Traço que acabou de virar letra, sumindo (por baixo do traço novo).
-                if (!luzTanabata && saindo.isNotEmpty()) {
+                if (!luzMagica && saindo.isNotEmpty()) {
                     // O traço mágico apaga por partes (o rio antes, as estrelas sobem): sem alfa da camada.
                     Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = if (estilo.magico) 1f else opSaindo.value }) {
                         desenharTracos(saindo, estilo, espessura, cor, if (noturno) COR_TINTA else Color.White, magia = magia(opSaindo.value))
                     }
                 }
                 // Camada própria: o estilo "Contorno" apaga o miolo do traço sem apagar as guias.
-                if (!luzTanabata) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
+                if (!luzMagica) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
                     val bordaClara = if (noturno) COR_TINTA else Color.White
                     desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara, magia = magia(), ultimoAberto = atual.isNotEmpty())
                 }
-                if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, !noturno)
+                if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, !noturno)
+                else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, !noturno)
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
                     DicaMini(
@@ -585,17 +596,22 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                             // Sobre o site: o fundo de baixo é desconhecido, então o bolsão usa a noite inteira.
                             CamadasTanabata(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, false, animarMagia)
                         }
-                        if (!luzTanabata && saindo.isNotEmpty()) {
+                        if (luzKitsune) {
+                            br.com.aguiarsensei.cosmeticos.CamadasKitsune(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, false, animarMagia)
+                        }
+                        if (!luzMagica && saindo.isNotEmpty()) {
                             Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = if (estilo.magico) 1f else opSaindo.value }) {
                                 desenharTracos(saindo, estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, magia = magia(opSaindo.value))
                             }
                         }
                         // Traços numa camada própria (o "Contorno" deixa o site aparecer por dentro do traço).
-                        if (!luzTanabata) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
+                        if (!luzMagica) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
                             // "Simples" ganha um halo fino: sem ele a tinta some sobre texto do site da mesma cor.
                             desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, magia = magia(), ultimoAberto = atual.isNotEmpty())
                         }
-                        if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, false)
+                        // Sobre o site o fundo é desconhecido: as bolinhas levam a névoa escura para aparecer.
+                        if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, true)
+                        else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, false)
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.
                         Row(
@@ -878,6 +894,22 @@ private fun Candidato(texto: String, destaque: Boolean, descricao: String, onCli
 @Composable
 private fun Rotulo(texto: String) {
     Text(text = texto, color = LocalContentColor.current, fontSize = 17.sp, maxLines = 1, softWrap = false)
+}
+
+/** Faíscas e bolinhas de fogo do Kitsune-bi por cima dos traços. Lê o relógio só no desenho. */
+@Composable
+private fun OnibiNoQuadro(
+    onibi: br.com.aguiarsensei.cosmeticos.Onibi,
+    relogio: androidx.compose.runtime.State<Long>,
+    atual: List<Ponto>,
+    acabamento: Int,
+    fundoClaro: Boolean,
+) {
+    Canvas(Modifier.fillMaxSize()) {
+        val ponta = atual.lastOrNull()?.let { Offset(it.x, it.y) }
+        onibi.passo(relogio.value, ponta, density)
+        onibi.desenhar(this, acabamento, fundoClaro)
+    }
 }
 
 /** Poeira estelar por cima dos traços (fora da camada que esmaece). Lê o relógio só no desenho. */

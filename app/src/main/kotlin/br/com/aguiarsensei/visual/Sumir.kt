@@ -13,11 +13,14 @@ import br.com.aguiarsensei.escrita.EstiloTraco
 enum class JeitoDeSumir {
     ESMAECER,
     SUBIR_ESTRELAS,
+    /** Kitsune-bi (0.0.46): o fogo se recolhe em bolinhas (onibi) que sobem em ziguezague. */
+    ONIBI,
     ;
 
     companion object {
         fun doEstilo(e: EstiloTraco): JeitoDeSumir = when (e) {
             EstiloTraco.TANABATA -> SUBIR_ESTRELAS
+            EstiloTraco.KITSUNE -> ONIBI
             else -> ESMAECER
         }
     }
