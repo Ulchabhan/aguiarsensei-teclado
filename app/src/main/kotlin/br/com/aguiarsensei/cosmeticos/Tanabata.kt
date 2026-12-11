@@ -102,7 +102,7 @@ object Tanabata {
     }
 
     /** Passo entre estrelas (dp) por acabamento: prata e ouro têm mais estrelas. */
-    fun passoEstrelasDp(acabamento: Int) = when (acabamento) { 2 -> 9f; 1 -> 11f; else -> 14f }
+    fun passoEstrelasDp(acabamento: Int) = when (acabamento) { 2 -> 22f; 1 -> 28f; else -> 34f }
 
     // Geometria de traços já terminados (a lista de pontos não muda mais), por identidade.
     private class Geo(val larg: Float, val passo: Float, val xy: FloatArray, val liso: Path, val rasgado: Path, val estrelas: FloatArray, val total: Float)
@@ -155,12 +155,12 @@ object Tanabata {
         // 2) nebulosa violeta respirando, de borda irregular
         geos.forEachIndexed { i, g ->
             val resp = 1f + 0.10f * sin(t * 1.7f + i * 1.3f)
-            drawPath(g.rasgado, NEBULOSA.copy(alpha = 0.42f * brilho), style = Stroke(b * 2.5f * resp, cap = cap, join = join))
-            drawPath(g.liso, NEBULOSA.copy(alpha = 0.55f * brilho), style = Stroke(b * 1.6f, cap = cap, join = join))
+            drawPath(g.rasgado, NEBULOSA.copy(alpha = 0.18f * brilho), style = Stroke(b * 2.5f * resp, cap = cap, join = join))
+            drawPath(g.liso, NEBULOSA.copy(alpha = 0.22f * brilho), style = Stroke(b * 1.6f, cap = cap, join = join))
         }
         // 3) o rio de luz
         val rio = if (m.acabamento == 1) lerp(RIO, PRATA, 0.35f) else RIO
-        for (g in geos) drawPath(g.liso, rio.copy(alpha = 0.85f * brilho), style = Stroke(b * 1.0f, cap = cap, join = join))
+        for (g in geos) drawPath(g.liso, rio.copy(alpha = 0.3f * brilho), style = Stroke(b * 1.0f, cap = cap, join = join))
         // 4) miolo branco, fino nas pontas
         val miolo = if (m.acabamento == 2) lerp(Color.White, OURO, 0.3f) else Color.White
         for (g in geos) {
@@ -214,6 +214,7 @@ object Tanabata {
  * para os testes). Só com as animações normais.
  */
 class PoeiraEstelar(val capacidade: Int = 160) {
+    private companion object { val VIOLETA = Color(0xFF6B4DF2) }
     private val x = FloatArray(capacidade)
     private val y = FloatArray(capacidade)
     private val vx = FloatArray(capacidade)
@@ -249,7 +250,7 @@ class PoeiraEstelar(val capacidade: Int = 160) {
      * Avança até [agoraMs]. Com [ponta] (o dedo no quadro), solta ~70 grãos por segundo mais um a
      * cada 5 dp andados. Velocidades em dp/s.
      */
-    fun passo(agoraMs: Long, ponta: Offset?, densidade: Float) {
+    fun passo(agoraMs: Long, ponta: Offset?, densidade: Float, taxa: Float = 1f) {
         val dt = if (ultimo == 0L) 0f else ((agoraMs - ultimo) / 1000f).coerceIn(0f, 0.05f)
         ultimo = agoraMs
         for (i in 0 until capacidade) {
@@ -262,7 +263,7 @@ class PoeiraEstelar(val capacidade: Int = 160) {
         if (ponta == null) { px = Float.NaN; return }
         val andou = if (px.isNaN()) 0f else hypot(ponta.x - px, ponta.y - py)
         px = ponta.x; py = ponta.y
-        acumulado += dt * 70f + andou / (5f * densidade)
+        acumulado += (dt * 60f + andou / (6f * densidade)) * taxa
         while (acumulado >= 1f) {
             acumulado -= 1f
             val ang = sorteio() * 2f * PI.toFloat()
@@ -294,19 +295,22 @@ class PoeiraEstelar(val capacidade: Int = 160) {
         }
     }
 
-    fun desenhar(scope: DrawScope, acabamento: Int) = with(scope) {
+    /** [fundoClaro]: no fundo claro as estrelas sobem em violeta, com um halo de noite (aprovado na página de teste). */
+    fun desenhar(scope: DrawScope, acabamento: Int, fundoClaro: Boolean = false) = with(scope) {
         val d = density
         for (i in 0 until capacidade) {
             if (vida[i] <= 0f) continue
             val f = (vida[i] / dur[i]).coerceIn(0f, 1f)
             val r = (0.6f + tam[i] * 1.9f) * d * (0.15f + 0.85f * f)
-            val cor = when {
+            val base = when {
                 acabamento == 2 && i % 3 != 0 -> Tanabata.OURO
                 acabamento == 1 && i % 2 == 0 -> Tanabata.PRATA
                 i % 4 == 0 -> Tanabata.RIO
                 else -> Color.White
             }
+            val cor = if (fundoClaro) lerp(VIOLETA, base, 0.45f) else base
             val al = sqrt(f)
+            drawCircle(Tanabata.NOITE.copy(alpha = 0.45f * al), r * 2.6f, Offset(x[i], y[i]))
             if (tam[i] > 0.75f) {
                 with(Tanabata) { estrela(cor, Offset(x[i], y[i]), r * 0.8f, al) }
             } else {
