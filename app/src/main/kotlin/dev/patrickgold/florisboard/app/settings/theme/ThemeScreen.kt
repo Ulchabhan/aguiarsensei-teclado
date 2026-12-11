@@ -156,18 +156,11 @@ fun ThemeScreen() {
             }
 
             SegmentedListColumn {
-                val count = 3
-                SegmentedListItem(
-                    onClick = { uriHandler.openUri("https://${BuildConfig.FLADDONS_STORE_URL}/") },
-                    shapes = ListItemDefaults.segmentedShapes(0, count),
-                    verticalAlignment = Alignment.CenterVertically,
-                    leadingContent = { Icon(Icons.Default.Shop, null) },
-                    content = { Text("Need inspiration?") },
-                    supportingContent = { Text("Visit the FlorisBoard Addons Store, an official place for the community to share themes.") },
-                )
+                // Teclado Aguiar Sensei: sem o atalho para a loja de temas do FlorisBoard.
+                val count = 2
                 SegmentedListItem(
                     onClick = { navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_THEME)) },
-                    shapes = ListItemDefaults.segmentedShapes(1, count),
+                    shapes = ListItemDefaults.segmentedShapes(0, count),
                     verticalAlignment = Alignment.CenterVertically,
                     leadingContent = { Icon(Icons.AutoMirrored.Filled.Input, null) },
                     content = { Text("Already have a theme downloaded?") },
@@ -175,7 +168,7 @@ fun ThemeScreen() {
                 )
                 SegmentedListItem(
                     onClick = { navController.navigate(Routes.Ext.Edit(null, ExtensionType.THEME)) },
-                    shapes = ListItemDefaults.segmentedShapes(2, count),
+                    shapes = ListItemDefaults.segmentedShapes(1, count),
                     verticalAlignment = Alignment.CenterVertically,
                     leadingContent = { Icon(Icons.Filled.Add, null) },
                     content = { Text("Feeling creative?") },

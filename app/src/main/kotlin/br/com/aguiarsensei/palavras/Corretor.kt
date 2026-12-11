@@ -49,6 +49,14 @@ class Pares(linhas: Sequence<String>) {
         return 0.0
     }
 
+    /** Todas as seguintes de [anterior] com a chance de cada uma (0.0.42: busca uma vez só por correção). */
+    fun chancesDepois(anterior: String): Map<String, Double> {
+        val s = mapa[anterior.lowercase()] ?: return emptyMap()
+        val m = HashMap<String, Double>(s.palavras.size * 2)
+        for (i in s.palavras.indices) m[s.palavras[i]] = s.contagens[i].toDouble() / s.total
+        return m
+    }
+
     /** As [n] seguintes mais comuns de [anterior]. */
     fun seguintes(anterior: String, n: Int): List<String> =
         mapa[anterior.lowercase()]?.palavras?.take(n) ?: emptyList()
@@ -173,6 +181,18 @@ object Corretor {
      * Candidatas a correção para [digitada], da melhor para a pior. [anterior] é a palavra antes
      * (ou [Pares.INICIO] no começo da frase); [pesoPt]/[pesoEn] vêm da língua da frase.
      */
+    /**
+     * Quantas letras podem estar numa palavra e não na outra dentro do [limite] (0.0.42).
+     * Todo erro que muda o conjunto de letras custa ≥ 0,6 (troca) e muda ≤ 2 letras; dobrar,
+     * esquecer a dupla e inverter não mudam. Então com d letras diferentes o custo é
+     * ≥ 0,6·⌈d/2⌉ — passou do limite, nem calcula a distância. Mesmo resultado, bem mais rápido.
+     */
+    fun letrasDiferentesMax(limite: Float): Int {
+        var d = 0
+        while (0.6f * ((d + 2) / 2) <= limite + 0.01f) d++
+        return d
+    }
+
     fun candidatos(
         digitada: String, anterior: String?, pt: Dicionario, en: Dicionario, pares: Pares?,
         pesoPt: Double, pesoEn: Double, max: Int = 5,
@@ -180,6 +200,9 @@ object Corretor {
         val k = Dicionario.chave(digitada)
         val lim = limite(k.length)
         val usarPares = anterior != null && pares != null && pares.conhece(anterior)
+        val depois = if (usarPares) pares!!.chancesDepois(anterior!!) else emptyMap()
+        val mk = Dicionario.mascara(k)
+        val difMax = letrasDiferentesMax(lim)
         val achadas = HashMap<String, Candidato>()
         // Frase em português (ou sem pista): não troca por palavra inglesa.
         val dics = if (pesoEn > pesoPt) listOf(Triple(pt, pesoPt, true), Triple(en, pesoEn, false)) else listOf(Triple(pt, pesoPt, true))
@@ -192,14 +215,15 @@ object Corretor {
                     val ck = dic.chaveEm(i)
                     // Primeira letra errada é rara: só se for tecla vizinha.
                     if (ck[0] != k[0] && !Teclas.vizinhas(ck[0], k[0])) continue
+                    if (Integer.bitCount(mk xor dic.mascaraEm(i)) > difMax) continue
                     val c = custo(k, ck, lim)
                     if (c > lim + 0.01f) continue
                     val w = dic.palavraEm(i)
-                    val bi = if (usarPares && ehPt) pares!!.chance(anterior!!, w) else 0.0
+                    val chaveW = w.lowercase()
+                    val bi = if (usarPares && ehPt) depois[chaveW] ?: 0.0 else 0.0
                     val chance = if (usarPares) 0.5 * bi + 0.5 * unigrama(pos) else unigrama(pos)
                     // Acento a mais/a menos não conta, mas entre formas com a mesma chave ganha a mais comum.
                     val nota = ln(chance) + ln(peso) - PESO_ERRO * c - (if (ck[0] != k[0]) 0.5 else 0.0)
-                    val chaveW = w.lowercase()
                     val atual = achadas[chaveW]
                     if (atual == null || atual.nota < nota) achadas[chaveW] = Candidato(w, c, nota)
                 }

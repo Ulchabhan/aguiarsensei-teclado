@@ -1,0 +1,14 @@
+Teclado Aguiar Sensei
+Copyright 2026 Luan Aguiar (Aguiar Sensei)
+
+Este produto é uma versão modificada do FlorisBoard
+(https://github.com/florisboard/florisboard),
+Copyright 2020-2026 The FlorisBoard Contributors,
+licenciado sob a Licença Apache, Versão 2.0 (ver LICENSE).
+
+Arquivos do FlorisBoard alterados pelo Teclado Aguiar Sensei: ver o histórico do git
+deste repositório. Os avisos de copyright originais foram mantidos nos arquivos-fonte.
+
+Dados de terceiros incluídos no aplicativo (dicionários, frequência de palavras, ordem
+dos traços) têm licenças próprias, descritas em
+app/src/main/assets/aguiarsensei/licencas/LEIA-ME.txt.

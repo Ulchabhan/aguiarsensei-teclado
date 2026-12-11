@@ -103,11 +103,14 @@ configure<ApplicationExtension> {
 
             isDebuggable = true
             isJniDebuggable = false
+            // Teclado Aguiar Sensei: celulares são ARM; x86_64 só para um emulador no PC (sem x86 de 32 bits).
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         }
 
         create("beta") {
             applicationIdSuffix = ".beta"
             versionNameSuffix = projectVersionNameSuffix
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } // só celulares (ARM)
 
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isMinifyEnabled = true
@@ -116,6 +119,7 @@ configure<ApplicationExtension> {
 
         named("release") {
             versionNameSuffix = projectVersionNameSuffix
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } // só celulares (ARM)
 
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isMinifyEnabled = true

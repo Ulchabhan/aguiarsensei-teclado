@@ -41,7 +41,6 @@ import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.keyboard3.touch.ShiftKeyBehavior
 import dev.patrickgold.florisboard.ime.nlp.SpellingLanguageMode
-import dev.patrickgold.florisboard.app.components.FlorisHyperlinkText
 import dev.patrickgold.florisboard.app.components.FlorisScreenNg
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
@@ -137,15 +136,7 @@ fun TypingScreen() {
                     Card(modifier = Modifier.padding(8.dp)) {
                         Column(modifier = Modifier.padding(8.dp)) {
                             Text(
-                                text = """
-                                Auto-space after punctuation is an experimental feature which may break or behave
-                                unexpectedly. If you want, please give feedback about it in below linked feedback
-                                thread. This helps a lot in improving this feature. Thanks!
-                            """.trimIndent().replace('\n', ' '),
-                            )
-                            FlorisHyperlinkText(
-                                text = "Feedback thread (GitHub)",
-                                url = "https://github.com/florisboard/florisboard/discussions/1935",
+                                text = "O espaço automático depois da pontuação ainda é experimental e pode falhar em alguns aplicativos.",
                             )
                         }
                     }

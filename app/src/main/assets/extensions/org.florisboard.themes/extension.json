@@ -3,7 +3,7 @@
   "meta": {
     "id": "org.florisboard.themes",
     "version": "0.2.0",
-    "title": "FlorisBoard default themes",
+    "title": "Temas do teclado",
     "description": "Default themes (both day and night) for the keyboard UI",
     "maintainers": [
       "patrickgold <patrick@patrickgold.dev>",
@@ -30,7 +30,7 @@
     },
     {
       "id": "floris_day",
-      "label": "Floris Day",
+      "label": "Clássico claro",
       "authors": [
         "patrickgold"
       ],
@@ -38,7 +38,7 @@
     },
     {
       "id": "floris_day_borderless",
-      "label": "Floris Day (Borderless)",
+      "label": "Clássico claro (sem bordas)",
       "authors": [
         "patrickgold"
       ],
@@ -46,7 +46,7 @@
     },
     {
       "id": "floris_night",
-      "label": "Floris Night",
+      "label": "Clássico escuro",
       "authors": [
         "patrickgold"
       ],
@@ -54,7 +54,7 @@
     },
     {
       "id": "floris_night_borderless",
-      "label": "Floris Night (Borderless)",
+      "label": "Clássico escuro (sem bordas)",
       "authors": [
         "patrickgold"
       ],
@@ -62,7 +62,7 @@
     },
     {
       "id": "floris_pure_night",
-      "label": "Floris Pure Night",
+      "label": "Preto puro",
       "authors": [
         "serebit"
       ],
@@ -70,7 +70,7 @@
     },
     {
       "id": "floris_pure_night_borderless",
-      "label": "Floris Pure Night (Borderless)",
+      "label": "Preto puro (sem bordas)",
       "authors": [
         "serebit"
       ],

@@ -89,8 +89,8 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
   - ✅ dicionários e listas gerados a partir de um JSON exportado **pelo site** (Teclado 0.0.29 + site 1.5.33);
   - estilos de traço como cosmético/artefato desbloqueável (o professor define).
 - ⬜ **4. Acabamento:**
-  - tela de boas-vindas com a marca e link de privacidade próprio;
-  - nome "FlorisBoard" nas outras línguas.
+  - tela de boas-vindas com a marca (✅ link de privacidade próprio: PRIVACIDADE.md, 0.0.42);
+  - ✅ nome "FlorisBoard" fora da interface em todas as línguas (0.0.42).
 - ⬜ **5. Distribuição:**
   - um aluno de teste (build beta);
   - Play Store;
@@ -282,6 +282,13 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - No automático, o traço esmaece nos últimos 60% da espera (até 0,7 s) até 35% de opacidade (`Tempos.esmaecer`); voltar a escrever devolve o traço inteiro na hora (`opTracos.snapTo(1f)` no início do LaunchedEffect). A letra sai no mesmo tempo de antes.
 - Ao virar letra (automático, "Usar" ou palpite), `soltarTracos()` passa o traço para a camada "saindo", que termina de sumir em `Tempos.sumir` (320 ms normal, 160 ms menos, 0 paradas) enquanto o quadro já está livre.
 - Gancho para o futuro: `visual/Sumir.kt` (`JeitoDeSumir`, hoje só ESMAECER). Cada tema poderá ter o seu jeito (ex.: pétalas de rosa), desenhado na camada "saindo".
+
+## Nome próprio, licença e otimização (Teclado 0.0.42)
+
+- **Licença (Apache 2.0):** pode tirar a marca FlorisBoard da interface (a licença nem dá direito de usar a marca). Obrigatório e mantido: o arquivo LICENSE, os cabeçalhos de copyright nos arquivos-fonte, o aviso de que o código foi modificado (`NOTICE`, README) e a cópia da licença dentro do app (Sobre → Licença do projeto, "Baseado no FlorisBoard, licenciado sob Apache 2.0"). Os dados de terceiros (CC BY-SA, Arphic etc.) seguem com os créditos em `assets/aguiarsensei/licencas/LEIA-ME.txt`. Pacotes internos (`dev.patrickgold.florisboard`, ids `org.florisboard.*`) ficam: o aluno não vê, e renomear quebraria temas/preferências salvos.
+- **Trocado:** "FlorisBoard" → "Teclado Aguiar Sensei" nos textos de todas as línguas (menos o crédito da licença); temas "Floris Day/Night…" → "Clássico claro/escuro", "Preto puro", "Cores do celular…"; links de código, mudanças, erros e privacidade → este repositório (`PRIVACIDADE.md`); sem o atalho para a loja de temas do FlorisBoard nem o link de feedback deles. Removidos do repositório: ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, AI_POLICY, crowdin, fastlane e modelos/financiamento do `.github` deles.
+- **Otimização:** `han.sqlite3` (pacote chinês por formato, 7,4 MB) estava desligado no próprio FlorisBoard — removido. Bibliotecas nativas só ARM no beta/release (+ x86_64 no debug, para emulador). APK debug 76 → 60 MB; release (R8) 23 MB, lint sem erros. Corretor: filtro de letras (`Dicionario.mascara`, `Corretor.letrasDiferentesMax`) + pares buscados uma vez (`Pares.chancesDepois`): correção 2,1 → 0,6 ms por palavra, sugestões 1,7 → 1,2 ms por tecla (PC, JIT aquecido), mesma avaliação (234/111/19).
+- Ainda não testado: o APK release no celular (precisa de assinatura; fica para o beta do aluno de teste — conferir se o R8 não quebrou nada).
 
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).

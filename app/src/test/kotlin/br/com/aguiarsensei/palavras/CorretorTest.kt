@@ -87,13 +87,29 @@ class CorretorTest {
     @Test fun rapidoOSuficiente() {
         val frases = listOf("Eu qeuro", "Muito obrigdo", "Vou ao trabalhp", "Ele esta em csaa", "Tenho um pasaro", "Até amanah")
         Palavras.usar(pt, en, pares)
-        for (f in frases) Palavras.corrigir(f) // aquece o JIT e os índices
-        val n = 30
+        // Aquece o JIT de verdade (com 6 rodadas o PC media ~9 ms, ruído; 0.0.42 mediu 0,6 ms aquecido).
+        repeat(300) { i -> Palavras.usar(pt, en, pares); Palavras.corrigir(frases[i % frases.size]) }
+        val n = 60
         val t0 = System.nanoTime()
         repeat(n) { i -> Palavras.usar(pt, en, pares); Palavras.corrigir(frases[i % frases.size]) } // sem cache
         val ms = (System.nanoTime() - t0) / 1e6 / n
         println("correção: %.2f ms por palavra".format(ms))
-        assertTrue(ms < 15.0, "correção levou $ms ms")
+        assertTrue(ms < 5.0, "correção levou $ms ms")
+    }
+
+    /** Filtro de letras (0.0.42): com d letras diferentes o custo é ≥ 0,6·⌈d/2⌉. */
+    @Test fun filtroDeLetras() {
+        assertEquals(0, Corretor.letrasDiferentesMax(0f))
+        assertEquals(2, Corretor.letrasDiferentesMax(1.0f))
+        assertEquals(4, Corretor.letrasDiferentesMax(1.7f))
+        assertEquals(6, Corretor.letrasDiferentesMax(2.2f))
+        // Nunca descarta uma palavra que estaria dentro do limite.
+        val pares = listOf("qeuro" to "quero", "csaa" to "casa", "trabalhp" to "trabalho", "pasaro" to "passaro", "amanah" to "amanha", "obrigdo" to "obrigado")
+        for ((a, b) in pares) {
+            val lim = Corretor.limite(a.length)
+            val dif = Integer.bitCount(Dicionario.mascara(a) xor Dicionario.mascara(b))
+            if (Corretor.custo(a, b, lim) <= lim + 0.01f) assertTrue(dif <= Corretor.letrasDiferentesMax(lim), "$a→$b")
+        }
     }
 
     /** Avaliação: 400 palavras comuns com 1 erro de celular aleatório (semente fixa). */

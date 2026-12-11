@@ -23,6 +23,8 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
     private val chaves: Array<String>
     private val palavras: Array<String>
     private val posicoes: IntArray
+    /** Que letras cada chave tem (1 bit por letra; 0.0.42): filtro rápido do corretor. */
+    private val mascaras: IntArray
     private val conjunto: Set<String>
 
     init {
@@ -30,6 +32,7 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
         chaves = Array(itens.size) { itens[it].first }
         palavras = Array(itens.size) { itens[it].second }
         posicoes = IntArray(itens.size) { itens[it].third }
+        mascaras = IntArray(itens.size) { mascara(chaves[it]) }
         conjunto = palavrasPorFrequencia.mapTo(HashSet()) { it.lowercase() }
     }
 
@@ -78,6 +81,7 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
     fun chaveEm(i: Int) = chaves[i]
     fun palavraEm(i: Int) = palavras[i]
     fun posicaoEm(i: Int) = posicoes[i]
+    fun mascaraEm(i: Int) = mascaras[i]
     private val porTamanho: Map<Int, IntArray> by lazy {
         chaves.indices.groupBy { chaves[it].length }.mapValues { it.value.toIntArray() }
     }
@@ -94,6 +98,13 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
     companion object {
         private val VAZIO = IntArray(0)
         private val SEM_ACENTO = Regex("\\p{Mn}+")
+        /** Bit por letra a–z; outros sinais caem nos bits 26–30. */
+        fun mascara(k: String): Int {
+            var m = 0
+            for (c in k) m = m or (1 shl (if (c in 'a'..'z') c - 'a' else 26 + c.code % 5))
+            return m
+        }
+
         fun chave(s: String): String =
             SEM_ACENTO.replace(Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD), "")
     }

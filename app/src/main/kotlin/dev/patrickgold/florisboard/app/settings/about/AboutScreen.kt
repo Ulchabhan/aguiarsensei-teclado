@@ -75,7 +75,7 @@ fun AboutScreen() {
                 FlorisCanvasIcon(
                     modifier = Modifier.requiredSize(64.dp),
                     iconId = R.mipmap.floris_app_icon,
-                    contentDescription = "FlorisBoard app icon",
+                    contentDescription = "Ícone do Teclado Aguiar Sensei",
                 )
                 Text(
                     text = stringRes(R.string.floris_app_name),
