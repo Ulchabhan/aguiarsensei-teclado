@@ -335,6 +335,10 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - `entrada/Associacao.kt` (联想): índice "primeiro caractere → até 24 palavras (2–4 ideogramas)" montado uma vez, em segundo plano, do `pinyin.txt` (via `Pinyin.paraCada`). Palavras feitas só de caracteres do curso (`caracteres-zh.txt`) vêm primeiro; depois peso/(1+posição). ~3,3 mil chaves, ~0,1 s para montar; `sugerir` é uma consulta (< 5 ms, AssociacaoTest).
 - No `PainelEscrita` (só em ZH, quadro vazio): a faixa mostra "Trocar:" (até 4 quando há associação) e "Continuar:" com as palavras que seguem os últimos caracteres antes do cursor (os 2 últimos primeiro: 学生 → 学生们). Tocar escreve só o que falta (`Associacao.resto`) e esquece o "Trocar:" — a cadeia continua sozinha. Vale na tela toda (a faixa é a mesma). O japonês escrito à mão ainda não tem isso.
 
+## ⌫ apaga a palavra deslizada (Teclado 0.0.50)
+
+- Logo depois de deslizar, um ⌫ apaga a palavra inteira e o espaço que o deslize pôs antes (`DeslizarNoTeclado.recemDeslizada` / `apagarDeUmaVez`, chamado em `ImeController.emitDescriptor`). Vale uma vez só: qualquer tecla de texto, outra ação, seleção ou cursor fora do lugar (o texto antes do cursor não termina na palavra) volta ao ⌫ letra por letra. Palavra digitada tecla a tecla nunca é apagada inteira.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

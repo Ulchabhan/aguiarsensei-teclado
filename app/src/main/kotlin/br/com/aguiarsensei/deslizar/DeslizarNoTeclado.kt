@@ -45,6 +45,21 @@ object DeslizarNoTeclado {
     @Volatile var ultimo: Pair<String, List<String>>? = null
         private set
 
+    /**
+     * O que o último deslize escreveu (com o espaço que ele pôs antes), enquanto nada mais foi
+     * digitado (0.0.50): o ⌫ logo em seguida apaga a palavra inteira, não letra por letra.
+     * Só vale para a palavra deslizada; digitada tecla a tecla, o ⌫ continua normal.
+     */
+    @Volatile var recemDeslizada: String? = null
+
+    /** ⌫ logo depois de deslizar: quantos caracteres apagar (a palavra e o espaço posto antes), ou null. */
+    fun apagarDeUmaVez(antes: CharSequence, selecionado: CharSequence): Int? {
+        val r = recemDeslizada ?: return null
+        recemDeslizada = null
+        if (selecionado.isNotEmpty() || !antes.endsWith(r)) return null
+        return r.codePointCount(0, r.length)
+    }
+
     @Volatile private var motor: Deslizar? = null
     @Volatile private var assinatura: String? = null
     @Volatile var larguraTeclaPx: Float = 0f
@@ -107,7 +122,9 @@ object DeslizarNoTeclado {
                     val antes = state.content.surroundingText.textBefore
                     val espaco = antes.isNotEmpty() && (antes.last().isLetterOrDigit() || antes.last() in ".,!?;:")
                     ultimo = lista[0] to lista.drop(1)
-                    emitText(((if (espaco) " " else "") + lista[0]).asK3String())
+                    val escrito = (if (espaco) " " else "") + lista[0]
+                    emitText(escrito.asK3String())
+                    recemDeslizada = escrito
                 }
             }
         }

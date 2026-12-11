@@ -327,6 +327,8 @@ class ImeController(
         }
 
         override fun emit(value: K3StringOrDescriptor) {
+            // Aguiar Sensei 0.0.50: outra tecla depois do deslize: o ⌫ volta a apagar letra por letra.
+            if (value is K3String) br.com.aguiarsensei.deslizar.DeslizarNoTeclado.recemDeslizada = null
             // Aguiar Sensei: pontuação logo após uma sugestão ocupa o lugar do espaço automático ("você." e não "você .").
             if (espacoDaSugestao) {
                 espacoDaSugestao = false
@@ -388,6 +390,18 @@ class ImeController(
             // Aguiar Sensei 0.0.35: ⌫ logo depois de uma correção volta a palavra como foi digitada.
             val correcao = ultimaCorrecao
             ultimaCorrecao = null
+            // Aguiar Sensei 0.0.50: ⌫ logo depois de deslizar apaga a palavra deslizada inteira.
+            val deslizada = if (descriptor == ImeActions.Backspace) {
+                br.com.aguiarsensei.deslizar.DeslizarNoTeclado.apagarDeUmaVez(
+                    state.content.surroundingText.textBefore, state.content.surroundingText.textSelected,
+                )
+            } else {
+                br.com.aguiarsensei.deslizar.DeslizarNoTeclado.recemDeslizada = null; null
+            }
+            if (deslizada != null) {
+                repeat(deslizada) { emitBackspace() }
+                return
+            }
             if (descriptor == ImeActions.Backspace && correcao != null &&
                 state.content.surroundingText.textBefore.endsWith(correcao.second)
             ) {
