@@ -96,6 +96,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Aguiar Sensei: escrita à mão e aparência (tema, estilo do traço, tela toda) -->
+        <activity
+            android:name="br.com.aguiarsensei.ajustes.AjustesActivity"
+            android:label="Escrita à mão e aparência"
+            android:launchMode="singleTop"
+            android:theme="@style/FlorisAppTheme"
+            android:exported="false"/>
+
         <!-- Aguiar Sensei: conectar o teclado à conta do site (código de 8 números) -->
         <activity
             android:name="br.com.aguiarsensei.site.ConectarSiteActivity"

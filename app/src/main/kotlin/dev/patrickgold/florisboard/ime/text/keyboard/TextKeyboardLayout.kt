@@ -31,10 +31,8 @@ fun TextKeyboardLayout(
 
     val keyboard = evaluator.keyboard as TextKeyboard
     val glideEnabledInternal by prefs.glide.enabled.collectAsState()
-    val modoAguiar by br.com.aguiarsensei.entrada.Entrada.modo.collectAsState()
-    // Aguiar Sensei: deslizar só no modo PT (nos modos de romaji/pinyin as palavras não servem).
     val glideEnabled = glideEnabledInternal && evaluator.editorInfo.isRichInputEditor &&
-        evaluator.state.keyVariation != KeyVariation.PASSWORD && modoAguiar == br.com.aguiarsensei.entrada.Modo.PT
+        evaluator.state.keyVariation != KeyVariation.PASSWORD
     val glideShowTrail by prefs.glide.showTrail.collectAsState()
     val glideTrailStyle = rememberSnyggThemeQuery(FlorisImeUi.GlideTrail.elementName)
     val glideTrailColor = glideTrailStyle.foreground(default = Color.Green)
@@ -335,8 +333,7 @@ private class TextKeyboardLayoutController(
     var size = Size.Zero
 
     val isGlideEnabled: Boolean get() = prefs.glide.enabled.get() && editorInstance.activeInfo.isRichInputEditor &&
-        keyboardManager.activeState.keyVariation != KeyVariation.PASSWORD &&
-        br.com.aguiarsensei.entrada.Entrada.modo.value == br.com.aguiarsensei.entrada.Modo.PT
+        keyboardManager.activeState.keyVariation != KeyVariation.PASSWORD
 
     fun onTouchEventInternal(event: MotionEvent) {
         flogDebug { "event=$event" }

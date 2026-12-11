@@ -148,6 +148,8 @@ object Site {
         }
         val j = r.json ?: return true
         if (r.status != 200) return true
+        // Tema do site (claro/escuro): vale mesmo sem troca de língua.
+        if (!j.isNull("tema")) br.com.aguiarsensei.ajustes.TemaTeclado.doSite(app, j.optString("tema"))
         val lingua = if (j.isNull("lingua")) null else j.optString("lingua")
         val ate = if (j.isNull("ate")) null else j.optLong("ate")
         // Usa o relógio do SERVIDOR para a validade (o do celular pode estar errado).

@@ -86,7 +86,8 @@ class ThemeController(
         }
     }
 
-    private val effectiveThemeMode = combine(
+    // Aguiar Sensei: público para a escrita na tela toda escolher a cor da tinta.
+    val effectiveThemeMode = combine(
         prefs.theme.mode.asFlow(),
         activeSystemThemeMode,
         prefs.theme.sunriseTime.asFlow(),

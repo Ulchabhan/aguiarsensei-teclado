@@ -74,11 +74,18 @@ fun HomeScreen() {
             // Aguiar Sensei: ligar o teclado à conta do site (troca automática de língua).
             SegmentedListColumn {
                 Preference(
-                    shapes = ListItemDefaults.segmentedShapes(0, 1),
+                    shapes = ListItemDefaults.segmentedShapes(0, 2),
                     icon = Icons.Default.Link,
                     title = "Conectar ao site Aguiar Sensei",
                     summary = if (br.com.aguiarsensei.site.Site.conectado(context)) "Conectado: troca a língua sozinho nos exercícios" else "Não conectado — toque para digitar o código do site",
                     onClick = { context.startActivity(android.content.Intent(context, br.com.aguiarsensei.site.ConectarSiteActivity::class.java)) },
+                )
+                Preference(
+                    shapes = ListItemDefaults.segmentedShapes(1, 2),
+                    icon = Icons.Default.Gesture,
+                    title = "Escrita à mão e aparência",
+                    summary = "Tema claro/escuro, estilo e espessura do traço, tela toda",
+                    onClick = { br.com.aguiarsensei.ajustes.AjustesActivity.abrir(context) },
                 )
             }
 

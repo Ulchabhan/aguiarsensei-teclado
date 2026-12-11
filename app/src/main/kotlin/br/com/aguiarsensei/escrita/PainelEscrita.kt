@@ -73,6 +73,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -105,17 +106,8 @@ import org.k3lp.lib.text.asK3String
 import kotlin.math.min
 
 private const val PREFS = "aguiarsensei"
-private const val CHAVE_AUTO = "escrita_auto_ms"
-private const val CHAVE_CHEIA = "escrita_tela_cheia"
-private const val CHAVE_TRACO = "escrita_traco_dp"
-private const val CHAVE_DICAS = "escrita_dicas"
 private const val PAUSA_MS = 400L
 
-/** Tempos do modo automático (0 = desligado), com o rótulo escrito por extenso. */
-private val OPCOES_AUTO = listOf(0L to "Auto: não", 600L to "Auto: 0,6 s", 1000L to "Auto: 1 s", 1500L to "Auto: 1,5 s")
-
-/** Espessura do traço no quadro (dp), para todos; só muda o desenho, não o reconhecimento. */
-internal val OPCOES_TRACO = listOf(3f to "fino", 5f to "médio", 8f to "grosso", 12f to "bem grosso")
 
 @Composable
 fun PainelEscrita(modifier: Modifier = Modifier) {
@@ -125,10 +117,18 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
 
     val linguaObservada by Jeito.linguaEscrita.collectAsState()
     val lingua = linguaObservada ?: remember { Jeito.linguaEscrita(context) }
-    var autoMs by remember { mutableLongStateOf(prefs.getLong(CHAVE_AUTO, 0L)) }
-    var telaCheia by remember { mutableStateOf(prefs.getBoolean(CHAVE_CHEIA, false)) }
-    var tracoDp by remember { mutableStateOf(prefs.getFloat(CHAVE_TRACO, 5f)) }
-    var dicasLigadas by remember { mutableStateOf(prefs.getBoolean(CHAVE_DICAS, true)) }
+    // Ajustes da escrita: os mesmos da tela "Escrita à mão e aparência" (PrefsEscrita), guardados no celular.
+    remember { PrefsEscrita.carregar(context) }
+    val autoMs by PrefsEscrita.autoMs.collectAsState()
+    val telaTodaLigada by PrefsEscrita.telaToda.collectAsState()
+    val pausada by CamadaTelaToda.pausada
+    val telaCheia = telaTodaLigada && !pausada
+    val tracoDp by PrefsEscrita.tracoDp.collectAsState()
+    val dicasLigadas by PrefsEscrita.dicas.collectAsState()
+    val estilo by PrefsEscrita.estilo.collectAsState()
+    val temaController = dev.patrickgold.florisboard.ime.theme.LocalThemeController.current
+    val modoTema by temaController.effectiveThemeMode.collectAsState(dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.DAY)
+    val noturno = modoTema == dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT
     val estados by Reconhecedor.estado.collectAsState()
     val estado = estados[lingua]
     LaunchedEffect(lingua) {
@@ -200,9 +200,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     // A troca automática pode mudar a língua com o quadro aberto: começa limpo.
     LaunchedEffect(lingua) { limparQuadro(); esquecerUltimo() }
 
+    /** Sai da tela toda SÓ neste campo: na próxima questão ela volta (a preferência continua). */
     fun sairDaTelaToda() {
-        telaCheia = false
-        prefs.edit().putBoolean(CHAVE_CHEIA, false).apply()
+        CamadaTelaToda.pausada.value = true
         limparQuadro()
     }
 
@@ -251,8 +251,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
 
     val alturaLinha = FlorisImeSizing.keyboardRowBaseHeight
     val espessura = with(LocalDensity.current) { tracoDp.dp.toPx() }
+    // Na tela toda a linha de baixo fica um pouco mais alta: é ela que o aluno usa o tempo todo.
+    val alturaBaixo = if (telaCheia) alturaLinha * 1.15f else alturaLinha * 0.9f
     val alturaPainel = if (telaCheia) {
-        alturaLinha + alturaLinha * 0.9f
+        alturaLinha + alturaBaixo
     } else {
         FlorisImeSizing.imeUiHeight()
     }
@@ -324,9 +326,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                                 .border(1.5.dp, Color.Gray.copy(alpha = 0.6f), RoundedCornerShape(10.dp)),
                             clickAndSemanticsModifier = Modifier
                                 .clickable(role = Role.Button) {
-                                    dicasLigadas = !dicasLigadas
-                                    prefs.edit().putBoolean(CHAVE_DICAS, dicasLigadas).apply()
-                                    if (!dicasLigadas) { dicas = emptyList(); vendoDica = false }
+                                    val ligar = !dicasLigadas
+                                    PrefsEscrita.mudarDicas(context, ligar)
+                                    if (!ligar) { dicas = emptyList(); vendoDica = false }
                                 }
                                 .semantics {
                                     contentDescription = if (dicasLigadas) {
@@ -384,15 +386,11 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     val guia = cor.copy(alpha = 0.12f)
                     drawLine(guia, Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height), 2f)
                     drawLine(guia, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 2f)
-                    for (t in tracos + listOf(atual.toList())) {
-                        if (t.isEmpty()) continue
-                        val p = Path().apply {
-                            moveTo(t[0].x, t[0].y)
-                            if (t.size == 1) lineTo(t[0].x + 0.1f, t[0].y)
-                            for (q in t.drop(1)) lineTo(q.x, q.y)
-                        }
-                        drawPath(p, cor, style = Stroke(width = espessura, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                    }
+                }
+                // Camada própria: o estilo "Contorno" apaga o miolo do traço sem apagar as guias.
+                Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                    val bordaClara = if (noturno) COR_TINTA else Color.White
+                    desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara)
                 }
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
@@ -407,42 +405,36 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    val rotuloAuto = OPCOES_AUTO.firstOrNull { it.first == autoMs }?.second ?: "Auto: não"
+                    val rotuloAuto = "Auto: " + PrefsEscrita.rotuloAuto(autoMs)
                     SnyggButton(
                         elementName = FlorisImeUi.MediaBottomRowButton.elementName,
-                        onClick = {
-                            val i = OPCOES_AUTO.indexOfFirst { it.first == autoMs }
-                            autoMs = OPCOES_AUTO[(i + 1) % OPCOES_AUTO.size].first
-                            prefs.edit().putLong(CHAVE_AUTO, autoMs).apply()
-                        },
+                        onClick = { PrefsEscrita.mudarAuto(context, PrefsEscrita.proximoAuto(autoMs)) },
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier.heightIn(min = 44.dp).semantics {
                             contentDescription = "$rotuloAuto. Toque para mudar o tempo de escrever sozinho"
                         },
                     ) { Rotulo("⏱ $rotuloAuto") }
-                    val rotuloTraco = OPCOES_TRACO.firstOrNull { it.first == tracoDp }?.second ?: "médio"
                     SnyggButton(
                         elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                         onClick = {
-                            val i = OPCOES_TRACO.indexOfFirst { it.first == tracoDp }
-                            tracoDp = OPCOES_TRACO[(i + 1) % OPCOES_TRACO.size].first
-                            prefs.edit().putFloat(CHAVE_TRACO, tracoDp).apply()
-                        },
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier.heightIn(min = 44.dp).semantics {
-                            contentDescription = "Traço $rotuloTraco. Toque para mudar a espessura do traço"
-                        },
-                    ) { Rotulo("✎ Traço: $rotuloTraco") }
-                    SnyggButton(
-                        elementName = FlorisImeUi.MediaBottomRowButton.elementName,
-                        onClick = {
-                            telaCheia = !telaCheia
-                            prefs.edit().putBoolean(CHAVE_CHEIA, telaCheia).apply()
+                            // Liga e fica ligada (também nas próximas questões); os ajustes desligam.
+                            PrefsEscrita.mudarTelaToda(context, true)
+                            CamadaTelaToda.pausada.value = false
                             limparQuadro()
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier.heightIn(min = 44.dp),
+                        modifier = Modifier.heightIn(min = 44.dp).semantics {
+                            contentDescription = "Escrever na tela toda, vendo a questão por baixo"
+                        },
                     ) { Rotulo("⛶ Tela toda") }
+                    SnyggButton(
+                        elementName = FlorisImeUi.MediaBottomRowButton.elementName,
+                        onClick = { br.com.aguiarsensei.ajustes.AjustesActivity.abrir(context) },
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        modifier = Modifier.heightIn(min = 44.dp).semantics {
+                            contentDescription = "Ajustes da escrita: estilo e espessura do traço, tema, tela toda"
+                        },
+                    ) { Rotulo("⚙ Ajustes") }
                 }
             }
 
@@ -453,7 +445,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             DisposableEffect(Unit) {
                 CamadaTelaToda.conteudo.value = {
                     val esp = with(densidade) { (tracoDp * 1.4f).dp.toPx() }
-                    val halo = with(densidade) { 5.dp.toPx() }
+                    // Tinta escura com borda clara no tema claro; tinta clara com borda escura no noturno.
+                    val tinta = if (noturno) COR_PAPEL else COR_TINTA
+                    val clara = if (noturno) COR_TINTA else Color.White
                     val toqueMax = with(densidade) { CamadaTelaToda.TOQUE_MAX_DP.dp.toPx() }
                     Box(
                         Modifier
@@ -490,7 +484,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                                 }
                             },
                     ) {
-                        // Traço escuro com contorno claro: legível sobre a página clara ou escura do site.
+                        // Moldura da área de escrita (tracejada, no vermelho do carimbo).
                         Canvas(Modifier.fillMaxSize()) {
                             val borda = 2.dp.toPx()
                             drawRoundRect(
@@ -500,20 +494,15 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                                 cornerRadius = CornerRadius(18.dp.toPx()),
                                 style = Stroke(width = borda, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))),
                             )
-                            for (t in tracos + listOf(atual.toList())) {
-                                if (t.isEmpty()) continue
-                                val p = Path().apply {
-                                    moveTo(t[0].x, t[0].y)
-                                    if (t.size == 1) lineTo(t[0].x + 0.1f, t[0].y)
-                                    for (q in t.drop(1)) lineTo(q.x, q.y)
-                                }
-                                drawPath(p, Color.White.copy(alpha = 0.9f), style = Stroke(width = esp + halo, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                                drawPath(p, COR_TINTA, style = Stroke(width = esp, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                            }
+                        }
+                        // Traços numa camada própria (o "Contorno" deixa o site aparecer por dentro do traço).
+                        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                            // "Simples" ganha um halo fino: sem ele a tinta some sobre texto do site da mesma cor.
+                            desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES)
                         }
                         if (tracos.isEmpty() && atual.isEmpty()) {
                             Text(
-                                text = "✍ Escreva em qualquer lugar · toque rápido para sair",
+                                text = "✍ Escreva em qualquer lugar · um toque sai (volta na próxima questão)",
                                 color = Color.White,
                                 fontSize = 16.sp,
                                 modifier = Modifier
@@ -527,11 +516,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            val rotuloAuto = OPCOES_AUTO.firstOrNull { it.first == autoMs }?.second ?: "Auto: não"
+                            val rotuloAuto = "Auto: " + PrefsEscrita.rotuloAuto(autoMs)
                             BotaoCamada("⏱ $rotuloAuto", "$rotuloAuto. Toque para mudar o tempo de escrever sozinho") {
-                                val i = OPCOES_AUTO.indexOfFirst { it.first == autoMs }
-                                autoMs = OPCOES_AUTO[(i + 1) % OPCOES_AUTO.size].first
-                                prefs.edit().putLong(CHAVE_AUTO, autoMs).apply()
+                                PrefsEscrita.mudarAuto(context, PrefsEscrita.proximoAuto(autoMs))
                             }
                             BotaoCamada("✕ Sair", "Sair da escrita na tela toda") { sairDaTelaToda() }
                         }
@@ -546,24 +533,25 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             }
         }
 
-        // Linha de baixo: voltar ao teclado, língua, desfazer traço, usar/espaço, apagar.
+        // Linha de baixo (a mesma nos dois modos), na ordem de um teclado comum:
+        // trocas à esquerda · espaço largo no meio · apagar e ENVIAR (carimbo vermelho) à direita.
         SnyggRow(
             elementName = FlorisImeUi.MediaBottomRow.elementName,
-            modifier = Modifier.fillMaxWidth().height(alturaLinha * 0.9f),
+            modifier = Modifier.fillMaxWidth().height(alturaBaixo),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ImeKeyButton(
                 elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                 output = ImeActions.ShowTextPanel,
-                modifier = Modifier.fillMaxHeight(),
-            )
+                modifier = Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Voltar ao teclado de letras" },
+            ) { Rotulo("ABC") }
             SnyggButton(
                 elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                 onClick = {
                     Jeito.alunoTrocouLinguaDoQuadro(context, if (lingua == Lingua.ZH) Lingua.JA else Lingua.ZH)
                 },
-                contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(1.3f).fillMaxHeight().semantics { contentDescription = "Trocar língua da escrita, agora ${lingua.rotulo}" },
+                contentPadding = PaddingValues(horizontal = 2.dp),
+                modifier = Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Trocar língua da escrita, agora ${lingua.rotulo}" },
             ) { Rotulo(lingua.rotulo) }
             SnyggButton(
                 elementName = FlorisImeUi.MediaBottomRowButton.elementName,
@@ -573,8 +561,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     }
                 },
                 enabled = tracos.isNotEmpty(),
-                contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(0.8f).fillMaxHeight().semantics { contentDescription = "Desfazer o último traço" },
+                contentPadding = PaddingValues(horizontal = 2.dp),
+                modifier = Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "Desfazer o último traço" },
             ) { Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, tint = LocalContentColor.current) }
             SnyggButton(
                 elementName = FlorisImeUi.MediaBottomRowButton.elementName,
@@ -588,27 +576,29 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     }
                 },
                 contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(1.3f).fillMaxHeight().semantics {
-                    contentDescription = "Espaço; se houver palpite, escreve o melhor"
+                modifier = Modifier.weight(2.4f).fillMaxHeight().semantics {
+                    contentDescription = if (candidatos.isNotEmpty()) "Usar o melhor palpite" else "Espaço"
                 },
             ) { Rotulo(if (candidatos.isNotEmpty()) "✓ Usar" else "Espaço") }
             ImeKeyButton(
                 elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                 output = ImeActions.Backspace,
-                modifier = Modifier.fillMaxHeight(),
+                modifier = Modifier.weight(1.2f).fillMaxHeight().semantics { contentDescription = "Apagar" },
             )
-            SnyggButton(
-                elementName = FlorisImeUi.MediaBottomRowButton.elementName,
-                onClick = {
-                    candidatos.firstOrNull()?.let { escrever(it, candidatos) }
-                    imeController.updateStateBlocking { emitDescriptor(ImeActions.Enter) }
-                    esquecerUltimo()
-                },
-                contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(1.3f).fillMaxHeight().semantics {
-                    contentDescription = "Enviar a resposta; se houver palpite, escreve o melhor antes"
-                },
-            ) { Rotulo("↵ Enviar") }
+            Box(
+                modifier = Modifier
+                    .weight(1.9f)
+                    .fillMaxHeight()
+                    .padding(horizontal = 4.dp, vertical = 5.dp)
+                    .background(COR_CARIMBO, RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button) {
+                        candidatos.firstOrNull()?.let { escrever(it, candidatos) }
+                        imeController.updateStateBlocking { emitDescriptor(ImeActions.Enter) }
+                        esquecerUltimo()
+                    }
+                    .semantics { contentDescription = "Enviar a resposta; se houver palpite, escreve o melhor antes" },
+                contentAlignment = Alignment.Center,
+            ) { Text("↵ Enviar", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
         }
     }
 }
@@ -640,6 +630,7 @@ internal fun textoDica(caractere: String, dicas: List<Dica>): String {
 /** Tinta e carimbo do curso (os mesmos do site). */
 private val COR_TINTA = Color(0xFF17191F)
 private val COR_CARIMBO = Color(0xFFC0281E)
+private val COR_PAPEL = Color(0xFFF4EFE6)
 
 /** Botão da camada da tela toda: pílula escura com texto (alvo de 48 dp), legível sobre qualquer página. */
 @Composable

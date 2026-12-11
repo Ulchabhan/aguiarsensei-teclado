@@ -253,6 +253,9 @@ class ImeController(
             val rememberCapsLockState = prefs.typing.rememberCapsLockState.get() &&
                 state.flags.inputShiftState == InputShiftState.CAPS_LOCK
 
+            // Aguiar Sensei: a tela toda, se o aluno a deixou ligada, volta a valer neste campo novo.
+            br.com.aguiarsensei.escrita.CamadaTelaToda.pausada.value = false
+
             state = state.copy(
                 editor = ImeEditor(ic, info),
                 touchLayerId = when {

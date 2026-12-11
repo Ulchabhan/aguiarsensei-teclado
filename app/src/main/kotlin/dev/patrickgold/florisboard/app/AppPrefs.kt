@@ -337,7 +337,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
     inner class Glide {
         val enabled = boolean(
             key = "glide__enabled",
-            default = true, // Aguiar Sensei: ligado (só vale no modo PT, ver TextKeyboardLayout)
+            default = true, // Aguiar Sensei: ligado para quando o deslizar voltar (o FlorisBoard atual não o tem: ver CLAUDE.md)
         )
         val showTrail = boolean(
             key = "glide__show_trail",
