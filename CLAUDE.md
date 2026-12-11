@@ -330,6 +330,11 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 
 - O conteúdo da `CamadaTelaToda` era instalado uma vez (`DisposableEffect(Unit)`) e guardava o estilo, o tema, o acabamento e o "é mágico" do momento em que a tela toda abriu: o ✎ Estilo mudava a preferência mas o desenho e a marca "em uso" ficavam no estilo antigo. Agora o PainelEscrita monta o conteúdo a cada recomposição e a camada lê por `rememberUpdatedState` — **qualquer valor novo usado dentro da tela toda vale na hora; não instalar de novo um lambda que guarde valores**.
 
+## Associação no chinês escrito à mão (Teclado 0.0.49)
+
+- `entrada/Associacao.kt` (联想): índice "primeiro caractere → até 24 palavras (2–4 ideogramas)" montado uma vez, em segundo plano, do `pinyin.txt` (via `Pinyin.paraCada`). Palavras feitas só de caracteres do curso (`caracteres-zh.txt`) vêm primeiro; depois peso/(1+posição). ~3,3 mil chaves, ~0,1 s para montar; `sugerir` é uma consulta (< 5 ms, AssociacaoTest).
+- No `PainelEscrita` (só em ZH, quadro vazio): a faixa mostra "Trocar:" (até 4 quando há associação) e "Continuar:" com as palavras que seguem os últimos caracteres antes do cursor (os 2 últimos primeiro: 学生 → 学生们). Tocar escreve só o que falta (`Associacao.resto`) e esquece o "Trocar:" — a cadeia continua sozinha. Vale na tela toda (a faixa é a mesma). O japonês escrito à mão ainda não tem isso.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

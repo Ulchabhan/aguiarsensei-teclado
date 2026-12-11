@@ -32,6 +32,12 @@ object Pinyin {
         palavras = Array(itens.size) { itens[it][2].split(' ') }
     }
 
+    /** Percorre o dicionário inteiro (peso da leitura, palavras na ordem dela). Para a associação. */
+    @Synchronized
+    fun paraCada(f: (peso: Int, palavras: List<String>) -> Unit) {
+        for (i in chaves.indices) f(pesos[i], palavras[i])
+    }
+
     private fun inicio(k: String): Int {
         var lo = 0; var hi = chaves.size
         while (lo < hi) {

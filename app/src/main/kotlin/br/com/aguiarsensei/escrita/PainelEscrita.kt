@@ -243,6 +243,29 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     // A troca automática pode mudar a língua com o quadro aberto: começa limpo.
     LaunchedEffect(lingua) { limparQuadro(); esquecerUltimo() }
 
+    // Associação (联想, chinês): depois de 学, a faixa sugere 学生 / 学习 / 学校…; tocar escreve só
+    // o que falta e já sugere a próxima. Lê só os últimos caracteres antes do cursor, nada sai do aparelho.
+    val estadoIme by imeController.activeState.collectAsState()
+    val antesDoCursor = estadoIme.content.surroundingText.textBefore.toString().takeLast(8)
+    var associacaoPronta by remember { mutableStateOf(br.com.aguiarsensei.entrada.Associacao.pronto()) }
+    LaunchedEffect(lingua) {
+        if (lingua == Lingua.ZH && !associacaoPronta) {
+            withContext(Dispatchers.IO) { br.com.aguiarsensei.entrada.Associacao.preparar(context.applicationContext) }
+            associacaoPronta = br.com.aguiarsensei.entrada.Associacao.pronto()
+        }
+    }
+    val seguintes = remember(antesDoCursor, lingua, associacaoPronta) {
+        if (lingua == Lingua.ZH && associacaoPronta) br.com.aguiarsensei.entrada.Associacao.sugerir(antesDoCursor) else emptyList()
+    }
+
+    fun continuar(palavra: String) {
+        assentar()
+        val antes = imeController.snapshotState().content.surroundingText.textBefore.toString()
+        val resto = br.com.aguiarsensei.entrada.Associacao.resto(antes, palavra)
+        imeController.updateStateBlocking { emitText(resto.asK3String()) }
+        esquecerUltimo() // o "Trocar:" era do caractere escrito à mão; agora vale a palavra
+    }
+
     /** Sai da tela toda SÓ neste campo: na próxima questão ela volta (a preferência continua). */
     fun sairDaTelaToda() {
         CamadaTelaToda.pausada.value = true
@@ -337,7 +360,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     } else {
         FlorisImeSizing.imeUiHeight()
     }
-    val mostrandoTroca = candidatos.isEmpty() && trocaveis.isNotEmpty()
+    val mostrandoSeguintes = tracos.isEmpty() && seguintes.isNotEmpty()
+    val mostrandoTroca = candidatos.isEmpty() && (trocaveis.isNotEmpty() || mostrandoSeguintes)
 
     SnyggColumn(
         elementName = FlorisImeUi.Media.elementName,
@@ -375,14 +399,27 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                             )
                         }
                     }
-                    SnyggText(
-                        elementName = FlorisImeUi.SmartbarCandidateWordText.elementName,
-                        modifier = Modifier.padding(start = 12.dp, end = 4.dp),
-                        text = "Trocar:",
-                    )
-                    trocaveis.take(10).forEach { c ->
-                        Candidato(c, destaque = c == ultimo, descricao = if (c == ultimo) "$c, já escrito" else "Trocar o último por $c") {
-                            trocar(c)
+                    if (trocaveis.isNotEmpty()) {
+                        SnyggText(
+                            elementName = FlorisImeUi.SmartbarCandidateWordText.elementName,
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                            text = "Trocar:",
+                        )
+                        // Com a associação na faixa, poucas trocas, para "Continuar:" aparecer sem rolar.
+                        trocaveis.take(if (mostrandoSeguintes) 4 else 10).forEach { c ->
+                            Candidato(c, destaque = c == ultimo, descricao = if (c == ultimo) "$c, já escrito" else "Trocar o último por $c") {
+                                trocar(c)
+                            }
+                        }
+                    }
+                    if (mostrandoSeguintes) {
+                        SnyggText(
+                            elementName = FlorisImeUi.SmartbarCandidateWordText.elementName,
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                            text = "Continuar:",
+                        )
+                        seguintes.forEach { w ->
+                            Candidato(w, destaque = false, descricao = "Continuar com a palavra $w") { continuar(w) }
                         }
                     }
                 }
