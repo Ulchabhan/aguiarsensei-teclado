@@ -183,7 +183,9 @@ object Entrada {
     // ── Comum aos modos ──────────────────────────────────────────────────
 
     fun sugerir(antes: CharSequence): List<String> = when (_modo.value) {
-        Modo.PT -> Palavras.sugerir(antes)
+        // Logo depois de deslizar, a faixa mostra as outras palavras do gesto (tocar troca).
+        Modo.PT -> br.com.aguiarsensei.deslizar.DeslizarNoTeclado.alternativas(Palavras.palavraAtual(antes))
+            ?: Palavras.sugerir(antes)
         Modo.JA, Modo.KANA -> sugerirJapones(antes)
         Modo.ZH -> Pinyin.sugerir(antes)
         Modo.PY -> emptyList()

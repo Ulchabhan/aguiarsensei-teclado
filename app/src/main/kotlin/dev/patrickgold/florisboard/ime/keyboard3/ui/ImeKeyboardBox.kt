@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -148,6 +149,16 @@ fun ImeKeyboardBox(
         val trackedPeekPointer by pointerTracker.trackedPeekPointer.collectAsState()
         val trackedMultiTapSeq by pointerTracker.trackedMultiTapSeq.collectAsState()
 
+        // Aguiar Sensei: o deslizar precisa das teclas atuais e do tamanho do teclado.
+        val contexto = androidx.compose.ui.platform.LocalContext.current
+        var tamanhoTeclado by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        val teclaAtual by rememberUpdatedState<(androidx.compose.ui.geometry.Offset) -> TouchKey?>(
+            { p -> activeTouchKeyboard.findKey(touchLayerId, p) },
+        )
+        LaunchedEffect(activeTouchLayer, tamanhoTeclado) {
+            br.com.aguiarsensei.deslizar.DeslizarNoTeclado.preparar(contexto, activeTouchLayer.keys, tamanhoTeclado)
+        }
+
         val keyboardRowHeightDp = FlorisImeSizing.keyboardRowBaseHeight
         val peekLineWidthPx = with(density) { 8.dp.toPx() }
 
@@ -163,9 +174,22 @@ fun ImeKeyboardBox(
                     val placeable = measurable.measure(effConstraints)
                     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                 }
-                .trackPointerInput(pointerTracker, model)
+                .onSizeChanged { tamanhoTeclado = it }
+                .trackPointerInput(pointerTracker, model, teclaEm = { teclaAtual })
                 .drawWithContent {
                     drawContent()
+                    // Aguiar Sensei: rastro do deslizar (vermelho do carimbo, translúcido).
+                    val rastro = br.com.aguiarsensei.deslizar.DeslizarNoTeclado.rastro
+                    if (rastro.size > 1) {
+                        val p = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(rastro[0].x, rastro[0].y)
+                            for (i in 1 until rastro.size) lineTo(rastro[i].x, rastro[i].y)
+                        }
+                        drawPath(
+                            p, Color(0xFFC0281E).copy(alpha = 0.55f),
+                            style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round),
+                        )
+                    }
                     trackedPeekPointer?.let { trackedPeekPointer ->
                         val peekLine = trackedPeekPointer.peekLine
                         if (peekLine != null) {

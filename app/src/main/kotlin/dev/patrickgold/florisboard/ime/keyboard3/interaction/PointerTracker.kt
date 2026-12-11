@@ -459,14 +459,71 @@ fun rememberPointerTracker(
 fun Modifier.trackPointerInput(
     pointerTracker: PointerTracker,
     model: K3Model,
+    // Aguiar Sensei: tecla sob um ponto normalizado (0..1), para o deslizar para digitar.
+    teclaEm: (() -> ((Offset) -> TouchKey?))? = null,
 ) = this.pointerInput(pointerTracker, model) {
     try {
         coroutineScope {
             val scope = this
             awaitPointerEventScope {
+                // Aguiar Sensei: deslizar para digitar (br.com.aguiarsensei.deslizar).
+                var gId: PointerId? = null
+                var gInicio = Offset.Zero
+                var gTempo = 0L
+                var gLetra = false
+                var deslizando = false
+                val gPontos = ArrayList<Offset>()
                 while (true) {
                     val event = awaitPointerEvent()
                     val sizeAtEvent = size
+                    if (teclaEm != null) {
+                        val D = br.com.aguiarsensei.deslizar.DeslizarNoTeclado
+                        val apertados = event.changes.count { it.pressed }
+                        if (deslizando) {
+                            val c = event.changes.firstOrNull { it.id == gId }
+                            event.changes.fastForEach { it.consume() }
+                            if (c == null) {
+                                deslizando = false; gId = null; D.rastro.clear()
+                            } else {
+                                D.rastro.add(c.position)
+                                if (!c.pressed) {
+                                    deslizando = false; gId = null
+                                    val shift = dev.patrickgold.florisboard.FlorisApplication.getHack()
+                                        .imeController.activeState.value.flags.inputShiftState
+                                    D.terminar(D.rastro.toList(), shift)
+                                    D.rastro.clear()
+                                }
+                            }
+                            continue
+                        }
+                        for (c in event.changes) {
+                            if (c.changedToDown()) {
+                                if (apertados == 1 && D.ligado()) {
+                                    gId = c.id; gInicio = c.position; gTempo = c.uptimeMillis
+                                    val p = Offset(c.position.x / sizeAtEvent.width, c.position.y / sizeAtEvent.height)
+                                    gLetra = D.letra(teclaEm()(p)) != null
+                                    gPontos.clear(); gPontos.add(c.position)
+                                } else {
+                                    gId = null
+                                }
+                            } else if (c.id == gId && c.pressed && gLetra) {
+                                gPontos.add(c.position)
+                                // Vira deslizar: andou ~0,7 tecla, logo (antes do toque longo dos acentos), um dedo só.
+                                if (apertados == 1 && D.larguraTeclaPx > 0f &&
+                                    (c.position - gInicio).getDistance() > D.larguraTeclaPx * 0.7f &&
+                                    c.uptimeMillis - gTempo < 300
+                                ) {
+                                    deslizando = true
+                                    D.rastro.clear(); D.rastro.addAll(gPontos)
+                                    scope.launch { pointerTracker.mutateLocked { cancelAll() } }
+                                }
+                            }
+                        }
+                        if (deslizando) {
+                            event.changes.fastForEach { it.consume() }
+                            continue
+                        }
+                    }
                     scope.launch {
                         pointerTracker.mutateLocked {
                             cancelNonPresent(event.changes)
