@@ -138,6 +138,15 @@ object PrefsEscrita {
     }
 }
 
+/** 人 de exemplo para as amostras: um traço lento e um rápido (o pincel mostra a diferença). */
+fun amostraTracos(w: Float, h: Float): List<List<Ponto>> {
+    fun traco(pts: List<Pair<Float, Float>>, msPorPonto: Long) =
+        pts.mapIndexed { i, (x, y) -> Ponto(x * w, y * h, i * msPorPonto) }
+    val esq = (0..12).map { i -> val k = i / 12f; (0.52f - 0.34f * k * k) to (0.12f + 0.78f * k) }
+    val dir = (0..12).map { i -> val k = i / 12f; (0.50f + 0.36f * k) to (0.42f + 0.48f * k * (2 - k)) }
+    return listOf(traco(esq, 14), traco(dir, 30))
+}
+
 private fun caminho(t: List<Ponto>) = Path().apply {
     moveTo(t[0].x, t[0].y)
     if (t.size == 1) lineTo(t[0].x + 0.1f, t[0].y)

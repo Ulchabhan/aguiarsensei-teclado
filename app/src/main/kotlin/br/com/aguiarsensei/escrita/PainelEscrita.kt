@@ -42,6 +42,7 @@ import br.com.aguiarsensei.entrada.Jeito
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -147,6 +148,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         estilo == EstiloTraco.RASGO && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL && tracos.isNotEmpty(),
     )
     val atual = remember { mutableStateListOf<Ponto>() }
+    // Escolha do estilo do traço aberta dentro do teclado (0.0.40).
+    var escolhendoEstilo by remember { mutableStateOf(false) }
     var versao by remember { mutableIntStateOf(0) } // muda a cada traço começado/terminado
     var candidatos by remember { mutableStateOf<List<String>>(emptyList()) }
     var tamanho by remember { mutableStateOf(IntSize.Zero) }
@@ -438,12 +441,32 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     ) { Rotulo("⛶ Tela toda") }
                     SnyggButton(
                         elementName = FlorisImeUi.MediaBottomRowButton.elementName,
+                        onClick = { escolhendoEstilo = true },
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        modifier = Modifier.heightIn(min = 44.dp).semantics {
+                            contentDescription = "Estilo do traço: ${estilo.rotulo}. Toque para escolher outro"
+                        },
+                    ) { Rotulo("✎ Estilo") }
+                    SnyggButton(
+                        elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                         onClick = { br.com.aguiarsensei.ajustes.AjustesActivity.abrir(context) },
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier.heightIn(min = 44.dp).semantics {
                             contentDescription = "Ajustes da escrita: estilo e espessura do traço, tema, tela toda"
                         },
                     ) { Rotulo("⚙ Ajustes") }
+                }
+                if (escolhendoEstilo) {
+                    // Por cima do quadro, no mesmo fundo dele (tema claro ou escuro do teclado).
+                    SnyggBox(elementName = FlorisImeUi.MediaEmojiKey.elementName, modifier = Modifier.matchParentSize()) {
+                        EscolhaEstilo(
+                            estilo, tracoDp,
+                            texto = LocalContentColor.current,
+                            borda = if (noturno) COR_TINTA else Color.White,
+                            escolher = { PrefsEscrita.mudarEstilo(context, it); escolhendoEstilo = false },
+                            fechar = { escolhendoEstilo = false },
+                        )
+                    }
                 }
             }
 
@@ -529,11 +552,34 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                                     )
                                 }
                             }
-                            val rotuloAuto = "Auto: " + PrefsEscrita.rotuloAuto(autoMs)
-                            BotaoCamada("⏱ $rotuloAuto", "$rotuloAuto. Toque para mudar o tempo de escrever sozinho") {
-                                PrefsEscrita.mudarAuto(context, PrefsEscrita.proximoAuto(autoMs))
+                            // Botões em duas linhas à direita (0.0.40): Auto + Sair em cima, Estilo embaixo.
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    val rotuloAuto = "Auto: " + PrefsEscrita.rotuloAuto(autoMs)
+                                    BotaoCamada("⏱ $rotuloAuto", "$rotuloAuto. Toque para mudar o tempo de escrever sozinho") {
+                                        PrefsEscrita.mudarAuto(context, PrefsEscrita.proximoAuto(autoMs))
+                                    }
+                                    BotaoCamada("✕ Sair", "Sair da escrita na tela toda (volta na próxima questão)") { sairDaTelaToda() }
+                                }
+                                BotaoCamada("✎ Estilo", "Estilo do traço: ${estilo.rotulo}. Toque para escolher outro") { escolhendoEstilo = true }
                             }
-                            BotaoCamada("✕ Sair", "Sair da escrita na tela toda (volta na próxima questão)") { sairDaTelaToda() }
+                        }
+                        if (escolhendoEstilo) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(start = 8.dp, end = 8.dp, top = 118.dp)
+                                    .fillMaxWidth()
+                                    .background(COR_TINTA.copy(alpha = 0.95f), RoundedCornerShape(18.dp)),
+                            ) {
+                                EscolhaEstilo(
+                                    estilo, tracoDp,
+                                    texto = Color.White,
+                                    borda = COR_TINTA,
+                                    escolher = { PrefsEscrita.mudarEstilo(context, it); escolhendoEstilo = false },
+                                    fechar = { escolhendoEstilo = false },
+                                )
+                            }
                         }
                         val ult = ultimo
                         val gab = ult?.let { OrdemTracos.gabarito(linguaAgora.value, it) }
