@@ -137,10 +137,15 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     }
 
     override suspend fun getListOfWords(subtype: Subtype): List<String> {
+        // Aguiar Sensei: o deslizar usa as palavras do curso (português + inglês), não a lista de teste.
+        br.com.aguiarsensei.palavras.Palavras.preparar(appContext)
+        val nossas = br.com.aguiarsensei.palavras.Palavras.paraDeslizar()
+        if (nossas.isNotEmpty()) return nossas.keys.toList()
         return wordData.withLock { it.keys.toList() }
     }
 
     override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
+        br.com.aguiarsensei.palavras.Palavras.paraDeslizar()[word]?.let { return it }
         return wordData.withLock { it.getOrDefault(word, 0) / 255.0 }
     }
 

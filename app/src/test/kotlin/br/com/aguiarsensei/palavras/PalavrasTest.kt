@@ -66,3 +66,16 @@ class PalavrasTest {
         assertTrue(ms < 5.0, "$ms ms por sugestão")
     }
 }
+
+class DeslizarTest {
+    @Test fun listaDoDeslizarTemPortuguesComAcentoEInglesDepois() {
+        val ler = { n: String -> Dicionario(java.io.File("src/main/assets/aguiarsensei/$n").readLines().filter { it.isNotBlank() && !it.startsWith("#") }) }
+        Palavras.usar(ler("palavras-pt.txt"), ler("palavras-en.txt"))
+        val m = Palavras.paraDeslizar()
+        assertTrue(m.size in 25000..(Palavras.DESLIZAR_PT + Palavras.DESLIZAR_EN))
+        assertTrue("não" in m && "você" in m && "obrigado" in m)
+        assertTrue("the" in m)
+        assertTrue(m.getValue("não") > m.getValue("the"))
+        assertTrue(m.values.all { it in 0.0..1.0 })
+    }
+}

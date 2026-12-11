@@ -162,14 +162,27 @@ object Site {
     }
 
     private fun aplicar(ctx: Context, d: TrocaAutomatica.Decisao) {
-        // Também a língua da escrita à mão (quadro ✍), para ja/zh.
-        val escrita = when (d.modo) { Modo.ZH, Modo.PY -> "ZH"; Modo.JA, Modo.KANA -> "JA"; else -> null }
-        if (escrita != null) {
-            ctx.getSharedPreferences("aguiarsensei", Context.MODE_PRIVATE).edit().putString("escrita_lingua", escrita).apply()
+        // Também a língua da escrita à mão (quadro ✍), para ja/zh — o painel aberto muda na hora.
+        val quadro = when (d.modo) {
+            Modo.ZH, Modo.PY -> br.com.aguiarsensei.escrita.Lingua.ZH
+            Modo.JA, Modo.KANA -> br.com.aguiarsensei.escrita.Lingua.JA
+            else -> null
         }
-        if (Entrada.modo.value == d.modo) return
-        Entrada.trocar(ctx, d.modo)
-        br.com.aguiarsensei.aviso.Aviso.mostrar(TrocaAutomatica.aviso(d.lingua, d.modo))
+        if (quadro != null) br.com.aguiarsensei.entrada.Jeito.mudarLinguaEscrita(ctx, quadro)
+        val mudouModo = Entrada.modo.value != d.modo
+        if (mudouModo) Entrada.trocar(ctx, d.modo)
+
+        // Quadro ✍ ou teclado: o último jeito que o aluno usou nessa língua (português nunca é no quadro).
+        val ime = runCatching { dev.patrickgold.florisboard.FlorisApplication.getHack().imeController }.getOrNull() ?: return
+        val naEscrita = ime.snapshotState().flags.imeUiMode == dev.patrickgold.florisboard.ime.ImeUiMode.HANDWRITING
+        val querEscrita = br.com.aguiarsensei.entrada.Jeito.abrirNaEscrita(ctx)
+        if (naEscrita != querEscrita) {
+            val alvo = if (querEscrita) dev.patrickgold.florisboard.ime.ImeUiMode.HANDWRITING else dev.patrickgold.florisboard.ime.ImeUiMode.TEXT
+            ime.updateStateBlocking { state = state.copy(flags = state.flags.withImeUiMode(alvo)) }
+        }
+        if (mudouModo || naEscrita != querEscrita) {
+            br.com.aguiarsensei.aviso.Aviso.mostrar(TrocaAutomatica.aviso(d.lingua, d.modo, querEscrita))
+        }
     }
 
     // ── Ordem dos traços → página Revisar do site ────────────────────────────

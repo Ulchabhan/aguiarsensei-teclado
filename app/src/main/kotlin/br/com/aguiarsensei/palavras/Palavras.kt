@@ -18,7 +18,7 @@ import kotlin.math.ln
 
 enum class LinguaPalavra { PT, EN }
 
-class Dicionario(palavrasPorFrequencia: List<String>) {
+class Dicionario(private val palavrasPorFrequencia: List<String>) {
     /** Chaves sem acento e minúsculas, ordenadas; cada uma aponta para (palavra, posição). */
     private val chaves: Array<String>
     private val palavras: Array<String>
@@ -34,6 +34,9 @@ class Dicionario(palavrasPorFrequencia: List<String>) {
     }
 
     val tamanho get() = palavras.size
+
+    /** As [n] mais frequentes, na ordem de frequência. */
+    fun maisFrequentes(n: Int): List<String> = palavrasPorFrequencia.take(n)
 
     fun contem(palavra: String) = palavra.lowercase() in conjunto
 
@@ -92,8 +95,31 @@ object Palavras {
     /** Usado nos testes, sem Android. */
     @Synchronized
     fun usar(pt: Dicionario, en: Dicionario) {
-        this.pt = pt; this.en = en
+        this.pt = pt; this.en = en; deslizar = null
     }
+
+    private var deslizar: Map<String, Double>? = null
+
+    /**
+     * Palavras do "deslizar para digitar" (glide), com o peso de cada uma (0..1): as
+     * DESLIZAR_PT mais usadas do português primeiro, depois as DESLIZAR_EN do inglês
+     * (pesando menos). O português vem com acento: deslizar "nao" escreve "não".
+     */
+    @Synchronized
+    fun paraDeslizar(): Map<String, Double> {
+        deslizar?.let { return it }
+        val p = pt ?: return emptyMap()
+        val e = en ?: return emptyMap()
+        val m = LinkedHashMap<String, Double>(DESLIZAR_PT + DESLIZAR_EN)
+        val lp = p.maisFrequentes(DESLIZAR_PT)
+        lp.forEachIndexed { i, w -> m[w] = 1.0 - 0.8 * i / lp.size }
+        val le = e.maisFrequentes(DESLIZAR_EN)
+        le.forEachIndexed { i, w -> if (w !in m) m[w] = 0.6 * (1.0 - 0.8 * i / le.size) }
+        return m.also { deslizar = it }
+    }
+
+    const val DESLIZAR_PT = 25000
+    const val DESLIZAR_EN = 8000
 
     /** Pedaço de palavra logo antes do cursor (letras, apóstrofo ou hífen internos). */
     fun palavraAtual(textoAntes: CharSequence): String {

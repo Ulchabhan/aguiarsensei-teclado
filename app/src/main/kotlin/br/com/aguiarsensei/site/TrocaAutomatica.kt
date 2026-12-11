@@ -56,13 +56,13 @@ object TrocaAutomatica {
     }
 
     /** Aviso escrito (nunca só por cor/ícone). */
-    fun aviso(lingua: String, modo: Modo): String {
+    fun aviso(lingua: String, modo: Modo, escrita: Boolean = false): String {
         val nome = when (lingua) {
             "ja" -> "japonês"
             "zh" -> "chinês"
             "en" -> "inglês"
             else -> "português"
         }
-        return "Exercício em $nome: teclado ${modo.rotulo}"
+        return if (escrita) "Exercício em $nome: escrita à mão ✍" else "Exercício em $nome: teclado ${modo.rotulo}"
     }
 }

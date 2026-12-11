@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.systemGestureExclusion
@@ -124,9 +125,32 @@ fun ImeRootWindow() {
     ) {
         DevtoolsOverlay()
         ImeWindow()
+        CamadaTelaTodaSobreOApp()
         BottomSheetWindow()
         ImeSystemUi()
     }
+}
+
+/**
+ * Aguiar Sensei: escrita à mão na tela toda. Ocupa do topo da tela até o topo do teclado,
+ * transparente (o exercício do site continua à vista). Só existe enquanto o painel publica.
+ */
+@Composable
+private fun CamadaTelaTodaSobreOApp() {
+    val conteudo = br.com.aguiarsensei.escrita.CamadaTelaToda.conteudo.value ?: return
+    val density = LocalDensity.current
+    val windowController = LocalWindowController.current
+    val janela by windowController.activeWindowInsets.collectAsState()
+    val raiz by windowController.activeRootInsets.collectAsState()
+    val topoTeclado = janela?.boundsPx?.top ?: return
+    val alturaDp = with(density) { (topoTeclado - raiz.boundsPx.top).coerceAtLeast(0).toDp() }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(alturaDp)
+            .statusBarsPadding(),
+        content = conteudo,
+    )
 }
 
 /**

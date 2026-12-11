@@ -17,6 +17,7 @@ import dev.patrickgold.florisboard.ime.text.key.KeyCode
 
 package dev.patrickgold.florisboard.ime.keyboard3
 
+import dev.patrickgold.florisboard.FlorisApplication
 import android.icu.text.BreakIterator
 import android.text.TextUtils
 import android.view.KeyEvent
@@ -261,10 +262,14 @@ class ImeController(
                 flags = state.flags
                     .withKeyVariation(keyVariation)
                     .withImeUiMode(
-                        if (state.flags.imeUiMode != ImeUiMode.CLIPBOARD || prefs.clipboard.historyHideOnNextTextField.get()) {
-                            ImeUiMode.TEXT
-                        } else {
-                            state.flags.imeUiMode
+                        when {
+                            // Aguiar Sensei: a questão seguinte abre do jeito que o aluno escreveu essa língua
+                            // por último (quadro ✍ ou teclado), em vez de sempre voltar às letras.
+                            info.inputAttributes.type == InputAttributes.Type.TEXT &&
+                                keyVariation != KeyVariation.PASSWORD &&
+                                br.com.aguiarsensei.entrada.Jeito.abrirNaEscrita(FlorisApplication.getHack()) -> ImeUiMode.HANDWRITING
+                            state.flags.imeUiMode != ImeUiMode.CLIPBOARD || prefs.clipboard.historyHideOnNextTextField.get() -> ImeUiMode.TEXT
+                            else -> state.flags.imeUiMode
                         }
                     )
                     .withActionsOverflowVisible(false)
@@ -404,6 +409,9 @@ class ImeController(
                 ImeActions.ShowImeWindow -> FlorisImeService.showUi()
                 ImeActions.HideImeWindow -> FlorisImeService.hideUi()
                 ImeActions.ShowTextPanel -> {
+                    if (state.flags.imeUiMode == ImeUiMode.HANDWRITING) {
+                        br.com.aguiarsensei.entrada.Jeito.alunoEscolheuEscrita(FlorisApplication.getHack(), false)
+                    }
                     state = state.copy(
                         flags = state.flags.withImeUiMode(ImeUiMode.TEXT),
                     )
@@ -419,6 +427,7 @@ class ImeController(
                     )
                 }
                 ImeActions.ShowHandwritingPanel -> {
+                    br.com.aguiarsensei.entrada.Jeito.alunoEscolheuEscrita(FlorisApplication.getHack(), true)
                     state = state.copy(
                         flags = state.flags.withImeUiMode(ImeUiMode.HANDWRITING),
                     )

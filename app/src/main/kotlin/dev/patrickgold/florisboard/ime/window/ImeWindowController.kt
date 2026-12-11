@@ -223,7 +223,8 @@ class ImeWindowController(
             }
         }
         when {
-            isFullscreenInputRequired || editorState.isEnabled -> {
+            // Aguiar Sensei: a camada da tela toda recebe toques acima do teclado.
+            isFullscreenInputRequired || editorState.isEnabled || br.com.aguiarsensei.escrita.CamadaTelaToda.ativa -> {
                 outInsets.touchableRegion.set(
                     rootBounds.left,
                     rootBounds.top,
