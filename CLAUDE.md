@@ -242,6 +242,13 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - Animações (`visual/Movimento.kt`, preferência "Animações do teclado" nos Ajustes, como `data-motion` do site): tecla afunda 1,5 dp em 90 ms / volta em 140 ms (graphicsLayer, só a camada da tecla), carimbo do 送 em 260 ms ao soltar, rastro do deslizar some em 180 ms. "Menos": só a cor muda; "Paradas" (ou Android com animações desligadas): nada se mexe.
 - `VisualTest` valida as duas folhas no Snygg em modo estrito — mudar a folha à mão sem rodar o teste pode quebrar o tema no celular.
 
+## Correção automática, contexto e som (Teclado 0.0.35)
+
+- `palavras/Corretor.kt`: distância de edição com pesos de celular (tecla vizinha 0,6, letras trocadas 0,7, letra dobrada/faltando dupla 0,5, acento e cedilha 0) + chance da palavra (posição na lista, misturada com os pares do Tatoeba em `pares-pt.txt`, gerado por `tools/gerar-pares.mjs`). Só corrige se a melhor for bem mais provável que o digitado (régua mais frouxa para palavras longas) e ≥ 1 ponto melhor que a segunda; nunca troca palavra que existe, abreviação ("vc"), nome com maiúscula no meio da frase, começo de palavra comum ("obri") nem por inglês numa frase em português.
+- Onde age: `ImeController.emit` ao digitar espaço ou `.,!?;:` (`podeCorrigir`: modo PT, opção ligada, sem senha/e-mail/URL/"sem sugestões", e **não** em campo de navegador/WebAPK sem a flag de autocorreção — as respostas do site usam `autoCorrect="off"`). ⌫ logo depois desfaz e a palavra fica "mantida" na sessão (`Corretor.manter`, só na memória). Na faixa: correção primeiro e a digitada entre aspas “assim” (tocar mantém). Depois do espaço, a faixa prevê a próxima palavra pelos pares.
+- `CorretorTest.avaliacaoComErrosAleatorios` mede 364 erros sintéticos: ~64% corrigidos certo, ~30% deixados, ~5% trocados errado (casos ambíguos). Mexeu nos pesos? Rode e compare.
+- Som das teclas e vibração: interruptores em "Escrita à mão e aparência", ligados às preferências do FlorisBoard (`inputFeedback.audioEnabled/hapticEnabled`). Os sons próprios do passo 4 devem respeitar o mesmo `audioEnabled`.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

@@ -62,6 +62,26 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
         return achadas.sortedBy { it.second }.take(max)
     }
 
+    /** A palavra mais comum com a chave [k] (mesmas letras sem acento) e a posição dela. */
+    fun melhorComChave(k: String): Pair<String, Int>? {
+        var i = inicio(k)
+        var melhor: Pair<String, Int>? = null
+        while (i < chaves.size && chaves[i] == k) {
+            if (melhor == null || posicoes[i] < melhor.second) melhor = palavras[i] to posicoes[i]
+            i++
+        }
+        return melhor
+    }
+
+    /** Índices internos das palavras cuja chave tem [n] letras (para a correção). */
+    fun indicesComTamanho(n: Int): IntArray = porTamanho[n] ?: VAZIO
+    fun chaveEm(i: Int) = chaves[i]
+    fun palavraEm(i: Int) = palavras[i]
+    fun posicaoEm(i: Int) = posicoes[i]
+    private val porTamanho: Map<Int, IntArray> by lazy {
+        chaves.indices.groupBy { chaves[it].length }.mapValues { it.value.toIntArray() }
+    }
+
     private fun inicio(k: String): Int {
         var lo = 0; var hi = chaves.size
         while (lo < hi) {
@@ -72,6 +92,7 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
     }
 
     companion object {
+        private val VAZIO = IntArray(0)
         private val SEM_ACENTO = Regex("\\p{Mn}+")
         fun chave(s: String): String =
             SEM_ACENTO.replace(Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD), "")
@@ -81,11 +102,15 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
 object Palavras {
     private var pt: Dicionario? = null
     private var en: Dicionario? = null
+    private var pares: Pares? = null
 
     @Synchronized
     fun preparar(context: Context) {
         if (pt == null) pt = ler(context, "aguiarsensei/palavras-pt.txt")
         if (en == null) en = ler(context, "aguiarsensei/palavras-en.txt")
+        if (pares == null) pares = runCatching {
+            context.assets.open("aguiarsensei/pares-pt.txt").bufferedReader().useLines { Pares(it) }
+        }.getOrNull()
     }
 
     private fun ler(context: Context, arq: String): Dicionario? = runCatching {
@@ -94,8 +119,8 @@ object Palavras {
 
     /** Usado nos testes, sem Android. */
     @Synchronized
-    fun usar(pt: Dicionario, en: Dicionario) {
-        this.pt = pt; this.en = en; deslizar = null
+    fun usar(pt: Dicionario, en: Dicionario, pares: Pares? = null) {
+        this.pt = pt; this.en = en; this.pares = pares; deslizar = null; cache = null
     }
 
     private var deslizar: Map<String, Double>? = null
@@ -168,11 +193,13 @@ object Palavras {
      */
     fun sugerir(textoAntes: CharSequence, max: Int = 3): List<String> {
         val digitada = palavraAtual(textoAntes)
-        if (digitada.isEmpty()) return emptyList()
         val p = pt ?: return emptyList()
         val e = en ?: return emptyList()
-        val k = Dicionario.chave(digitada)
         val peso = pesos(palavrasAnteriores(textoAntes))
+        val (anterior, comeco) = contexto(textoAntes)
+        if (digitada.isEmpty()) return proximas(anterior, comeco, peso, max)
+        val k = Dicionario.chave(digitada)
+        val ctx = pares?.takeIf { anterior != null && it.conhece(anterior) }
 
         // Se o que foi digitado já é uma palavra comum ("Tudo", "bem"), só vale sugerir
         // continuações também comuns — nada de "Tudor" ou "bemol".
@@ -187,15 +214,72 @@ object Palavras {
                 var nota = ln(peso.getValue(lingua)) - ln(pos + 2.0)
                 // A palavra inteira já digitada (só faltava o acento) vem antes das continuações.
                 if (Dicionario.chave(w) == k) nota += 3.0
+                // Contexto: palavra que costuma vir depois da anterior sobe ("muito ob" → "obrigado").
+                if (ctx != null && lingua == LinguaPalavra.PT) nota += 2.0 * ln(1.0 + 40.0 * ctx.chance(anterior!!, w))
                 opcoes += Opcao(w, nota)
             }
         }
-        return opcoes
+        val completas = opcoes
             .sortedByDescending { it.nota }
             .map { combinarMaiusculas(digitada, it.palavra) }
             .distinct()
             .filter { it != digitada } // sugerir exatamente o que já está escrito não ajuda
-            .take(max)
+        // Erro de digitação: a correção vem primeiro e a palavra como foi digitada, entre aspas,
+        // logo depois (tocar nela mantém e ensina o teclado a não corrigir de novo).
+        val (corr, cands) = analisar(digitada, anterior, comeco, peso)
+        if (corr != null) {
+            return (listOf(corr, ASPAS_ABRE + digitada + ASPAS_FECHA) + completas.filter { !it.equals(corr, ignoreCase = true) }).take(max)
+        }
+        if (completas.size >= max) return completas.take(max)
+        val parecidas = cands.filter { it.custo > 0f }.map { combinarMaiusculas(digitada, it.palavra) }
+        return (completas + parecidas).distinct().filter { it != digitada }.take(max)
+    }
+
+    const val ASPAS_ABRE = "“"
+    const val ASPAS_FECHA = "”"
+
+    /** Palavra anterior (ou [Pares.INICIO] no começo da frase) e se a palavra atual abre a frase. */
+    fun contexto(textoAntes: CharSequence): Pair<String?, Boolean> {
+        val atual = palavraAtual(textoAntes)
+        val resto = textoAntes.substring(0, textoAntes.length - atual.length).trimEnd(' ')
+        if (resto.isEmpty() || resto.last() in ".!?\n") return Pares.INICIO to true
+        if (!resto.last().isLetter()) return null to false // depois de vírgula etc.: sem par
+        return palavraAtual(resto).lowercase() to false
+    }
+
+    /** Previsão da próxima palavra (logo depois do espaço), pelos pares do português. */
+    private fun proximas(anterior: String?, comeco: Boolean, peso: Map<LinguaPalavra, Double>, max: Int): List<String> {
+        val ps = pares ?: return emptyList()
+        if (anterior == null || peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT)) return emptyList()
+        return ps.seguintes(anterior, max).map { if (comeco) it.replaceFirstChar(Char::uppercase) else it }
+    }
+
+    @Volatile private var cache: Pair<String, Pair<String?, List<Corretor.Candidato>>>? = null
+    fun esquecerCache() { cache = null }
+
+    /** Correção (ou null) e candidatas parecidas; guarda o último resultado (o espaço reaproveita). */
+    private fun analisar(digitada: String, anterior: String?, comeco: Boolean, peso: Map<LinguaPalavra, Double>): Pair<String?, List<Corretor.Candidato>> {
+        val p = pt ?: return null to emptyList()
+        val e = en ?: return null to emptyList()
+        val chave = "$digitada|$anterior|$comeco|${peso.values}"
+        cache?.let { if (it.first == chave) return it.second }
+        val pp = peso.getValue(LinguaPalavra.PT); val pe = peso.getValue(LinguaPalavra.EN)
+        val cands = Corretor.candidatos(digitada, anterior, p, e, pares, pp, pe)
+        val corr = Corretor.correcao(digitada, anterior, comeco, p, e, pares, pp, pe, cands)
+        return (corr to cands).also { cache = chave to it }
+    }
+
+    /**
+     * Correção automática da palavra logo antes do cursor (chamada ao digitar espaço ou
+     * pontuação): (digitada, corrigida) ou null para deixar como está.
+     */
+    fun corrigir(textoAntes: CharSequence): Pair<String, String>? {
+        val digitada = palavraAtual(textoAntes)
+        if (digitada.length < 2) return null
+        val peso = pesos(palavrasAnteriores(textoAntes))
+        val (anterior, comeco) = contexto(textoAntes)
+        val corr = analisar(digitada, anterior, comeco, peso).first ?: return null
+        return digitada to corr
     }
 
     /** Copia o jeito de maiúscula do que foi digitado: "Obr" → "Obrigado", "OBR" → "OBRIGADO". */

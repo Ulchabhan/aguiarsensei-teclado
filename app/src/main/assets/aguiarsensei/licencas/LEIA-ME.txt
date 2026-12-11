@@ -50,3 +50,14 @@ pinyin.txt — derivado do pinyin_simp.dict.yaml do rime-pinyin-simp
 Transformação: pinyin sem espaços e com ü escrito como v; só entradas com peso > 0 (mais os
 caracteres HSK do curso e as palavras HSK 1–3 do vocabulário do curso), até 12 palavras por pinyin; as do curso primeiro
 (por nível), depois em ordem de peso (tools/gerar-pinyin.mjs).
+
+Pares de palavras do português (contexto da frase e correção automática)
+
+pares-pt.txt — contagens de pares de palavras seguidas, calculadas a partir das frases em
+  português do Tatoeba (https://tatoeba.org, arquivo por_sentences.tsv,
+  https://downloads.tatoeba.org/exports/per_language/por/por_sentences.tsv.bz2).
+  Licença das frases: Creative Commons Atribuição 2.0 França (CC BY 2.0 FR,
+  https://creativecommons.org/licenses/by/2.0/fr/). As frases não vão no aplicativo, só as
+  contagens. Transformação: só palavras de palavras-pt.txt, sem os nomes muito repetidos do
+  Tatoeba (Tom, Mary, John, Maria), pares vistos ao menos 2 vezes, até 40 por palavra
+  (tools/gerar-pares.mjs).

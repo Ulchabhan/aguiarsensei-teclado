@@ -196,7 +196,12 @@ object Entrada {
      * em japonês troca só o final em kana; em chinês troca o pinyin (o que sobrar continua em letras).
      */
     fun escolher(antes: CharSequence, texto: String): Troca = when (_modo.value) {
-        Modo.PT -> Palavras.palavraAtual(antes).let { Troca(it.codePointCount(0, it.length), "$texto ") }
+        Modo.PT -> Palavras.palavraAtual(antes).let {
+            // “palavra” entre aspas = manter como foi digitada (e não corrigir de novo nesta sessão).
+            val manter = texto.length > 2 && texto.startsWith(Palavras.ASPAS_ABRE) && texto.endsWith(Palavras.ASPAS_FECHA)
+            val escrever = if (manter) texto.substring(1, texto.length - 1).also { w -> br.com.aguiarsensei.palavras.Corretor.manter(w) } else texto
+            Troca(it.codePointCount(0, it.length), "$escrever ")
+        }
         Modo.JA, Modo.KANA -> trechoJapones(antes, texto).let { Troca(it.codePointCount(0, it.length), texto) }
         Modo.ZH -> Pinyin.escolher(antes, texto)
         Modo.PY -> Troca(0, texto)

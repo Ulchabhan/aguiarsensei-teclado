@@ -54,6 +54,8 @@ import br.com.aguiarsensei.escrita.EstiloTraco
 import br.com.aguiarsensei.escrita.Ponto
 import br.com.aguiarsensei.escrita.PrefsEscrita
 import br.com.aguiarsensei.visual.Movimento
+import kotlinx.coroutines.launch
+import dev.patrickgold.jetpref.datastore.model.collectAsState
 import br.com.aguiarsensei.escrita.desenharTracos
 
 /**
@@ -104,6 +106,12 @@ private fun Tela(fechar: () -> Unit) {
     val telaToda by PrefsEscrita.telaToda.collectAsState()
     val dicas by PrefsEscrita.dicas.collectAsState()
     val deslizar by PrefsEscrita.deslizar.collectAsState()
+    val corrigir by PrefsEscrita.corrigir.collectAsState()
+    // Som e vibração: as preferências do próprio FlorisBoard (que o teclado já respeita).
+    val floris by dev.patrickgold.florisboard.app.FlorisPreferenceStore
+    val som by floris.inputFeedback.audioEnabled.collectAsState()
+    val vibrar by floris.inputFeedback.hapticEnabled.collectAsState()
+    val escopo = androidx.compose.runtime.rememberCoroutineScope()
     val movimento by PrefsEscrita.movimentoEscolhido.collectAsState()
     val movimentoReal by PrefsEscrita.movimento.collectAsState()
 
@@ -152,6 +160,23 @@ private fun Tela(fechar: () -> Unit) {
             "Passe o dedo pelas letras sem soltar; ao soltar, sai a palavra. As outras opções aparecem na faixa de cima.",
             deslizar,
         ) { PrefsEscrita.mudarDeslizar(ctx, it) }
+        Interruptor(
+            "Correção automática (português)",
+            "Ao dar espaço, troca a palavra com erro de digitação pela certa (\"qeuro\" vira \"quero\", \"nao\" vira \"não\"). Errou a correção? Toque em ⌫ logo depois e volta o que você escreveu. Não corrige campos que pedem para não corrigir, como as respostas dos exercícios do site.",
+            corrigir,
+        ) { PrefsEscrita.mudarCorrigir(ctx, it) }
+
+        Titulo("Som e vibração")
+        Interruptor(
+            "Som das teclas",
+            "Desligue para o teclado ficar em silêncio, mesmo com o som do celular ligado.",
+            som,
+        ) { v -> escopo.launch { floris.inputFeedback.audioEnabled.set(v) } }
+        Interruptor(
+            "Vibrar ao tocar",
+            "Uma vibração curta a cada tecla.",
+            vibrar,
+        ) { v -> escopo.launch { floris.inputFeedback.hapticEnabled.set(v) } }
 
         Titulo("Dicas")
         Interruptor(

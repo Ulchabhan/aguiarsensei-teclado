@@ -97,6 +97,8 @@ class ImeController(
     /** Aguiar Sensei: a última coisa escrita foi uma sugestão + espaço automático. */
     @Volatile
     private var espacoDaSugestao = false
+    /** Aguiar Sensei 0.0.35: última correção automática (digitada, corrigida+separador), para o ⌫ desfazer. */
+    private var ultimaCorrecao: Pair<String, String>? = null
     private var emitInterceptor = AtomicReference<EmitInterceptor?>(null)
 
     val activeTouchModelOptions = combine<Any, TouchModelOptions>(
@@ -332,6 +334,22 @@ class ImeController(
                 interceptor.onEmit(value)
                 return
             }
+            // Aguiar Sensei 0.0.35: correção automática no português ao digitar espaço ou pontuação.
+            if (value is K3String) {
+                ultimaCorrecao = null
+                val sep = value.toText()
+                if (sep.length == 1 && sep[0] in SEPARADORES_CORRECAO && podeCorrigir()) {
+                    val antes = state.content.surroundingText.textBefore
+                    val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes)
+                    if (c != null && antes.endsWith(c.first)) {
+                        repeat(c.first.codePointCount(0, c.first.length)) { emitBackspace() }
+                        emitText(c.second.asK3String())
+                        super.emit(value)
+                        ultimaCorrecao = c.first to (c.second + sep)
+                        return
+                    }
+                }
+            }
             // Aguiar Sensei: modos japonês (romaji vira kana) e chinês (pinyin; espaço escolhe o 1º hanzi).
             if (value is K3String && !state.editor.info.isRawInputEditor) {
                 val troca = br.com.aguiarsensei.entrada.Entrada.tecla(
@@ -354,6 +372,17 @@ class ImeController(
 
         override fun emitDescriptor(descriptor: K3Descriptor) {
             espacoDaSugestao = false
+            // Aguiar Sensei 0.0.35: ⌫ logo depois de uma correção volta a palavra como foi digitada.
+            val correcao = ultimaCorrecao
+            ultimaCorrecao = null
+            if (descriptor == ImeActions.Backspace && correcao != null &&
+                state.content.surroundingText.textBefore.endsWith(correcao.second)
+            ) {
+                repeat(correcao.second.codePointCount(0, correcao.second.length)) { emitBackspace() }
+                emitText(correcao.first.asK3String())
+                br.com.aguiarsensei.palavras.Corretor.manter(correcao.first)
+                return
+            }
             val windowController = FlorisImeService.windowControllerOrNull()
             when (descriptor) {
                 // TODO once k3lp supports this remove
@@ -560,7 +589,26 @@ class ImeController(
             }
         }
 
+        /**
+         * Aguiar Sensei 0.0.35: corrige só no modo português, com a opção ligada, e não em senha,
+         * e-mail, endereço, campo "sem sugestões" nem em campo do navegador/site que pediu
+         * autocorrect="off" (resposta de exercício do Aguiar Sensei: o erro do aluno tem de aparecer).
+         */
+        private fun podeCorrigir(): Boolean {
+            if (!br.com.aguiarsensei.escrita.PrefsEscrita.corrigir.value) return false
+            if (br.com.aguiarsensei.entrada.Entrada.modo.value != br.com.aguiarsensei.entrada.Modo.PT) return false
+            val info = state.editor.info
+            if (info.isRawInputEditor || state.flags.imeUiMode != ImeUiMode.TEXT) return false
+            val attrs = info.inputAttributes
+            if (attrs.type != dev.patrickgold.florisboard.ime.editor.InputAttributes.Type.TEXT) return false
+            if (attrs.flagTextNoSuggestions || attrs.variation in SEM_CORRECAO) return false
+            val pacote = info.packageName.orEmpty()
+            val navegador = NAVEGADORES.any { pacote.contains(it) }
+            return !(navegador && !attrs.flagTextAutoCorrect)
+        }
+
         fun emitCompletion(candidate: SuggestionCandidate): Boolean {
+            ultimaCorrecao = null
             val text = candidate.text.toString()
             if (text.isEmpty() || state.editor.info.isRawInputEditor) return false
             // Aguiar Sensei: troca o pedaço de palavra antes do cursor pela sugestão e põe um espaço.
@@ -699,6 +747,16 @@ class ImeController(
     companion object {
         private val NEWLINE_SEQ = "\n".asK3String()
         private val PONTUACAO_JUNTA = ".,!?;:".map { it.toString().asK3String() }.toSet()
+        private const val SEPARADORES_CORRECAO = " .,!?;:"
+        private val NAVEGADORES = listOf("chrome", "webapk", "browser", "firefox", "mozilla", "brave", "emmx", "opera", "duckduckgo", "vivaldi")
+        private val SEM_CORRECAO = setOf(
+            dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.PASSWORD,
+            dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.VISIBLE_PASSWORD,
+            dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.WEB_PASSWORD,
+            dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.EMAIL_ADDRESS,
+            dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.WEB_EMAIL_ADDRESS,
+            dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.URI,
+        )
     }
 }
 
