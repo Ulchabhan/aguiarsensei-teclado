@@ -115,11 +115,29 @@ object Entrada {
         return if (p == "n" || p == "nn") antes.substring(0, antes.length - p.length) + "ん" else antes
     }
 
+    /**
+     * O final [f] vem logo depois de て/で ("しております", "たべてみます"): é verbo auxiliar,
+     * normalmente em kana — não sugere conjugação com kanji (降ります, 見ます) para ele.
+     */
+    private fun auxiliar(kana: String, f: String): Boolean =
+        kana.length > f.length && kana[kana.length - f.length - 1].let { it == 'て' || it == 'で' }
+
+    /**
+     * Terminações gramaticais no fim do trecho ("食べ|ました", "がんばり|ます", "でした"): os finais que
+     * cabem dentro delas não viram kanji (増した, 増す, 下), só a katakana continua.
+     */
+    private val FINS_GRAMATICAIS = setOf(
+        "ます", "ました", "ません", "ませんでした", "ましょう", "ませんか", "です", "でした", "でしょう", "ですか", "ですね", "ですよ",
+        "たい", "ない", "なかった", "ている", "ています", "ていました", "ていません",
+    )
+    private fun fimGramatical(fs: List<String>): Int = fs.filter { it in FINS_GRAMATICAIS }.maxOfOrNull { it.length } ?: 0
+
     fun sugerirJapones(antes0: CharSequence, max: Int = 8): List<String> {
         val antes = comNFechado(antes0)
         val kana = trechoKana(antes)
         if (kana.isEmpty()) return emptyList()
-        val fs = finais(kana)
+        val g = fimGramatical(finais(kana))
+        val fs = finais(kana).filter { it.length > g }
         // Final de 1 sílaba só conta se o trecho inteiro é essa sílaba (き → 木), senão vira ruído.
         val segExato = fs.firstOrNull { (it.length >= 2 || it == kana) && KanaKanji.exatas(it).isNotEmpty() }
         val segPrev = fs.firstOrNull { it.length >= 2 && KanaKanji.comecandoCom(it, 1).isNotEmpty() }
@@ -127,10 +145,18 @@ object Entrada {
         val previstas = segPrev?.let { KanaKanji.comecandoCom(it, 4) } ?: emptyList()
         val kataSeg = segExato?.let { Romaji.paraKatakana(it) }
         val kata = if (kataSeg != null && segExato != kana) listOf(kataSeg, Romaji.paraKatakana(kana)) else listOf(Romaji.paraKatakana(kana))
-        val lista = if (segPrev != null && segPrev.length > (segExato?.length ?: 0)) {
+        val base = if (segPrev != null && segPrev.length > (segExato?.length ?: 0)) {
             previstas.take(2) + exatas.take(1) + kata + previstas.drop(2) + exatas.drop(1)
         } else {
             exatas.take(2) + kata + exatas.drop(2) + previstas
+        }
+        // Conjugação ("たべました" → 食べました): vem na frente se cobre um final pelo menos tão longo.
+        var conj: List<String> = emptyList()
+        val segConj = fs.firstOrNull { it.length >= 2 && !auxiliar(kana, it) && Conjugacao.formas(it).also { f -> conj = f }.isNotEmpty() }
+        val lista = when {
+            segConj == null -> base
+            segConj.length >= maxOf(segExato?.length ?: 0, segPrev?.length ?: 0) -> conj.take(2) + base + conj.drop(2)
+            else -> base.take(3) + conj + base.drop(3)
         }
         return lista.distinct().take(max)
     }
@@ -141,10 +167,14 @@ object Entrada {
         val antes = comNFechado(antes0)
         val kana = trechoKana(antes)
         var achado = kana
+        val g = fimGramatical(finais(kana))
         for (f in finais(kana)) {
-            if (texto == Romaji.paraKatakana(f) || ((f.length >= 2 || f == kana) && texto in KanaKanji.exatas(f)) ||
-                (f.length >= 2 && texto in KanaKanji.comecandoCom(f, 4))
-            ) { achado = f; break }
+            val kanji = f.length > g && (
+                ((f.length >= 2 || f == kana) && texto in KanaKanji.exatas(f)) ||
+                    (f.length >= 2 && texto in KanaKanji.comecandoCom(f, 4)) ||
+                    (f.length >= 2 && !auxiliar(kana, f) && texto in Conjugacao.formas(f))
+                )
+            if (texto == Romaji.paraKatakana(f) || kanji) { achado = f; break }
         }
         // O ん "virtual" ocupa, no texto de verdade, o n ou nn pendente.
         return if (antes !== antes0 && achado.endsWith("ん")) achado.dropLast(1) + p else achado
@@ -181,6 +211,7 @@ object Entrada {
     fun preparar(context: Context) {
         Palavras.preparar(context)
         KanaKanji.preparar(context)
+        Conjugacao.preparar(context)
         Pinyin.preparar(context)
     }
 }
