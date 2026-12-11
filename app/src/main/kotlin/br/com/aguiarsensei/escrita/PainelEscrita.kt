@@ -144,8 +144,15 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val tracos = remember { mutableStateListOf<List<Ponto>>() }
     // Rasgo no espaço (0.0.39): o céu só desliza com animações normais e enquanto há traço na tela.
     val movimentoRasgo by PrefsEscrita.movimento.collectAsState()
+    // Traço sumindo (0.0.41): opTracos esmaece o traço atual no fim da espera do automático;
+    // "saindo" guarda o traço que acabou de virar letra enquanto ele termina de sumir.
+    val opTracos = remember { Animatable(1f) }
+    var saindo by remember { mutableStateOf<List<List<Ponto>>>(emptyList()) }
+    val opSaindo = remember { Animatable(0f) }
+    val tarefaSaindo = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val deriva = br.com.aguiarsensei.visual.derivaRasgo(
-        estilo == EstiloTraco.RASGO && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL && tracos.isNotEmpty(),
+        estilo == EstiloTraco.RASGO && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL &&
+            (tracos.isNotEmpty() || saindo.isNotEmpty()),
     )
     val atual = remember { mutableStateListOf<Ponto>() }
     // Escolha do estilo do traço aberta dentro do teclado (0.0.40).
@@ -218,6 +225,21 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         limparQuadro()
     }
 
+    /** O traço que virou letra passa para a camada "saindo" e termina de sumir (JeitoDeSumir). */
+    fun soltarTracos() {
+        if (tracos.isEmpty()) return
+        val de = opTracos.value
+        saindo = tracos.toList()
+        tarefaSaindo[0]?.cancel()
+        tarefaSaindo[0] = escopo.launch {
+            opSaindo.snapTo(de)
+            opTracos.snapTo(1f)
+            val ms = br.com.aguiarsensei.visual.Tempos.sumir(movimentoRasgo)
+            if (ms > 0) opSaindo.animateTo(0f, tween(ms, easing = LinearEasing))
+            saindo = emptyList()
+        }
+    }
+
     fun escrever(texto: String, palpites: List<String>) {
         assentar() // o caractere anterior ficou: vai para o histórico
         imeController.updateStateBlocking { emitText(texto.asK3String()) }
@@ -226,6 +248,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         ultimosTracos = tracos.toList()
         dicas = emptyList(); vendoDica = false
         conferirOrdem(texto) // aparece sozinha no canto e some sozinha
+        soltarTracos()
         limparQuadro()
     }
 
@@ -247,6 +270,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
 
     // Reconhece depois de uma pausa curta; no modo automático, escreve o melhor depois do tempo escolhido.
     LaunchedEffect(versao, lingua, estado, autoMs) {
+        opTracos.snapTo(1f) // voltou a escrever: o traço volta inteiro
         if (tracos.isEmpty()) {
             candidatos = emptyList(); return@LaunchedEffect
         }
@@ -255,7 +279,12 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         val achados = Reconhecedor.reconhecer(lingua, tracos.toList(), tamanho.width.toFloat(), tamanho.height.toFloat())
         candidatos = achados
         if (autoMs > 0 && achados.isNotEmpty()) {
-            delay((autoMs - PAUSA_MS).coerceAtLeast(0))
+            val (antes, esmaece) = br.com.aguiarsensei.visual.Tempos.esmaecer(movimentoRasgo, (autoMs - PAUSA_MS).coerceAtLeast(0))
+            delay(antes)
+            if (atual.isNotEmpty()) return@LaunchedEffect
+            if (esmaece > 0) {
+                opTracos.animateTo(br.com.aguiarsensei.visual.Tempos.OPACIDADE_ANTES_DE_SUMIR, tween(esmaece.toInt(), easing = LinearEasing))
+            }
             if (atual.isNotEmpty()) return@LaunchedEffect
             escrever(achados.first(), achados)
         }
@@ -399,8 +428,14 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     drawLine(guia, Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height), 2f)
                     drawLine(guia, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 2f)
                 }
+                // Traço que acabou de virar letra, sumindo (por baixo do traço novo).
+                if (saindo.isNotEmpty()) {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opSaindo.value }) {
+                        desenharTracos(saindo, estilo, espessura, cor, if (noturno) COR_TINTA else Color.White, deriva = deriva.value)
+                    }
+                }
                 // Camada própria: o estilo "Contorno" apaga o miolo do traço sem apagar as guias.
-                Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
                     val bordaClara = if (noturno) COR_TINTA else Color.White
                     desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara, deriva = deriva.value)
                 }
@@ -527,8 +562,13 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                                 style = Stroke(width = borda, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))),
                             )
                         }
+                        if (saindo.isNotEmpty()) {
+                            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opSaindo.value }) {
+                                desenharTracos(saindo, estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, deriva = deriva.value)
+                            }
+                        }
                         // Traços numa camada própria (o "Contorno" deixa o site aparecer por dentro do traço).
-                        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
                             // "Simples" ganha um halo fino: sem ele a tinta some sobre texto do site da mesma cor.
                             desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, deriva = deriva.value)
                         }

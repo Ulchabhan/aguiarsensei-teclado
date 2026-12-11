@@ -30,6 +30,24 @@ object Tempos {
         Movimento.PARADO -> 0
     }
 
+    /**
+     * Traço da escrita à mão sumindo (Teclado 0.0.41). No automático, o traço esmaece nos
+     * últimos 60% da espera (até 700 ms) até [OPACIDADE_ANTES_DE_SUMIR]; depois de escrito, termina
+     * de sumir em [sumir] ms. Devolve (quanto esperar antes de começar, quanto dura o esmaecer).
+     * Paradas = nada de esmaecer: espera inteira e some na hora, como antes.
+     */
+    fun esmaecer(m: Movimento, esperaMs: Long): Pair<Long, Long> {
+        if (m == Movimento.PARADO || esperaMs <= 0) return esperaMs.coerceAtLeast(0) to 0L
+        val dur = minOf((esperaMs * 0.6f).toLong(), 700L)
+        return (esperaMs - dur) to dur
+    }
+    const val OPACIDADE_ANTES_DE_SUMIR = 0.35f
+    fun sumir(m: Movimento) = when (m) {
+        Movimento.NORMAL -> 320
+        Movimento.MENOS -> 160
+        Movimento.PARADO -> 0
+    }
+
     /** Se as animações do Android estão desligadas (escala 0), o teclado também para. */
     fun efetivo(escolha: Movimento, escalaDoSistema: Float): Movimento =
         if (escalaDoSistema == 0f) Movimento.PARADO else escolha

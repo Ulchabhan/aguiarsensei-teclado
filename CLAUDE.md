@@ -277,6 +277,12 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 
 - Botão "✎ Estilo" no quadro de escrita (ao lado de "⚙ Ajustes") e na tela toda (embaixo de Auto/Sair). Abre `escrita/EscolhaEstilo.kt`: os 5 estilos com o 人 desenhado (`amostraTracos`, agora em PrefsEscrita.kt e usado também nos ajustes), o nome e "✓ em uso" + borda grossa na escolhida. Tocar já vale (`PrefsEscrita.mudarEstilo`) e fecha; "✕ Fechar" sai sem mudar. Enquanto aberta, toques no fundo não viram traço.
 
+## Traço que esmaece em vez de sumir (Teclado 0.0.41)
+
+- No automático, o traço esmaece nos últimos 60% da espera (até 0,7 s) até 35% de opacidade (`Tempos.esmaecer`); voltar a escrever devolve o traço inteiro na hora (`opTracos.snapTo(1f)` no início do LaunchedEffect). A letra sai no mesmo tempo de antes.
+- Ao virar letra (automático, "Usar" ou palpite), `soltarTracos()` passa o traço para a camada "saindo", que termina de sumir em `Tempos.sumir` (320 ms normal, 160 ms menos, 0 paradas) enquanto o quadro já está livre.
+- Gancho para o futuro: `visual/Sumir.kt` (`JeitoDeSumir`, hoje só ESMAECER). Cada tema poderá ter o seu jeito (ex.: pétalas de rosa), desenhado na camada "saindo".
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

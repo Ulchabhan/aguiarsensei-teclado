@@ -87,4 +87,20 @@ class VisualTest {
         val ms = (System.nanoTime() - t0) / 20 / 1e6
         assertTrue(ms < 10, "rasgar levou $ms ms")
     }
+
+    /** Traço sumindo (0.0.41): esmaece só no fim da espera, termina de sumir rápido, e "paradas" não anima. */
+    @Test
+    fun tracoEsmaeceNoFimDaEspera() {
+        val (antes, dura) = Tempos.esmaecer(Movimento.NORMAL, 1100)
+        assertEquals(1100L, antes + dura, "a letra sai no mesmo tempo de antes")
+        assertEquals(440L, antes); assertEquals(660L, dura)
+        assertEquals(1300L to 700L, Tempos.esmaecer(Movimento.NORMAL, 2000), "no máximo 0,7 s esmaecendo")
+        val (antesCurto, duraCurto) = Tempos.esmaecer(Movimento.NORMAL, 200)
+        assertEquals(80L, antesCurto); assertEquals(120L, duraCurto)
+        assertEquals(1100L to 0L, Tempos.esmaecer(Movimento.PARADO, 1100))
+        assertEquals(0L to 0L, Tempos.esmaecer(Movimento.NORMAL, 0))
+        assertEquals(0, Tempos.sumir(Movimento.PARADO))
+        assertTrue(Tempos.sumir(Movimento.MENOS) < Tempos.sumir(Movimento.NORMAL))
+        assertTrue(Tempos.OPACIDADE_ANTES_DE_SUMIR in 0.2f..0.5f, "ainda dá para ver o traço antes de virar letra")
+    }
 }
