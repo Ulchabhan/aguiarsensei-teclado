@@ -130,7 +130,12 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val telaCheia = telaTodaLigada && !pausada
     val tracoDp by PrefsEscrita.tracoDp.collectAsState()
     val dicasLigadas by PrefsEscrita.dicas.collectAsState()
-    val estilo by PrefsEscrita.estilo.collectAsState()
+    val estiloEscolhido by PrefsEscrita.estilo.collectAsState()
+    // Cosméticos (0.0.44): um estilo de artefato só vale desbloqueado; senão, o Simples.
+    remember { br.com.aguiarsensei.cosmeticos.Desbloqueios.carregar(context) }
+    val desbloqueados by br.com.aguiarsensei.cosmeticos.Desbloqueios.mapa.collectAsState()
+    val estilo = br.com.aguiarsensei.cosmeticos.Desbloqueios.emUso(estiloEscolhido, desbloqueados)
+    val acabamento = estilo.cosmetico?.let { desbloqueados[it] } ?: 0
     val temaController = dev.patrickgold.florisboard.ime.theme.LocalThemeController.current
     val modoTema by temaController.effectiveThemeMode.collectAsState(dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.DAY)
     val noturno = modoTema == dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT
@@ -142,7 +147,6 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 
     val tracos = remember { mutableStateListOf<List<Ponto>>() }
-    // Rasgo no espaço (0.0.39): o céu só desliza com animações normais e enquanto há traço na tela.
     val movimentoRasgo by PrefsEscrita.movimento.collectAsState()
     // Traço sumindo (0.0.41): opTracos esmaece o traço atual no fim da espera do automático;
     // "saindo" guarda o traço que acabou de virar letra enquanto ele termina de sumir.
@@ -150,11 +154,17 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     var saindo by remember { mutableStateOf<List<List<Ponto>>>(emptyList()) }
     val opSaindo = remember { Animatable(0f) }
     val tarefaSaindo = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
-    val deriva = br.com.aguiarsensei.visual.derivaRasgo(
-        estilo == EstiloTraco.RASGO && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL &&
-            (tracos.isNotEmpty() || saindo.isNotEmpty()),
-    )
     val atual = remember { mutableStateListOf<Ponto>() }
+    // Traço mágico (cosméticos, 0.0.44): cintila, respira e solta poeira estelar só com as animações
+    // normais e enquanto há traço na tela; o relógio é lido só dentro do Canvas.
+    val animarMagia = estilo.magico && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL
+    val poeira = remember { br.com.aguiarsensei.cosmeticos.PoeiraEstelar() }
+    val relogio = br.com.aguiarsensei.cosmeticos.relogioMagico(
+        animarMagia && (tracos.isNotEmpty() || atual.isNotEmpty() || saindo.isNotEmpty()),
+    )
+    fun magia(apagar: Float = 1f) = br.com.aguiarsensei.cosmeticos.Magia(
+        (relogio.value % 1_000_000L) / 1000f, acabamento, animarMagia, apagar, subida = 1f - apagar,
+    )
     // Escolha do estilo do traço aberta dentro do teclado (0.0.40).
     var escolhendoEstilo by remember { mutableStateOf(false) }
     var versao by remember { mutableIntStateOf(0) } // muda a cada traço começado/terminado
@@ -230,11 +240,12 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         if (tracos.isEmpty()) return
         val de = opTracos.value
         saindo = tracos.toList()
+        if (animarMagia) poeira.subirAoCeu(saindo, context.resources.displayMetrics.density)
         tarefaSaindo[0]?.cancel()
         tarefaSaindo[0] = escopo.launch {
             opSaindo.snapTo(de)
             opTracos.snapTo(1f)
-            val ms = br.com.aguiarsensei.visual.Tempos.sumir(movimentoRasgo)
+            val ms = br.com.aguiarsensei.visual.Tempos.sumir(movimentoRasgo, br.com.aguiarsensei.visual.JeitoDeSumir.doEstilo(estilo))
             if (ms > 0) opSaindo.animateTo(0f, tween(ms, easing = LinearEasing))
             saindo = emptyList()
         }
@@ -430,15 +441,17 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 }
                 // Traço que acabou de virar letra, sumindo (por baixo do traço novo).
                 if (saindo.isNotEmpty()) {
-                    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opSaindo.value }) {
-                        desenharTracos(saindo, estilo, espessura, cor, if (noturno) COR_TINTA else Color.White, deriva = deriva.value)
+                    // O traço mágico apaga por partes (o rio antes, as estrelas sobem): sem alfa da camada.
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = if (estilo.magico) 1f else opSaindo.value }) {
+                        desenharTracos(saindo, estilo, espessura, cor, if (noturno) COR_TINTA else Color.White, magia = magia(opSaindo.value))
                     }
                 }
                 // Camada própria: o estilo "Contorno" apaga o miolo do traço sem apagar as guias.
                 Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
                     val bordaClara = if (noturno) COR_TINTA else Color.White
-                    desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara, deriva = deriva.value)
+                    desenharTracos(tracos + listOf(atual.toList()), estilo, espessura, cor, bordaClara, magia = magia(), ultimoAberto = atual.isNotEmpty())
                 }
+                if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento)
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
                     DicaMini(
@@ -563,15 +576,16 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                             )
                         }
                         if (saindo.isNotEmpty()) {
-                            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opSaindo.value }) {
-                                desenharTracos(saindo, estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, deriva = deriva.value)
+                            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = if (estilo.magico) 1f else opSaindo.value }) {
+                                desenharTracos(saindo, estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, magia = magia(opSaindo.value))
                             }
                         }
                         // Traços numa camada própria (o "Contorno" deixa o site aparecer por dentro do traço).
                         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = opTracos.value }) {
                             // "Simples" ganha um halo fino: sem ele a tinta some sobre texto do site da mesma cor.
-                            desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, deriva = deriva.value)
+                            desenharTracos(tracos + listOf(atual.toList()), estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, magia = magia(), ultimoAberto = atual.isNotEmpty())
                         }
+                        if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento)
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.
                         Row(
@@ -854,4 +868,19 @@ private fun Candidato(texto: String, destaque: Boolean, descricao: String, onCli
 @Composable
 private fun Rotulo(texto: String) {
     Text(text = texto, color = LocalContentColor.current, fontSize = 17.sp, maxLines = 1, softWrap = false)
+}
+
+/** Poeira estelar por cima dos traços (fora da camada que esmaece). Lê o relógio só no desenho. */
+@Composable
+private fun PoeiraNoQuadro(
+    poeira: br.com.aguiarsensei.cosmeticos.PoeiraEstelar,
+    relogio: androidx.compose.runtime.State<Long>,
+    atual: List<Ponto>,
+    acabamento: Int,
+) {
+    Canvas(Modifier.fillMaxSize()) {
+        val ponta = atual.lastOrNull()?.let { Offset(it.x, it.y) }
+        poeira.passo(relogio.value, ponta, density)
+        poeira.desenhar(this, acabamento)
+    }
 }

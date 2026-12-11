@@ -70,6 +70,7 @@ class AjustesActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         PrefsEscrita.carregar(this)
+        br.com.aguiarsensei.cosmeticos.Desbloqueios.carregar(this)
         TemaTeclado.carregar(this)
         setContent {
             val escuro = isSystemInDarkTheme()
@@ -93,7 +94,8 @@ class AjustesActivity : ComponentActivity() {
 private fun Tela(fechar: () -> Unit) {
     val ctx = LocalContext.current
     val tema by TemaTeclado.escolha.collectAsState()
-    val estilo by PrefsEscrita.estilo.collectAsState()
+    val desbloqueados by br.com.aguiarsensei.cosmeticos.Desbloqueios.mapa.collectAsState()
+    val estilo = br.com.aguiarsensei.cosmeticos.Desbloqueios.emUso(PrefsEscrita.estilo.collectAsState().value, desbloqueados)
     val traco by PrefsEscrita.tracoDp.collectAsState()
     val auto by PrefsEscrita.autoMs.collectAsState()
     val telaToda by PrefsEscrita.telaToda.collectAsState()
@@ -126,7 +128,8 @@ private fun Tela(fechar: () -> Unit) {
         }
 
         Titulo("Estilo do traço")
-        Opcoes(EstiloTraco.entries, estilo, { it.rotulo }, { it.explicacao }, desenho = { e ->
+        // Cosméticos (0.0.44): só os desbloqueados aparecem aqui; a coleção inteira fica no ✎ Estilo do teclado.
+        Opcoes(EstiloTraco.entries.filter { br.com.aguiarsensei.cosmeticos.Desbloqueios.liberado(it, desbloqueados) }, estilo, { it.rotulo }, { it.explicacao }, desenho = { e ->
             Amostra(e, traco)
         }) { PrefsEscrita.mudarEstilo(ctx, it) }
 

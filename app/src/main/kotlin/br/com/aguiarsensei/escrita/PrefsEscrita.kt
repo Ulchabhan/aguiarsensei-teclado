@@ -3,7 +3,8 @@ package br.com.aguiarsensei.escrita
 import android.content.Context
 import android.provider.Settings
 import br.com.aguiarsensei.visual.Movimento
-import br.com.aguiarsensei.visual.Rasgo
+import br.com.aguiarsensei.cosmeticos.Magia
+import br.com.aguiarsensei.cosmeticos.Tanabata
 import br.com.aguiarsensei.visual.Tempos
 import br.com.aguiarsensei.visual.TipoSom
 import androidx.compose.ui.geometry.Offset
@@ -20,12 +21,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.hypot
 
 /** Estilo do desenho do traço (só a aparência; o reconhecimento é o mesmo). */
-enum class EstiloTraco(val rotulo: String, val explicacao: String) {
+enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico: String? = null) {
     SIMPLES("Simples", "Linha cheia, como caneta"),
     CONTORNO("Contorno", "Só a borda do traço, sem preenchimento"),
     BORDA("Com borda", "Tinta com borda clara: aparece sobre qualquer fundo"),
     PINCEL("Pincel", "Engrossa devagar e afina rápido, como pincel de caligrafia"),
-    RASGO("Rasgo no espaço", "O traço abre um rasgo com um céu roxo e estrelas por dentro"),
+    /** Cosmético do artefato Tanabata (0.0.44): só aparece desbloqueado (Desbloqueios). Substitui o Rasgo. */
+    TANABATA("Tanabata 天の川", "Escrever vira desenhar uma constelação: rio de luz, nebulosa e estrelas", "ja-tanabata"),
+    ;
+
+    val magico get() = cosmetico != null
 }
 
 /**
@@ -166,7 +171,8 @@ fun DrawScope.desenharTracos(
     tinta: Color,
     borda: Color,
     comHalo: Boolean = false,
-    deriva: Float = 0f,
+    magia: Magia? = null,
+    ultimoAberto: Boolean = false,
 ) {
     val validos = tracos.filter { it.isNotEmpty() }
     val cap = StrokeCap.Round
@@ -184,25 +190,9 @@ fun DrawScope.desenharTracos(
             for (t in validos) drawPath(caminho(t), tinta, style = Stroke(fora, cap = cap, join = join))
             for (t in validos) drawPath(caminho(t), Color.Black, style = Stroke(fora - 2 * linha, cap = cap, join = join), blendMode = BlendMode.Clear)
         }
-        EstiloTraco.RASGO -> {
-            // Teclado 0.0.39: brilho lilás (serve de halo sobre o site), borda clara rasgada e o céu por dentro.
-            val boca = (larg * 1.8f).coerceAtLeast(8.dp.toPx())
-            val caminhos = validos.map { caminho(it) }
-            val rasgados = validos.map { t ->
-                val xy = FloatArray(t.size * 2) { i -> if (i % 2 == 0) t[i / 2].x else t[i / 2].y }
-                val r = Rasgo.rasgar(xy, 3.5f.dp.toPx(), 1.6f.dp.toPx())
-                Path().apply {
-                    moveTo(r[0], r[1])
-                    if (r.size == 2) lineTo(r[0] + 0.1f, r[1])
-                    var i = 2
-                    while (i < r.size) { lineTo(r[i], r[i + 1]); i += 2 }
-                }
-            }
-            for (c in caminhos) drawPath(c, Rasgo.BRILHO.copy(alpha = 0.22f), style = Stroke(boca + 12.dp.toPx(), cap = cap, join = join))
-            for (c in caminhos) drawPath(c, Rasgo.BRILHO.copy(alpha = 0.4f), style = Stroke(boca + 5.dp.toPx(), cap = cap, join = join))
-            for (c in rasgados) drawPath(c, Rasgo.BORDA, style = Stroke(boca + 2.dp.toPx(), cap = cap, join = join))
-            val ceu = Rasgo.pincel(deriva)
-            for (c in rasgados) drawPath(c, ceu, style = Stroke(boca, cap = cap, join = join))
+        EstiloTraco.TANABATA -> with(Tanabata) {
+            // Sem magia (amostras, ajustes): parado, em bronze.
+            desenhar(validos, larg, magia ?: Magia(0f, 0, animar = false), ultimoAberto)
         }
         EstiloTraco.PINCEL -> {
             val d = density

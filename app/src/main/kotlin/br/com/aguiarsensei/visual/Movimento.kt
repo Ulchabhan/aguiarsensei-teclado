@@ -42,8 +42,9 @@ object Tempos {
         return (esperaMs - dur) to dur
     }
     const val OPACIDADE_ANTES_DE_SUMIR = 0.35f
-    fun sumir(m: Movimento) = when (m) {
-        Movimento.NORMAL -> 320
+    fun sumir(m: Movimento, jeito: JeitoDeSumir = JeitoDeSumir.ESMAECER) = when (m) {
+        // As estrelas precisam de tempo para subir (a poeira vive até ~1,1 s).
+        Movimento.NORMAL -> if (jeito == JeitoDeSumir.SUBIR_ESTRELAS) 1100 else 320
         Movimento.MENOS -> 160
         Movimento.PARADO -> 0
     }

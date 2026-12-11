@@ -27,7 +27,8 @@ import java.net.URL
  * só "em que língua é o exercício agora?" e troca o modo sozinho.
  *
  * PRIVACIDADE: nada do que é digitado sai do celular. As únicas chamadas são
- * parear (o código), consultar (sem corpo), sair e "ordem" (só UM kanji/hanzi cuja
+ * parear (o código), consultar (sem corpo), sair, "cosmeticos" (sem corpo: quais artefatos
+ * completos dão traço/teclado mágico, 0.0.44) e "ordem" (só UM kanji/hanzi cuja
  * ordem dos traços saiu errada 2 das últimas 3 vezes — vai para a página Revisar;
  * decidido pelo professor em 2026-12-10). O token fica nas preferências
  * privadas do app (fora do backup).
@@ -112,6 +113,7 @@ object Site {
     suspend fun desconectar(ctx: Context) = withContext(Dispatchers.IO) {
         val token = prefs(ctx).getString("token", null)
         prefs(ctx).edit().remove("token").remove("nome").remove("ultimo_aplicado").remove(FILA).apply()
+        br.com.aguiarsensei.cosmeticos.Desbloqueios.esquecer(ctx)
         if (token != null) runCatching { chamar(ctx, "POST", JSONObject().put("op", "sair"), token) }
     }
 
@@ -128,6 +130,40 @@ object Site {
         esvaziarFila(app) // o que ficou sem enviar por falta de rede
         tinhaTexto = false
         perguntar(app, pacote, minimoMs = 0L)
+        atualizarCosmeticos(app, br.com.aguiarsensei.cosmeticos.Desbloqueios.INTERVALO_MS)
+    }
+
+    @Volatile private var buscandoCosmeticos = false
+
+    /**
+     * Pergunta ao site quais cosméticos o aluno já desbloqueou (artefatos completos + acabamento).
+     * No máximo uma vez por [intervalo]; sem conexão fica o que já estava guardado.
+     */
+    fun atualizarCosmeticos(ctx: Context, intervalo: Long) {
+        val app = ctx.applicationContext
+        val token = prefs(app).getString("token", null) ?: return
+        val d = br.com.aguiarsensei.cosmeticos.Desbloqueios
+        if (buscandoCosmeticos || !d.deveConsultar(app, intervalo)) return
+        buscandoCosmeticos = true
+        escopo.launch {
+            try {
+                val r = runCatching { chamar(app, "POST", JSONObject().put("op", "cosmeticos"), token) }.getOrNull() ?: return@launch
+                when (r.status) {
+                    200 -> {
+                        val txt = r.json?.toString() ?: return@launch
+                        d.gravar(app, txt)
+                        // Só eventos e contagens no log.
+                        android.util.Log.i("AguiarSite", "cosmeticos: ${d.mapa.value.size} desbloqueados")
+                    }
+                    401 -> {
+                        prefs(app).edit().remove("token").remove("ultimo_aplicado").remove(FILA).putBoolean("removido_pelo_site", true).apply()
+                        d.esquecer(app)
+                    }
+                }
+            } finally {
+                buscandoCosmeticos = false
+            }
+        }
     }
 
     /**
