@@ -24,6 +24,17 @@ class PinyinTest {
         assertEquals("女", Pinyin.sugerir("nv").first())
     }
 
+    @Test fun vocabularioDoCursoNaFrente() {
+        // Palavras HSK 1–3 do site antes das mais frequentes em jornal (刘, 死, 联系, 教师).
+        assertEquals("六", Pinyin.sugerir("liu").first())
+        assertEquals("四", Pinyin.sugerir("si").first())
+        assertEquals("练习", Pinyin.sugerir("lianxi").first())
+        assertEquals("教室", Pinyin.sugerir("jiaoshi").first())
+        assertEquals("一点儿", Pinyin.sugerir("yidianr").first()) // não existia no rime
+        // Caractere que no curso só aparece dentro de palavra não sobe (衬 de 衬衫).
+        assertTrue(Pinyin.sugerir("chen").first() != "衬")
+    }
+
     @Test fun previsao() {
         val s = Pinyin.sugerir("xuesh")
         assertTrue("学生" in s, s.toString())

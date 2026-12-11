@@ -38,6 +38,10 @@ object TrocaAutomatica {
         return Decisao(modo, k, lingua)
     }
 
+    /** Quanto esperar antes de perguntar de novo ao site: nada, ou o que falta para o intervalo mínimo. */
+    fun espera(agora: Long, ultima: Long, intervalo: Long): Long =
+        (ultima + intervalo - agora).coerceIn(0L, intervalo)
+
     /** Navegadores onde o site roda: Chrome (e canais), app instalado do site (WebAPK). */
     fun ehNavegador(pacote: String?): Boolean {
         if (pacote == null) return false

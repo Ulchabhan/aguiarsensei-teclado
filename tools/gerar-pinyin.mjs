@@ -27,6 +27,29 @@ for (const f of ['hsk.ts', 'hsk-dict.ts']) {
   for (const m of fs.readFileSync(path.join(dados, f), 'utf8').matchAll(/\p{Script=Han}/gu)) doCurso.add(m[0])
 }
 
+// Prioridade do curso: PALAVRAS do vocabulário oficial HSK 1–3 do site (VocabularyDashboard.tsx) vêm
+// antes das outras da mesma chave, HSK 1 antes de 2 antes de 3, se a leitura bate ("liu": 六 antes de
+// 刘; "si": 四 antes de 死; "lianxi": 练习 antes de 联系). Só palavras: caractere que no curso só aparece
+// dentro de palavra (衬 de 衬衫, 诉 de 告诉) não sobe. O resto segue a frequência do rime; acima do HSK 3
+// a ordem não muda (a frequência geral já serve).
+const NIVEL_MAX = 3
+const semTom = (py) => py.normalize('NFD').replace(/[\u0300\u0301\u0304\u030C]/g, '').replace(/u\u0308/g, 'v')
+  .normalize('NFC').toLowerCase().replace(/[\s'’-]/g, '')
+const nivelPar = new Map() // "chave\tpalavra" → nível HSK
+{
+  const vocab = fs.readFileSync(path.join(raiz, '..', 'Aguiarsensei', 'src', 'components', 'VocabularyDashboard.tsx'), 'utf8')
+  for (const m of vocab.matchAll(/level:\s*(\d+),\s*word:\s*'([^']+)',\s*pinyin:\s*'([^']+)'/g)) {
+    const nv = Number(m[1])
+    if (nv > NIVEL_MAX) continue
+    const ws = m[2].split(/\s*[/／]\s*/)
+    const ps = m[3].split(/\s*[/／]\s*/)
+    ws.forEach((w, i) => {
+      const par = semTom(ps[i] ?? ps[0]) + '\t' + w
+      nivelPar.set(par, Math.min(nivelPar.get(par) ?? 9, nv))
+    })
+  }
+}
+
 const porChave = new Map()
 let n = 0
 for (const linha of fs.readFileSync(arq, 'utf8').split('\n')) {
@@ -45,12 +68,25 @@ for (const linha of fs.readFileSync(arq, 'utf8').split('\n')) {
   n++
 }
 
+// Palavra do curso que o rime não tem: entra com peso mínimo (a prioridade do curso a põe na frente).
+let faltavam = 0
+for (const par of nivelPar.keys()) {
+  const [k, w] = par.split('\t')
+  if (!/^[a-z]+$/.test(k)) continue
+  if (!porChave.has(k)) porChave.set(k, new Map())
+  if (!porChave.get(k).has(w)) { porChave.get(k).set(w, 1); faltavam++ }
+}
+
+let mudou = 0
 const linhas = [...porChave.entries()]
   .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
   .map(([k, m]) => {
-    const ws = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, MAX_POR_CHAVE)
+    const curso = (w) => nivelPar.get(k + '\t' + w) ?? 9
+    const antes = [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]
+    const ws = [...m.entries()].sort((a, b) => curso(a[0]) - curso(b[0]) || b[1] - a[1]).slice(0, MAX_POR_CHAVE)
+    if (ws[0][0] !== antes) mudou++
     return `${k}\t${ws[0][1]}\t${ws.map((e) => e[0]).join(' ')}`
   })
-const cab = '# pinyin (sem tom, sem espaço; ü = v) → peso → palavras, mais frequente primeiro. rime-pinyin-simp (Apache 2.0). Gerado por tools/gerar-pinyin.mjs.\n'
+const cab = '# pinyin (sem tom, sem espaço; ü = v) → peso → palavras, mais frequente primeiro. rime-pinyin-simp (Apache 2.0); vocabulário HSK 1–3 do curso na frente. Gerado por tools/gerar-pinyin.mjs.\n'
 fs.writeFileSync(saida, cab + linhas.join('\n') + '\n')
-console.log(`${linhas.length} chaves, ${n} palavras; ${(fs.statSync(saida).size / 1024).toFixed(0)} KB`)
+console.log(`${nivelPar.size} pares do curso (HSK 1–${NIVEL_MAX}), ${faltavam} acrescentados, ${mudou} chaves com outro 1º lugar; ${linhas.length} chaves, ${n} palavras; ${(fs.statSync(saida).size / 1024).toFixed(0)} KB`)

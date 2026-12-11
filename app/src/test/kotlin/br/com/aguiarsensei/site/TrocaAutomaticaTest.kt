@@ -43,4 +43,18 @@ class TrocaAutomaticaTest {
         assertFalse(TrocaAutomatica.ehNavegador(null))
         assertEquals("Exercício em japonês: teclado あ", TrocaAutomatica.aviso("ja", Modo.JA))
     }
+
+    @Test
+    fun perguntaDentroDoIntervaloEsperaEmVezDeSumir() {
+        assertEquals(0L, TrocaAutomatica.espera(agora = 10_000, ultima = 0, intervalo = 2_500)) // faz tempo: já
+        assertEquals(1_500L, TrocaAutomatica.espera(agora = 1_000, ultima = 0, intervalo = 2_500)) // espera o resto
+        assertEquals(2_500L, TrocaAutomatica.espera(agora = 0, ultima = 5_000, intervalo = 2_500)) // relógio voltou: no máximo o intervalo
+    }
+
+    @Test
+    fun repetirAPerguntaNaoTrocaDeNovo() {
+        // A 2ª pergunta (confirmação) devolve o mesmo aviso: não troca outra vez nem desfaz a troca manual.
+        val d = TrocaAutomatica.decidir("zh", agora - 1_000, agora, null, null)!!
+        assertNull(TrocaAutomatica.decidir("zh", agora - 1_000, agora + 2_500, d.chave, null))
+    }
 }

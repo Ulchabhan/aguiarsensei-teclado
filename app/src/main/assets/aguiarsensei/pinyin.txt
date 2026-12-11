@@ -1,4 +1,4 @@
-# pinyin (sem tom, sem espaço; ü = v) → peso → palavras, mais frequente primeiro. rime-pinyin-simp (Apache 2.0). Gerado por tools/gerar-pinyin.mjs.
+# pinyin (sem tom, sem espaço; ü = v) → peso → palavras, mais frequente primeiro. rime-pinyin-simp (Apache 2.0); vocabulário HSK 1–3 do curso na frente. Gerado por tools/gerar-pinyin.mjs.
 a	83803	啊 阿 吖 呵 腌 嗄 锕
 aa	801	啊啊
 aaa	635	啊啊啊
@@ -31,7 +31,7 @@ agentingdui	130	阿根廷队
 aha	455	啊哈
 ahan	184	阿含
 ahua	107	阿华
-ai	31546	爱 唉 哎 艾 挨 矮 癌 埃 哀 碍 愛 暧
+ai	31546	爱 矮 唉 哎 艾 挨 癌 埃 哀 碍 愛 暧
 aiai	263	爱爱 皑皑 唉唉
 aibuai	144	爱不爱
 aibushishou	191	爱不释手
@@ -378,7 +378,7 @@ ayi	3064	阿姨
 ayo	128	啊哟
 azhu	112	阿朱
 azi	177	阿紫
-ba	385205	吧 把 八 爸 巴 拔 罢 霸 坝 扒 芭 疤
+ba	385205	吧 八 把 爸 巴 拔 罢 霸 坝 扒 芭 疤
 baba	9814	爸爸 巴巴 粑粑
 babai	373	八百
 babamama	1313	爸爸妈妈
@@ -419,7 +419,7 @@ bahao	149	把好 八号
 bahe	211	巴赫
 bahen	483	疤痕
 bahua	131	把话
-bai	15236	白 百 摆 拜 败 柏 掰 呗 佰 伯 挀 稗
+bai	4588	百 白 摆 拜 败 柏 掰 呗 佰 伯 挀 稗
 baianju	241	百安居
 baibai	2766	拜拜 白白 摆摆 掰掰
 baibaide	161	白白的
@@ -596,7 +596,7 @@ balujun	307	八路军
 bama	2586	爸妈
 bamen	260	把门
 bamian	249	罢免
-ban	17518	办 版 半 班 板 般 搬 伴 斑 扮 拌 瓣
+ban	13186	半 班 办 搬 版 板 般 伴 斑 扮 拌 瓣
 bana	473	把那
 banama	173	巴拿马
 banan	824	办案
@@ -779,7 +779,7 @@ banzichengyuan	141	班子成员
 banzidong	109	半自动
 banzou	665	伴奏 搬走
 banzu	286	班组
-bao	15389	包 报 宝 抱 保 爆 暴 饱 薄 堡 鲍 煲
+bao	15389	包 饱 报 宝 抱 保 爆 暴 薄 堡 鲍 煲
 baoan	2186	保安 报案 宝安
 baoanqu	168	宝安区
 baoban	148	包办
@@ -1054,7 +1054,7 @@ bazhe	919	把这 八折
 bazhong	130	八种
 bazhu	410	霸主 吧主
 bazi	594	八字 靶子
-bei	138128	被 呗 北 背 倍 杯 贝 备 悲 碑 卑 辈
+bei	138128	被 北 呗 背 倍 杯 贝 备 悲 碑 卑 辈
 beiai	2216	悲哀 被爱
 beian	1910	备案 北岸
 beiban	157	背板
@@ -1360,8 +1360,8 @@ benzi	898	本子
 benzou	297	奔走
 benzu	165	本组
 benzuo	265	本作
-bi	68654	比 必 笔 逼 币 俾 碧 毕 壁 避 鼻 闭
-bian	16095	便 边 变 遍 编 扁 辩 彼岸 鞭 辨 贬 卞
+bi	68654	比 笔 必 逼 币 俾 碧 毕 壁 避 鼻 闭
+bian	14352	边 变 遍 便 编 扁 辩 彼岸 鞭 辨 贬 卞
 bianba	233	便把
 bianbai	137	变白
 bianbei	234	便被
@@ -1692,7 +1692,7 @@ binbin	156	彬彬
 binbinyouli	111	彬彬有礼
 binde	199	宾得
 binfen	377	缤纷
-bing	79035	并 病 冰 兵 饼 丙 柄 炳 秉 並 禀 氷
+bing	8090	病 冰 并 兵 饼 丙 柄 炳 秉 並 禀 氷
 bingan	248	并按
 bingba	561	并把
 bingbao	207	冰雹 并报
@@ -2178,6 +2178,7 @@ bukeliyu	153	不可理喻
 buken	2678	不肯
 bukenengde	384	不可能的
 bukenizhuan	116	不可逆转
+bukeqi	1	不客气
 bukequeshao	377	不可缺少
 bukesiyi	1096	不可思议
 buketidai	203	不可替代
@@ -2481,7 +2482,7 @@ caca	249	擦擦
 cadiao	135	擦掉
 cagan	292	擦干
 cahan	109	擦汗
-cai	69949	才 菜 猜 踩 蔡 采 彩 财 材 裁 睬 財
+cai	7620	菜 才 猜 踩 蔡 采 彩 财 材 裁 睬 財
 caiba	269	才把
 caibao	302	财报 财宝
 caibei	262	才被
@@ -2813,7 +2814,7 @@ cemu	119	侧目
 cen	332	岑 涔 参 梣
 cenci	121	参差
 cencibuqi	201	参差不齐
-ceng	8019	曾 层 蹭 噌 層 嶒 驓
+ceng	6480	层 曾 蹭 噌 層 嶒 驓
 cengbei	524	曾被
 cengceng	868	层层
 cengchubuqiong	467	层出不穷
@@ -2857,7 +2858,7 @@ ceyan	396	测验
 cezhong	616	侧重
 cezhongdian	133	侧重点
 cezi	108	册子
-cha	16939	差 查 茶 插 叉 察 茬 搽 岔 碴 槎 檫
+cha	4823	茶 差 查 插 叉 察 茬 搽 岔 碴 槎 檫
 chaba	113	插拔
 chaban	253	查办
 chabei	295	茶杯
@@ -2933,7 +2934,7 @@ chandong	260	颤动
 chandou	983	颤抖
 chanfang	137	产房
 chanfu	392	产妇 搀扶
-chang	13911	长 唱 常 厂 场 昌 尝 肠 畅 偿 娼 倡
+chang	7744	唱 长 常 尝 厂 场 昌 肠 畅 偿 娼 倡
 changan	1265	长安
 changanfute	174	长安福特
 changanjie	169	长安街
@@ -3914,7 +3915,7 @@ chuai	587	踹 揣 啜 搋 欼 膪 嘬
 chuaice	248	揣测
 chuaimo	266	揣摩
 chuaizhe	131	揣着
-chuan	14495	传 穿 船 川 串 喘 傳 舛 椽 钏 巛 氚
+chuan	14227	穿 船 传 川 串 喘 傳 舛 椽 钏 巛 氚
 chuanbian	203	传遍
 chuanbo	4811	传播 船舶
 chuanboxue	121	传播学
@@ -4369,7 +4370,7 @@ chuzuche	1710	出租车
 chuzufang	134	出租房
 chuzuqiche	162	出租汽车
 chuzuwu	194	出租屋
-ci	21278	次 此 词 刺 辞 赐 磁 瓷 慈 茨 雌 祠
+ci	21278	次 词 此 刺 辞 赐 磁 瓷 慈 茨 雌 祠
 ciai	163	慈爱
 cian	811	此案
 ciba	425	词霸
@@ -4632,7 +4633,7 @@ cuxiaoyuan	170	促销员
 cuxin	252	粗心
 cuyong	180	簇拥
 cuzhuang	204	粗壮
-da	107925	打 大 达 答 搭 哒 嗒 妲 怛 達 沓 鞑
+da	106058	大 打 达 答 搭 哒 嗒 妲 怛 達 沓 鞑
 daai	213	大碍 大爱
 daan	6660	答案 大案
 daba	826	大巴 大把 大坝
@@ -5554,7 +5555,7 @@ dayanjing	463	大眼睛
 dayaofang	166	大药房
 dayawan	107	大亚湾
 daye	1589	大爷 大业 大野
-dayi	1104	大一 大意 答疑 大衣 大姨 打一 大义
+dayi	406	大衣 大一 大意 答疑 大姨 打一 大义
 dayima	201	大姨妈
 dayin	5422	打印
 dayinchulai	204	打印出来
@@ -5772,7 +5773,7 @@ dezhu	388	得住 得主
 dezou	411	地走
 dezui	1197	得罪
 dezuo	153	地做
-di	101785	地 第 低 滴 底 睇 帝 的 迪 弟 敌 抵
+di	24313	第 地 低 滴 底 睇 帝 的 迪 弟 敌 抵
 dia	1341	嗲
 diai	146	低矮
 dian	137956	点 店 电 殿 垫 典 颠 掂 碘 滇 甸 點
@@ -7173,7 +7174,7 @@ duziteng	188	肚子疼
 duzitong	132	肚子痛
 duzou	156	独奏
 duzuo	116	独坐
-e	12039	额 俄 饿 呃 恶 哦 厄 诶 鹅 鄂 娥 莪
+e	8284	饿 额 俄 呃 恶 哦 厄 诶 鹅 鄂 娥 莪
 eba	210	恶霸
 ebao	352	恶报
 ebu	149	恶补
@@ -7218,7 +7219,7 @@ enren	114	恩人
 enshi	193	恩师 恩施
 enuo	111	婀娜
 enyuan	370	恩怨
-er	135908	而 二 儿 尔 耳 贰 饵 迩 弍 兒 洱 珥
+er	20319	二 而 儿 尔 耳 贰 饵 迩 弍 兒 洱 珥
 eran	169	愕然
 erba	165	二八 而把
 erbai	703	二百
@@ -7632,7 +7633,7 @@ fanghuan	647	放缓
 fanghui	224	放回
 fanghuo	621	防火 放火
 fanghuoqiang	2688	防火墙
-fangjia	6242	房价 放假
+fangjia	5302	放假 房价
 fangjian	8315	房间 坊间
 fangjianli	1086	房间里
 fangjiaohui	185	房交会
@@ -7995,7 +7996,7 @@ fazhijiaoyu	110	法制教育
 fazi	395	发自 法子
 fazineixin	361	发自内心
 fazuo	1096	发作
-fei	17475	非 飞 费 肥 菲 废 肺 妃 匪 斐 绯 沸
+fei	11468	飞 非 费 肥 菲 废 肺 妃 匪 斐 绯 沸
 feiai	496	肺癌
 feibang	477	诽谤
 feiben	338	飞奔
@@ -9196,7 +9197,7 @@ gaozhongtongxue	211	高中同学
 gaozhuang	273	告状
 gaozi	1107	稿子
 gaozong	108	高宗
-ge	245957	个 各 格 歌 哥 隔 割 阁 葛 戈 咯 搁
+ge	245957	个 歌 各 格 哥 隔 割 阁 葛 戈 咯 搁
 gean	498	个案
 geban	193	个半 各班
 gebenhagen	106	哥本哈根
@@ -9503,7 +9504,7 @@ gezhongleixing	205	各种类型
 gezhongxingshi	268	各种形式
 gezhou	116	各州
 gezhouba	256	葛洲坝
-gezi	4675	各自 鸽子 格子 个子 个字
+gezi	696	个子 各自 鸽子 格子 个字
 gezifu	110	个字符
 gezu	164	各族 各组
 gezurenmin	145	各族人民
@@ -9888,7 +9889,7 @@ gongzuozhuangtai	191	工作状态
 gongzuozongjie	195	工作总结
 gongzuozu	739	工作组
 gongzuozuofeng	228	工作作风
-gou	14732	够 狗 购 沟 勾 钩 构 苟 垢 夠 媾 诟
+gou	10200	狗 够 购 沟 勾 钩 构 苟 垢 夠 媾 诟
 goubing	209	诟病 购并
 goubugou	320	够不够
 gouche	515	购车
@@ -9953,7 +9954,7 @@ gouzhi	758	购置
 gouzhu	756	构筑
 gouzi	205	钩子 狗仔 狗子
 gu	16667	股 故 古 顾 谷 骨 鼓 孤 固 姑 估 雇
-gua	12144	挂 瓜 刮 卦 寡 呱 剐 褂 胍 掛 栝 诖
+gua	1343	刮 挂 瓜 卦 寡 呱 剐 褂 胍 掛 栝 诖
 guadan	155	挂单
 guadao	120	挂到
 guadiao	294	挂掉
@@ -9993,7 +9994,7 @@ guakao	276	挂靠
 guali	195	挂历
 guaman	195	挂满
 guamuxiangkan	239	刮目相看
-guan	15029	管 关 官 观 馆 灌 冠 罐 惯 贯 棺 莞
+guan	11612	关 管 官 观 馆 灌 冠 罐 惯 贯 棺 莞
 guanai	1140	关爱
 guanbi	5714	关闭
 guanbing	1163	官兵
@@ -10483,7 +10484,7 @@ gunshi	137	滚石
 guntang	190	滚烫
 guntong	147	滚筒
 gunzi	466	棍子
-guo	111897	过 国 果 郭 锅 裹 過 掴 國 囗 虢 椁
+guo	10112	国 过 果 郭 锅 裹 過 掴 國 囗 虢 椁
 guoan	490	国安
 guoao	450	国奥
 guoaodui	358	国奥队
@@ -11231,6 +11232,7 @@ haotu	150	好图
 haowa	370	好哇
 haowan	5120	好玩
 haowande	652	好玩的
+haowanr	1	好玩儿
 haowen	288	好文
 haowenzhang	353	好文章
 haowu	3149	毫无
@@ -11278,7 +11280,7 @@ haqian	197	哈欠
 hashi	290	哈市
 hashiqi	122	哈士奇
 hate	113	哈特
-he	664874	和 喝 何 合 河 呵 核 盒 贺 荷 鹤 赫
+he	664874	和 喝 河 何 合 呵 核 盒 贺 荷 鹤 赫
 heai	223	和蔼
 hean	145	河岸
 hebao	175	荷包
@@ -11840,6 +11842,7 @@ houma	130	后妈
 houmen	771	后门
 houmian	14622	后面
 hounaoshao	130	后脑勺
+hounian	1	后年
 houniao	204	候鸟
 houpa	138	后怕
 houpai	425	后排
@@ -11880,7 +11883,7 @@ houzhuiming	153	后缀名
 houzi	2367	猴子
 houzuo	259	后座
 hu	6006	胡 户 湖 虎 呼 沪 乎 互 护 忽 糊 壶
-hua	57807	话 花 化 画 华 划 滑 桦 哗 骅 話 畫
+hua	23744	花 画 话 化 华 划 滑 桦 哗 骅 話 畫
 huaan	266	华安
 huabai	107	花白
 huaban	590	花瓣 滑板
@@ -12807,7 +12810,7 @@ huzhu	546	互助 户主 护住
 huzhuang	140	糊状
 huzhuxi	142	胡主席
 huzi	1010	胡子 虎子
-ji	77186	及 级 即 几 机 既 急 集 记 极 鸡 寄
+ji	16625	几 急 记 极 鸡 季 及 级 即 机 既 集
 jia	52256	家 加 假 价 架 甲 佳 夹 嘉 嫁 贾 驾
 jiaban	7793	加班 甲板 假扮
 jiabanfei	371	加班费
@@ -12921,7 +12924,7 @@ jiamigou	127	加密狗
 jiaming	111	假名
 jiamu	127	贾母
 jiamusi	134	佳木斯
-jian	26266	见 间 建 件 剑 键 兼 减 贱 健 捡 剪
+jian	26266	见 件 间 建 剑 键 兼 减 贱 健 捡 剪
 jiana	213	戛纳 加纳
 jianada	3572	加拿大
 jianan	179	建安
@@ -12997,7 +13000,7 @@ jianfeishoushen	184	减肥瘦身
 jianfeiyao	143	减肥药
 jianfeng	121	剑锋 尖峰
 jianfu	462	肩负 减负
-jiang	119239	将 讲 江 奖 降 姜 蒋 酱 浆 將 僵 疆
+jiang	22589	讲 将 江 奖 降 姜 蒋 酱 浆 將 僵 疆
 jiangan	127	将按
 jiangba	281	将把
 jiangbei	1193	将被 江北 奖杯
@@ -13184,6 +13187,7 @@ jianni	655	见你
 jianpai	694	减排
 jianpan	4629	键盘
 jianpi	215	健脾
+jianpiao	1	检票
 jianping	193	建平
 jianpu	156	简朴
 jianpuzhai	343	柬埔寨
@@ -13299,7 +13303,7 @@ jianzhushigong	112	建筑施工
 jianzhuwu	1160	建筑物
 jianzhuxue	113	建筑学
 jianzhuye	354	建筑业
-jiao	55685	叫 交 教 较 脚 角 胶 焦 娇 觉 浇 搅
+jiao	55685	叫 教 脚 角 交 较 胶 焦 娇 觉 浇 搅
 jiaoan	426	教案
 jiaoao	2445	骄傲
 jiaoban	683	搅拌 叫板 交办
@@ -13426,7 +13430,7 @@ jiaoshe	488	交涉
 jiaoshen	220	较深
 jiaosheng	564	叫声
 jiaoshenme	1240	叫什么
-jiaoshi	9418	教师 教室 礁石
+jiaoshi	2379	教室 教师 礁石
 jiaoshiduiwu	156	教师队伍
 jiaoshijie	374	教师节
 jiaoshili	391	教室里
@@ -13766,7 +13770,7 @@ jidui	123	挤兑 及对
 jidujiao	820	基督教
 jiduo	849	几多
 jidutu	385	基督徒
-jie	17760	接 借 解 节 姐 街 界 结 杰 皆 届 戒
+jie	17760	接 借 节 街 解 姐 界 结 杰 皆 届 戒
 jieai	124	节哀
 jiean	229	结案
 jieba	140	结巴
@@ -14124,7 +14128,7 @@ jiming	698	几名
 jimo	4908	寂寞
 jimou	135	计谋
 jimu	169	积木 吉姆 继母
-jin	24648	进 金 近 仅 尽 紧 今 劲 斤 锦 禁 晋
+jin	24648	进 近 斤 金 仅 尽 紧 今 劲 锦 禁 晋
 jinai	121	紧挨
 jinan	3068	济南
 jinandaxue	118	暨南大学
@@ -14309,7 +14313,7 @@ jingkong	424	惊恐
 jingkou	115	井口
 jingkuang	214	境况
 jinglaoyuan	181	敬老院
-jingli	12266	经历 经理 精力 敬礼 警力
+jingli	9152	经理 经历 精力 敬礼 警力
 jinglian	333	精炼
 jingliang	383	精良
 jinglichongpei	136	精力充沛
@@ -14836,7 +14840,7 @@ jituanjun	258	集团军
 jituanzongcai	167	集团总裁
 jitui	317	鸡腿 击退
 jituo	905	寄托
-jiu	558432	就 酒 久 旧 九 救 揪 玖 究 舅 纠 鸠
+jiu	5217	九 就 酒 久 旧 救 揪 玖 究 舅 纠 鸠
 jiuai	253	旧爱 就爱
 jiuan	131	就按
 jiuba	2996	就把 酒吧
@@ -15104,7 +15108,7 @@ jizhuwo	284	记住我
 jizi	2763	机子 集资
 jizishang	112	机子上
 jizu	894	机组 几组 祭祖
-ju	13756	据 局 距 句 居 具 巨 剧 聚 举 菊 俱
+ju	4021	句 据 局 距 居 具 巨 剧 聚 举 菊 俱
 juan	3792	卷 捐 娟 倦 绢 涓 鹃 眷 圈 隽 劵 镌
 juanchu	206	捐出
 juandai	207	倦怠
@@ -15763,7 +15767,7 @@ kanzhewo	1318	看着我
 kanzhong	1250	看中 看重
 kanzhun	303	看准
 kanzuo	1077	看作 看做
-kao	30617	靠 考 烤 拷 尻 铐 栲 犒 洘 攷 銬
+kao	16604	考 靠 烤 拷 尻 铐 栲 犒 洘 攷 銬
 kaobei	1489	拷贝 靠背
 kaobeidao	160	拷贝到
 kaobian	132	靠边
@@ -15838,7 +15842,7 @@ kawayi	106	卡哇伊
 kaxiou	153	卡西欧
 kazai	180	卡在
 kazhu	367	卡住
-ke	68911	可 课 克 科 客 刻 壳 颗 柯 棵 渴 磕
+ke	7950	课 可 刻 渴 克 科 客 壳 颗 柯 棵 磕
 keai	10575	可爱
 kean	261	可按
 keban	112	刻板
@@ -16310,7 +16314,7 @@ kuaguo	749	跨国 跨过
 kuaguogongsi	911	跨国公司
 kuaguoqiye	182	跨国企业
 kuahang	234	跨行
-kuai	48011	快 块 酷爱 筷 侩 蒯 会 哙 脍 塊 浍 郐
+kuai	16563	块 快 酷爱 筷 侩 蒯 会 哙 脍 塊 浍 郐
 kuaia	163	快啊
 kuaiba	151	快把
 kuaibao	265	快报
@@ -16985,7 +16989,7 @@ lefeng	132	乐风
 legou	112	乐购
 leguan	2564	乐观
 lehehe	143	乐呵呵
-lei	19235	类 累 雷 泪 磊 蕾 嘞 垒 勒 镭 肋 擂
+lei	13301	累 类 雷 泪 磊 蕾 嘞 垒 勒 镭 肋 擂
 leibi	218	类比
 leibie	2023	类别
 leida	940	雷达
@@ -17080,9 +17084,9 @@ leyu	491	乐于
 leyuan	948	乐园
 lezaiqizhong	109	乐在其中
 lezi	162	乐子
-li	98050	里 李 离 力 理 立 利 丽 例 黎 礼 哩
+li	98050	里 离 李 力 理 立 利 丽 例 黎 礼 哩
 lia	5217	俩 倆
-lian	26463	连 练 脸 联 恋 莲 链 炼 李安 立案 帘 怜
+lian	8718	练 脸 连 联 恋 莲 链 炼 李安 立案 帘 怜
 lianai	4051	恋爱 怜爱
 lianbai	232	连败
 lianbang	1044	联邦
@@ -17108,7 +17112,7 @@ liandong	799	联动
 liandui	216	连队 联队
 lianfa	142	连发
 lianfang	135	联防
-liang	16584	两 量 亮 梁 良 凉 辆 靓 粮 俩 晾 里昂
+liang	16584	两 辆 量 亮 梁 良 凉 靓 粮 俩 晾 里昂
 liangan	2049	两岸 连杆
 liangang	132	炼钢
 lianganguanxi	327	两岸关系
@@ -17364,7 +17368,7 @@ liantiao	520	链条 联调
 liantong	3402	联通 连同 连通
 lianwang	855	联网
 lianwo	347	连我
-lianxi	32464	联系 练习 怜惜
+lianxi	4459	练习 联系 怜惜
 lianxian	669	连线
 lianxiang	5013	联想
 lianxiangjituan	179	联想集团
@@ -17399,7 +17403,7 @@ lianzhong	294	联众
 lianzi	295	链子 莲子 帘子
 lianzufang	401	廉租房
 lianzuzhufang	377	廉租住房
-liao	16750	了 聊 料 廖 辽 李敖 疗 撩 寮 里奥 撂 僚
+liao	15975	聊 了 料 廖 辽 李敖 疗 撩 寮 里奥 撂 僚
 liaoba	167	聊吧
 liaobuqi	954	了不起
 liaocheng	523	疗程 聊城
@@ -17431,6 +17435,7 @@ liaoruzhizhang	166	了如指掌
 liaoshang	228	疗伤
 liaotian	12591	聊天
 liaotianjilu	449	聊天记录
+liaotianr	1	聊天儿
 liaotianshi	1111	聊天室
 liaoxiao	1279	疗效
 liaoxiaoguancha	326	疗效观察
@@ -17620,7 +17625,7 @@ lindan	236	林丹
 lindi	257	林地
 linfen	138	临汾
 linfeng	202	林峰 临风
-ling	10842	另 令 领 灵 零 凌 玲 岭 陵 铃 龄 菱
+ling	3091	零 另 令 领 灵 凌 玲 岭 陵 铃 龄 菱
 lingang	117	临港
 lingban	148	领班
 lingbujian	781	零部件
@@ -17878,7 +17883,7 @@ litou	961	里头
 litu	341	力图
 litui	195	力推
 lituixiu	197	离退休
-liu	11439	刘 留 六 流 柳 溜 瘤 硫 陆 遛 琉 榴
+liu	8090	六 刘 留 流 柳 溜 瘤 硫 陆 遛 琉 榴
 liuan	130	六安
 liubai	266	六百
 liubang	390	刘邦
@@ -18510,7 +18515,7 @@ lvzhou	522	绿洲
 lvzhuang	143	绿装
 lvzi	350	驴子
 m	17	呒 嘸 呣
-ma	220136	吗 嘛 马 妈 骂 码 麻 玛 嗎 抹 馬 么
+ma	220136	吗 马 嘛 妈 骂 码 麻 玛 嗎 抹 馬 么
 maanshan	262	马鞍山
 mabi	1333	麻痹
 mabu	279	抹布
@@ -18746,7 +18751,7 @@ manzou	135	慢走
 manzu	12702	满足 满族
 manzugan	174	满足感
 manzui	253	满嘴
-mao	10978	毛 猫 冇 冒 茂 帽 茅 矛 貌 贸 卯 锚
+mao	8212	猫 毛 冇 冒 茂 帽 茅 矛 貌 贸 卯 锚
 maobi	220	毛笔
 maobing	2766	毛病
 maochong	726	冒充
@@ -18845,7 +18850,7 @@ mazi	235	马子 麻子 码字
 mazida	534	马自达
 mazui	651	麻醉
 me	110511	么 麽 麼 嚜
-mei	295035	没 每 美 梅 妹 煤 眉 酶 枚 媚 霉 媒
+mei	19115	每 没 美 梅 妹 煤 眉 酶 枚 媚 霉 媒
 meiba	239	没把
 meibai	1109	美白
 meiban	235	美版
@@ -19255,6 +19260,7 @@ mianshui	412	免税
 miantan	501	面谈 面瘫 免谈
 miantian	367	腼腆
 miantiao	812	面条
+miantiaor	1	面条儿
 miantuan	172	面团
 mianwubiaoqing	250	面无表情
 mianxiang	2985	面向 面相
@@ -19815,7 +19821,7 @@ muzhu	476	母猪
 muzi	537	母子 木子
 muzimei	144	木子美
 n	31982	嗯 唔
-na	269381	那 拿 哪 纳 娜 呐 钠 捺 衲 納 拏 雫
+na	269381	那 哪 拿 纳 娜 呐 钠 捺 衲 納 拏 雫
 naba	311	那把
 naban	366	那般
 nabang	642	那帮
@@ -19975,6 +19981,7 @@ nanguo	3034	难过 南国
 nangzhong	266	囊肿 囊中
 nanhai	4258	男孩 南海
 nanhaier	119	男孩儿
+nanhair	1	男孩儿
 nanhaizi	1209	男孩子
 nanhan	117	南韩
 nanhang	678	南航
@@ -20118,6 +20125,7 @@ naqi	1615	拿起
 naqian	629	拿钱
 naqu	1200	拿去 哪去
 naqun	347	那群
+nar	1	那儿 哪儿
 naren	1847	那人
 nari	106	那日
 naru	2406	纳入
@@ -20360,7 +20368,7 @@ nianhou	1782	年后
 nianhua	569	年华 年画
 nianhui	665	年会
 nianhuo	124	年货
-nianji	3603	年纪 年级
+nianji	1046	年级 年纪
 nianjia	392	年假
 nianjian	1013	年间 年检 年鉴
 nianjin	212	年仅 年金 年近
@@ -20776,6 +20784,7 @@ nvgong	290	女工
 nvgui	243	女鬼
 nvhai	11831	女孩
 nvhaier	417	女孩儿
+nvhair	1	女孩儿
 nvhaizi	6013	女孩子
 nvhuang	211	女皇
 nvjiaoshi	253	女教师
@@ -21710,7 +21719,7 @@ puyang	139	濮阳
 puyi	139	溥仪
 puzhuang	117	铺装
 puzi	174	铺子
-qi	58168	其 起 期 气 器 七 齐 奇 骑 妻 启 旗
+qi	6313	七 起 骑 其 期 气 器 齐 奇 妻 启 旗
 qia	789	掐 恰 洽 卡 髂 葜 袷 冾 帢 酠 殎 硈
 qiadang	1071	恰当
 qiadaohaochu	350	恰到好处
@@ -21883,7 +21892,7 @@ qianmingdang	432	签名档
 qiannanyou	234	前男友
 qianne	124	钱呢
 qianneng	617	潜能
-qiannian	1829	千年 前年
+qiannian	564	前年 千年
 qiannvyou	254	前女友
 qianpai	388	前排
 qianpianyilv	202	千篇一律
@@ -22212,7 +22221,7 @@ qineng	321	岂能
 qinfan	1901	侵犯
 qinfanlenin	184	侵犯了您
 qinfen	945	勤奋
-qing	55964	请 清 情 轻 青 庆 晴 倾 卿 氢 擎 請
+qing	55964	请 晴 清 情 轻 青 庆 倾 卿 氢 擎 請
 qingai	303	情爱
 qingan	157	请按 请安
 qingba	318	请把
@@ -23165,7 +23174,7 @@ rendahua	117	任达华
 rendai	276	韧带
 rendao	381	人道
 rendaozhuyi	271	人道主义
-rende	9313	人的 认得
+rende	656	认得 人的
 rending	3310	认定
 rendou	3479	人都
 rendouzhidao	701	人都知道
@@ -23811,7 +23820,7 @@ sakesi	128	萨克斯
 sala	173	萨拉
 saluo	110	洒落
 saman	759	萨满
-san	26761	三 散 伞 叁 彡 氵 傘 糁 繖 毵 馓 帴
+san	26761	三 伞 散 叁 彡 氵 傘 糁 繖 毵 馓 帴
 sanba	259	三八
 sanbai	769	三百
 sanbaiduo	162	三百多
@@ -24717,7 +24726,7 @@ shenfenzhenghao	181	身份证号
 shenfenzhengjian	140	身份证件
 shenfenzhengming	147	身份证明
 shenfu	223	神父
-sheng	20268	生 省 声 升 胜 盛 圣 剩 绳 晟 笙 聖
+sheng	7169	声 生 省 升 胜 盛 圣 剩 绳 晟 笙 聖
 shengan	506	深感
 shengang	125	深港
 shengao	1845	身高 审稿
@@ -25198,7 +25207,7 @@ shezhi	20067	设置 摄制
 shezhicheng	245	设置成
 shezhiwei	600	设置为
 shezu	558	涉足
-shi	1180957	是 时 事 使 市 式 试 石 十 室 师 诗
+shi	1180957	是 事 十 时 市 试 室 使 式 石 师 诗
 shia	14695	是啊
 shiai	175	是爱 示爱
 shian	306	是按
@@ -25762,7 +25771,7 @@ shizu	1498	十足 氏族 始祖 失足
 shizui	3265	是最
 shizuo	566	是做 视作 诗作
 shizuoyongzhe	117	始作俑者
-shou	16855	收 手 受 首 瘦 守 售 兽 寿 授 熟 収
+shou	16196	手 收 受 瘦 首 守 售 兽 寿 授 熟 収
 shoubashou	118	手把手
 shoubei	176	手背
 shoubi	1305	手臂 手笔
@@ -26003,7 +26012,7 @@ shouzimu	181	首字母
 shouzu	383	受阻 手足
 shouzui	310	受罪
 shouzuwucuo	159	手足无措
-shu	19044	书 数 树 输 属 熟 术 舒 鼠 叔 淑 束
+shu	19044	书 树 数 输 属 熟 术 舒 鼠 叔 淑 束
 shua	14316	刷 耍 唰
 shuafen	129	刷分
 shuai	6051	帅 甩 摔 衰 率 蟀 帥
@@ -26037,7 +26046,7 @@ shuaji	563	刷机
 shuaka	812	刷卡
 shualai	215	耍赖
 shuan	479	栓 拴 涮 闩
-shuang	10536	爽 双 霜 雙 孀 泷 滝 塽 樉 孇 縔 灀
+shuang	8838	双 爽 霜 雙 孀 泷 滝 塽 樉 孇 縔 灀
 shuanga	154	爽啊
 shuangbaotai	480	双胞胎
 shuangbei	697	双倍
@@ -26146,7 +26155,7 @@ shuhu	484	疏忽
 shuhua	602	书画
 shuhuan	441	舒缓
 shuhui	1020	赎回
-shui	41704	谁 水 睡 税 说 誰 氵 稅 涗 帨 閖 脽
+shui	27608	水 睡 谁 税 说 誰 氵 稅 涗 帨 閖 脽
 shuia	344	谁啊
 shuian	114	水岸
 shuiba	949	睡吧
@@ -26547,7 +26556,7 @@ shuzijiating	120	数字家庭
 shuzixinhao	123	数字信号
 shuzu	1152	数组
 shuzui	132	赎罪
-si	36726	死 四 思 斯 似 司 丝 寺 私 撕 肆 巳
+si	15010	四 死 思 斯 似 司 丝 寺 私 撕 肆 巳
 sibada	201	斯巴达
 sibai	367	四百
 siban	211	死板
@@ -26612,7 +26621,7 @@ sihou	1073	死后
 sihu	17983	似乎
 sihuan	296	四环
 sihuo	713	死活 私活 似火
-siji	4476	司机 死机 四级 四季 斯基 死寂 伺机
+siji	4476	司机 四季 死机 四级 斯基 死寂 伺机
 sijia	347	四家 私家 思佳
 sijiache	344	私家车
 sijiao	212	死角 四角
@@ -27324,7 +27333,7 @@ tandi	226	探底
 tandian	127	摊点
 tanfan	120	摊贩
 tanfang	260	探访
-tang	4871	汤 唐 堂 糖 趟 躺 烫 塘 棠 淌 倘 膛
+tang	2840	糖 汤 唐 堂 趟 躺 烫 塘 棠 淌 倘 膛
 tangangqin	127	弹钢琴
 tangbohu	183	唐伯虎
 tangchao	720	唐朝
@@ -27602,8 +27611,8 @@ tezhong	620	特种
 tezhongbing	113	特种兵
 tezhongbudui	232	特种部队
 tezhongshebei	136	特种设备
-ti	8578	提 体 题 踢 替 梯 剃 蹄 啼 剔 缇 涕
-tian	44055	天 田 填 添 甜 舔 提案 恬 钿 忝 阗 畑
+ti	4442	题 踢 提 体 替 梯 剃 蹄 啼 剔 缇 涕
+tian	44055	天 甜 田 填 添 舔 提案 恬 钿 忝 阗 畑
 tiana	318	天啊
 tianan	125	天安
 tiananmen	524	天安门
@@ -28211,7 +28220,7 @@ tongrennv	130	同人女
 tongrentang	140	同仁堂
 tongri	230	同日
 tongshang	464	同上
-tongshi	39627	同时 同事 同是 痛失
+tongshi	13434	同事 同时 同是 痛失
 tongshidai	122	同时代
 tongshijinxing	217	同时进行
 tongshishiyong	137	同时使用
@@ -28255,7 +28264,7 @@ tongxunyuan	786	通讯员
 tongyang	14316	同样
 tongyao	130	童谣
 tongye	266	同业 铜业
-tongyi	12220	统一 同意 同一
+tongyi	11860	同意 统一 同一
 tongyici	128	同义词
 tongyiguanli	256	统一管理
 tongyishouge	165	同一首歌
@@ -28477,7 +28486,7 @@ tufeimengjin	227	突飞猛进
 tufu	310	屠夫
 tuge	163	图个
 tuhua	405	图画
-tui	7395	退 推 腿 褪 忒 颓 蜕 煺 騩 俀 頹 隤
+tui	4066	腿 退 推 褪 忒 颓 蜕 煺 騩 俀 頹 隤
 tuibao	141	退保
 tuibian	326	蜕变
 tuibozhulan	197	推波助澜
@@ -28840,7 +28849,7 @@ wakeng	264	挖坑
 waku	187	挖苦
 wakuang	338	挖矿
 walunxiya	171	瓦伦西亚
-wan	67131	玩 万 完 晚 碗 湾 弯 丸 婉 腕 挽 宛
+wan	67131	玩 晚 万 完 碗 湾 弯 丸 婉 腕 挽 宛
 wanan	6119	晚安 湾岸
 wanba	308	玩吧
 wanban	232	晚班 万般 玩伴
@@ -28870,7 +28879,7 @@ wanfang	172	万方
 wanfen	976	万分
 wanfeng	149	晚风
 wanfenzhiyi	125	万分之一
-wang	21198	网 王 往 忘 望 汪 旺 亡 妄 枉 罔 網
+wang	10406	往 忘 网 王 望 汪 旺 亡 妄 枉 罔 網
 wanganshi	135	王安石
 wangba	5880	网吧 王八
 wangbadan	329	王八蛋
@@ -29162,7 +29171,7 @@ wasi	373	瓦斯
 wawa	2532	娃娃 哇哇
 wawalian	105	娃娃脸
 wazi	935	袜子 娃子
-wei	210479	为 未 位 喂 味 微 伟 维 威 魏 胃 卫
+wei	3754	喂 位 为 未 味 微 伟 维 威 魏 胃 卫
 weiai	356	为爱 胃癌
 weiaila	111	维埃拉
 weian	154	未按 伟岸
@@ -29777,7 +29786,7 @@ wozoule	480	我走了
 wozui	1308	我最
 wozuiai	296	我最爱
 wozuo	892	我做
-wu	32585	无 五 唔 吴 物 吾 舞 武 屋 误 乌 雾
+wu	12861	五 无 唔 吴 物 吾 舞 武 屋 误 乌 雾
 wuai	122	无碍
 wuan	107	午安
 wubai	965	五百 伍佰
@@ -30131,13 +30140,13 @@ wuzhu	867	无助 捂住 无主
 wuzhuang	1635	武装
 wuzhuangliliang	116	武装力量
 wuzhuo	122	污浊
-wuzi	1647	物资 屋子 舞姿 污渍 伍兹
+wuzi	1349	屋子 物资 舞姿 污渍 伍兹
 wuzili	569	屋子里
 wuziqi	141	五子棋
 wuzong	115	无踪
 wuzongxian	305	吴宗宪
 wuzui	672	无罪
-xi	23892	系 西 洗 戏 喜 係 细 吸 希 溪 锡 息
+xi	9016	洗 西 系 戏 喜 係 细 吸 希 溪 锡 息
 xia	163638	下 夏 吓 瞎 虾 霞 侠 峡 厦 辖 匣 狭
 xiaai	510	狭隘
 xiaba	854	下巴 下吧
@@ -30789,6 +30798,7 @@ xiaoguotu	516	效果图
 xiaogushi	234	小故事
 xiaohai	7516	小孩 小海
 xiaohaier	210	小孩儿
+xiaohair	1	小孩儿
 xiaohaizi	2808	小孩子
 xiaohao	2746	消耗 小号
 xiaohaodiao	154	消耗掉
@@ -31188,7 +31198,7 @@ xidian	109	西点
 xidiao	189	洗掉
 xidiji	127	洗涤剂
 xidu	647	吸毒
-xie	40881	写 些 谢 鞋 邪 斜 携 协 蟹 歇 泻 血
+xie	40881	写 些 鞋 谢 邪 斜 携 协 蟹 歇 泻 血
 xieba	107	写吧
 xieban	265	协办
 xiebo	150	谐波
@@ -31370,7 +31380,7 @@ ximi	151	细密
 ximian	215	西面
 ximiannai	327	洗面奶
 ximie	400	熄灭
-xin	77282	新 心 信 欣 馨 鑫 辛 芯 锌 薪 昕 歆
+xin	77282	新 信 心 欣 馨 鑫 辛 芯 锌 薪 昕 歆
 xina	703	吸纳
 xinai	1032	心爱
 xinan	1509	西南 新安 心安
@@ -31421,7 +31431,7 @@ xinfei	309	心扉 心肺
 xinfeng	591	信封 信奉 新风
 xinfo	134	信佛
 xinfu	329	信服 心腹 新服
-xing	35822	行 性 型 星 姓 醒 兴 形 幸 刑 邢 杏
+xing	3576	姓 行 性 型 星 醒 兴 形 幸 刑 邢 杏
 xingai	1571	性爱
 xingan	207	心肝
 xingang	140	新港
@@ -32205,7 +32215,7 @@ xudong	107	旭东
 xudu	174	虚度
 xuduo	20728	许多
 xuduoren	1922	许多人
-xue	28803	学 血 雪 薛 穴 靴 削 彐 學 谑 鳕 踅
+xue	28803	学 雪 血 薛 穴 靴 削 彐 學 谑 鳕 踅
 xuean	182	血案
 xuebai	543	雪白
 xuebao	396	学报
@@ -32484,7 +32494,7 @@ xuzhimo	160	徐志摩
 xuzhou	1046	徐州
 xuzhoushi	180	徐州市
 xuzong	134	徐总
-ya	79232	呀 丫 压 亚 牙 雅 押 鸭 芽 娅 崖 哑
+ya	3233	牙 呀 丫 压 亚 雅 押 鸭 芽 娅 崖 哑
 yaan	167	雅安
 yaba	400	哑巴
 yachi	1875	牙齿
@@ -32551,7 +32561,7 @@ yanfan	424	厌烦
 yanfang	225	严防 验房
 yanfarenyuan	113	研发人员
 yanfazhongxin	398	研发中心
-yang	14677	样 杨 养 阳 羊 洋 扬 痒 氧 央 仰 漾
+yang	7053	养 羊 样 杨 阳 洋 扬 痒 氧 央 仰 漾
 yangai	979	掩盖
 yangban	518	样板
 yangbanfang	146	样板房
@@ -32852,7 +32862,7 @@ yaodao	1353	要到
 yaode	1331	要得
 yaodeng	390	要等
 yaodi	177	要低
-yaodian	1193	要点 药店
+yaodian	890	药店 要点
 yaodong	183	摇动 窑洞
 yaodui	812	要对
 yaoduo	1014	要多
@@ -33193,7 +33203,7 @@ yibaiershi	126	一百二十
 yibaiwan	286	一百万
 yibaiwushi	135	一百五十
 yibaiyuan	110	一百元
-yiban	47653	一般 一半 一班 一版
+yiban	6975	一半 一般 一班 一版
 yibaneryan	164	一般而言
 yibang	1165	一帮
 yibanlaishuo	938	一般来说
@@ -33280,6 +33290,7 @@ yidi	1028	异地 一滴 一地
 yidian	39136	一点 疑点
 yidiandian	3931	一点点
 yidianer	796	一点儿
+yidianr	1	一点儿
 yidianyebu	941	一点也不
 yidianyidi	189	一点一滴
 yidianyidian	441	一点一点
@@ -33367,6 +33378,7 @@ yihuan	419	一环 易患 医患
 yihuang	324	一晃
 yihui	11670	一会 一回 议会 一挥 亦会
 yihuier	5422	一会儿
+yihuir	1	一会儿
 yihuishi	695	一回事
 yihun	561	已婚
 yihuo	1319	疑惑 抑或 一伙 亦或 已获
@@ -33427,6 +33439,7 @@ yikuai	7498	一块
 yikuaier	403	一块儿
 yikuaikuai	117	一块块
 yikuaiqian	322	一块钱
+yikuair	1	一块儿
 yikuan	4453	一款
 yila	173	一拉
 yilaguan	109	易拉罐
@@ -33498,7 +33511,7 @@ yimu	1212	一幕 一亩
 yimuliaoran	381	一目了然
 yimumu	212	一幕幕
 yimuyiyang	150	一模一样
-yin	19893	因 引 银 音 印 阴 饮 尹 隐 淫 殷 吟
+yin	2194	阴 因 引 银 音 印 饮 尹 隐 淫 殷 吟
 yinan	670	阴暗 以南 疑难 一男
 yinanwenti	188	疑难问题
 yinanyinv	201	一男一女
@@ -34048,7 +34061,7 @@ yituan	917	一团
 yituanzao	125	一团糟
 yitui	176	一推 一腿
 yituo	1422	依托 一拖
-yiwai	4543	意外 以外
+yiwai	4442	以外 意外
 yiwan	1718	一万 一碗 一晚 亿万
 yiwanfuweng	183	亿万富翁
 yiwang	3563	以往 遗忘 一望
@@ -34310,7 +34323,7 @@ yongzhou	212	永州
 yongzhuang	277	泳装
 yongzui	176	用嘴
 yongzuo	659	用作
-you	613906	有 又 由 油 游 友 右 优 幽 尤 忧 幼
+you	613906	有 游 右 又 由 油 友 优 幽 尤 忧 幼
 youa	380	有啊
 youai	316	有爱 友爱
 youan	445	幽暗 右岸
@@ -34359,6 +34372,7 @@ youdeshi	801	有的是
 youdi	128	邮递
 youdian	31823	有点 优点 邮电
 youdianer	734	有点儿
+youdianr	1	有点儿
 youdianxiang	811	有点像
 youdifangshi	131	有的放矢
 youdong	145	游动
@@ -34553,7 +34567,7 @@ yousheng	264	由省 有声
 youshenglietai	137	优胜劣汰
 youshengyouse	152	有声有色
 youshengzhinian	166	有生之年
-youshi	12544	优势 有时 又是 有事 由市 有失
+youshi	8440	有时 优势 又是 有事 由市 有失
 youshichanye	166	优势产业
 youshihou	8010	有时候
 youshihubu	146	优势互补
@@ -34689,8 +34703,8 @@ youzhuyu	2227	有助于
 youzi	287	游子 游资 柚子 邮资
 youzou	503	游走
 youzui	411	有罪
-yu	202250	与 于 鱼 雨 玉 欲 余 语 宇 遇 羽 域
-yuan	30885	元 远 原 源 员 园 院 愿 圆 袁 缘 苑
+yu	7744	雨 鱼 与 于 玉 欲 余 语 宇 遇 羽 域
+yuan	30885	元 远 员 园 原 源 院 愿 圆 袁 缘 苑
 yuanan	128	冤案
 yuanban	1054	原版
 yuanbao	672	元宝
@@ -35229,7 +35243,7 @@ yuyanyouzhi	116	欲言又止
 yuyanyulie	321	愈演愈烈
 yuyao	212	余姚
 yuye	574	渔业 雨夜
-yuyi	3277	予以 寓意 语义 雨衣 羽翼 羽衣
+yuyi	198	雨衣 予以 寓意 语义 羽翼 羽衣
 yuyin	3045	语音
 yuyingli	145	预应力
 yuyong	208	御用
@@ -35765,7 +35779,7 @@ zhanfa	138	战法
 zhanfan	145	战犯
 zhanfang	772	绽放
 zhanfu	190	战俘
-zhang	27300	张 涨 长 章 帐 掌 账 杖 仗 胀 丈 障
+zhang	27300	张 长 涨 章 帐 掌 账 杖 仗 胀 丈 障
 zhangai	2773	障碍
 zhangailing	486	张爱玲
 zhangaiwu	148	障碍物
@@ -36599,6 +36613,7 @@ zhepianwenzhang	1344	这篇文章
 zheqi	443	这起 这期
 zheqian	183	这钱
 zhequn	682	这群
+zher	1	这儿
 zherang	699	这让
 zheren	1629	这人 哲人
 zhesan	269	这三
@@ -36689,7 +36704,7 @@ zhezhuang	107	这桩
 zhezhuyaoshi	248	这主要是
 zhezu	303	这组
 zhezuo	1115	这座
-zhi	49530	之 只 至 值 指 知 直 制 纸 治 志 支
+zhi	38748	只 纸 之 至 值 指 知 直 制 治 志 支
 zhiai	302	只爱 致癌 之爱 至爱 挚爱
 zhian	1271	治安
 zhiba	186	只把
@@ -36736,7 +36751,7 @@ zhidai	148	纸袋 只带
 zhidaibiao	589	只代表
 zhidanbai	113	脂蛋白
 zhidang	149	只当
-zhidao	144465	知道 指导 直到 之道 执导 制导
+zhidao	144465	知道 直到 指导 之道 执导 制导
 zhidaogongzuo	169	指导工作
 zhidaojia	145	指导价
 zhidaolaoshi	105	指导老师
@@ -38137,7 +38152,7 @@ zhuzu	313	驻足
 zhuzuo	1190	著作
 zhuzuoquan	451	著作权
 zhuzuoquanren	131	著作权人
-zi	19769	子 字 自 紫 资 仔 兹 姿 梓 籽 滋 渍
+zi	16750	字 子 自 紫 资 仔 兹 姿 梓 籽 滋 渍
 ziai	130	自爱
 ziao	105	自傲
 ziba	261	自拔
@@ -38800,7 +38815,7 @@ zunzhao	277	遵照
 zunzhe	118	尊者
 zunzhong	5197	尊重
 zunzhongwangshang	1066	尊重网上
-zuo	154137	做 作 坐 左 座 佐 昨 唑 琢 祚 嘬 凿
+zuo	154137	做 坐 左 作 座 佐 昨 唑 琢 祚 嘬 凿
 zuoai	2306	做爱
 zuoan	655	作案 左岸
 zuoba	207	作罢

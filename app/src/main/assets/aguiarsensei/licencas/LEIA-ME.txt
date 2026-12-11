@@ -48,4 +48,5 @@ pinyin.txt — derivado do pinyin_simp.dict.yaml do rime-pinyin-simp
   PinyinIME do Android Open Source Project. Licença: Apache License 2.0
   (https://www.apache.org/licenses/LICENSE-2.0).
 Transformação: pinyin sem espaços e com ü escrito como v; só entradas com peso > 0 (mais os
-caracteres HSK do curso), até 12 palavras por pinyin, em ordem de peso (tools/gerar-pinyin.mjs).
+caracteres HSK do curso e as palavras HSK 1–3 do vocabulário do curso), até 12 palavras por pinyin; as do curso primeiro
+(por nível), depois em ordem de peso (tools/gerar-pinyin.mjs).

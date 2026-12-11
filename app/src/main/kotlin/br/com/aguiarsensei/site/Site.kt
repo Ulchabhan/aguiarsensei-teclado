@@ -9,6 +9,8 @@ import br.com.aguiarsensei.entrada.Modo
 import dev.patrickgold.florisboard.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,10 +37,14 @@ object Site {
     // Com "www": o domínio sem www redireciona (307), e no redirecionamento o Android
     // descarta o token e não repete o POST.
     private const val PADRAO = "https://www.aguiarsensei.com.br"
-    private const val INTERVALO_MS = 5_000L
+    /** Intervalo mínimo entre perguntas ao site (as de dentro dele esperam, não se perdem). */
+    private const val INTERVALO_MS = 2_500L
+    /** A 2ª pergunta, depois que o site teve tempo de gravar a língua da etapa nova. */
+    private const val CONFIRMAR_MS = 2_500L
 
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var ultimaConsulta = 0L
+    @Volatile private var consultas: Job? = null
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -110,37 +116,49 @@ object Site {
     }
 
     /**
-     * Chamado quando um campo de texto abre (FlorisImeService.onStartInputView).
-     * Só pergunta ao site se: está conectado, o campo é de um navegador e passaram 5 s desde a última vez.
+     * Chamado quando um campo de texto abre (FlorisImeService.onStartInputView). Se está conectado e o
+     * campo é de um navegador, pergunta ao site a língua do exercício DUAS vezes: logo (ou assim que
+     * passar o intervalo mínimo desde a última pergunta — antes a pergunta era descartada) e de novo
+     * 2,5 s depois. A segunda pega a troca de etapa em que o site grava a língua nova no mesmo instante
+     * em que devolve o foco ao campo (a 1ª pergunta chegava antes da gravação). Campo novo cancela as
+     * perguntas pendentes do anterior. Repetir não troca à toa: só vale aviso NOVO (TrocaAutomatica).
      */
     fun aoAbrirCampo(ctx: Context, pacote: String?) {
         val app = ctx.applicationContext
         esvaziarFila(app) // o que ficou sem enviar por falta de rede
         if (!TrocaAutomatica.ehNavegador(pacote)) return
         val token = prefs(app).getString("token", null) ?: return
-        val agora = System.currentTimeMillis()
-        if (agora - ultimaConsulta < INTERVALO_MS) return
-        ultimaConsulta = agora
-        escopo.launch {
-            val r = runCatching { chamar(app, "GET", null, token) }.getOrNull() ?: return@launch
-            if (r.status == 401) {
-                // Desconectado pelo site: esquece o token (a tela "Conectar ao site" mostra isso).
-                prefs(app).edit().remove("token").remove("ultimo_aplicado").remove(FILA).putBoolean("removido_pelo_site", true).apply()
-                return@launch
-            }
-            val j = r.json ?: return@launch
-            if (r.status != 200) return@launch
-            val lingua = if (j.isNull("lingua")) null else j.optString("lingua")
-            val ate = if (j.isNull("ate")) null else j.optLong("ate")
-            // Usa o relógio do SERVIDOR para a validade (o do celular pode estar errado).
-            val agoraSrv = j.optLong("agora", System.currentTimeMillis())
-            val p = prefs(app)
-            val ultimoJa = Entrada.ultimoJapones(app)
-            val d = TrocaAutomatica.decidir(lingua, ate, agoraSrv, p.getString("ultimo_aplicado", null), ultimoJa)
-                ?: return@launch
-            p.edit().putString("ultimo_aplicado", d.chave).apply()
-            Handler(Looper.getMainLooper()).post { aplicar(app, d) }
+        consultas?.cancel()
+        consultas = escopo.launch {
+            delay(TrocaAutomatica.espera(System.currentTimeMillis(), ultimaConsulta, INTERVALO_MS))
+            if (!consultar(app, token)) return@launch
+            delay(CONFIRMAR_MS)
+            consultar(app, token)
         }
+    }
+
+    /** Uma pergunta ao site. Devolve false se o teclado foi desconectado (não adianta repetir). */
+    private fun consultar(app: Context, token: String): Boolean {
+        ultimaConsulta = System.currentTimeMillis()
+        val r = runCatching { chamar(app, "GET", null, token) }.getOrNull() ?: return true
+        if (r.status == 401) {
+            // Desconectado pelo site: esquece o token (a tela "Conectar ao site" mostra isso).
+            prefs(app).edit().remove("token").remove("ultimo_aplicado").remove(FILA).putBoolean("removido_pelo_site", true).apply()
+            return false
+        }
+        val j = r.json ?: return true
+        if (r.status != 200) return true
+        val lingua = if (j.isNull("lingua")) null else j.optString("lingua")
+        val ate = if (j.isNull("ate")) null else j.optLong("ate")
+        // Usa o relógio do SERVIDOR para a validade (o do celular pode estar errado).
+        val agoraSrv = j.optLong("agora", System.currentTimeMillis())
+        val p = prefs(app)
+        val ultimoJa = Entrada.ultimoJapones(app)
+        val d = TrocaAutomatica.decidir(lingua, ate, agoraSrv, p.getString("ultimo_aplicado", null), ultimoJa)
+            ?: return true
+        p.edit().putString("ultimo_aplicado", d.chave).apply()
+        Handler(Looper.getMainLooper()).post { aplicar(app, d) }
+        return true
     }
 
     private fun aplicar(ctx: Context, d: TrocaAutomatica.Decisao) {

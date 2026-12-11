@@ -20,7 +20,7 @@ Como medir:
 - **Teste de tempo** no PC, no estilo do `rapido` de `PalavrasTest`. Metas: menos de 5 ms por tecla/sugestão e menos de 10 ms por traço.
 - **Tamanho do APK** antes/depois. Assets novos: dizer quantos KB/MB.
 - **No aparelho:** digitar rápido no emulador e/ou no celular e olhar travadas (`adb logcat` "Skipped frames"). Trabalho pesado sempre fora da linha da tela (`Dispatchers.Default`/`IO`). Dicionários carregados uma vez, em segundo plano.
-- **Rede/Firestore:** contar as chamadas por ação do aluno e estimar o custo para N alunos. Throttle obrigatório (hoje: 1 consulta a cada 5 s). Nunca consultar a cada tecla.
+- **Rede/Firestore:** contar as chamadas por ação do aluno e estimar o custo para N alunos. Throttle obrigatório (hoje: no máximo 2 consultas por abertura de campo — a primeira e uma confirmação 2,5 s depois —, com 2,5 s entre consultas). Nunca consultar a cada tecla.
 - Respeitar a economia de bateria: nada de laço/timer rodando com o teclado fechado.
 
 ### 2. Segurança e privacidade
@@ -81,10 +81,10 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
   - ✅ kanji/hanzi marcado vai para a página Revisar do site (Teclado 0.0.26 + site 1.5.32; decidido pelo professor em 2026-12-10: só o caractere e a língua);
   - medir falsos alarmes com mais amostras reais (meta < 2%);
   - segundo motor (cnn_chinese_hw, treinar no grupo "permissive").
-- ⬜ **2. Digitação, parte 2:**
+- ✅ **2. Digitação, parte 2:**
   - ✅ conjugação de verbos e adjetivos -i japoneses (0.0.27);
-  - lista de frequência do chinês (Jun Da, conferir a licença);
-  - trocar de língua quando o exercício muda de etapa sem reabrir o campo.
+  - ✅ prioridade do chinês pelo vocabulário HSK 1–3 do curso (0.0.28; a lista Jun Da NÃO foi usada — licença sem termos claros);
+  - ✅ trocar de língua quando o exercício muda de etapa sem reabrir o campo (0.0.28: consulta + confirmação 2,5 s depois).
 - ⬜ **3. Ligação com o site, parte 2:**
   - dicionários e listas gerados por script **do site** (fonte da verdade);
   - estilos de traço como cosmético/artefato desbloqueável (o professor define).
@@ -179,7 +179,7 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 ## Modo chinês: pinyin → hanzi (Teclado 0.0.18)
 - Terceiro modo do botão ("中" — "Chinês (pinyin)"). Código em `entrada/Pinyin.kt`, testes em `PinyinTest`. `Entrada.sugerir/escolher/tecla` servem os três modos (PT, あ, 中); `ImeController.emitCompletion` apaga `Troca.apagar` letras e escreve `Troca.escrever`.
 - O pinyin fica como letras latinas no campo (sem tons; ü = v). Sugestões: frase inteira montada por programação dinâmica (woxihuanxuexizhongwen → 我喜欢学习中文), palavras exatas, palavras que começam o trecho (escolher 我 deixa "我xihuan…" para continuar) e previsões (xuesh → 学生). ESPAÇO com pinyin pendente escolhe o primeiro candidato; . , ? ! : ; viram 。，？！：；. Letra com acento (é) quebra o trecho.
-- Dicionário `assets/aguiarsensei/pinyin.txt` (~39 mil pinyins, ~905 KB) por `node tools/gerar-pinyin.mjs <pinyin_simp.dict.yaml>` (rime-pinyin-simp, Apache-2.0, derivado do AOSP PinyinIME). Só chinês simplificado.
+- Dicionário `assets/aguiarsensei/pinyin.txt` (~39 mil pinyins, ~905 KB) por `node tools/gerar-pinyin.mjs <pinyin_simp.dict.yaml>` (rime-pinyin-simp, Apache-2.0, derivado do AOSP PinyinIME). Só chinês simplificado. Desde a 0.0.28, em cada pinyin as palavras do vocabulário oficial do curso (`src/components/VocabularyDashboard.tsx` do site, HSK 1–3) vêm primeiro (nível 1 antes do 2 e do 3), depois o resto pelo peso do Rime; palavras do curso que faltavam no Rime entram com peso 1. Só palavras do vocabulário — não os caracteres soltos de `hsk.ts` (puxavam 衬/诉 para a frente sem motivo). A lista Jun Da não foi usada (licença sem termos claros).
 
 ## Teclado de kana "flick", atalhos de iniciante e barra de espaço (Teclado 0.0.20)
 - Ordem do botão de modo: PT → あ (romaji) → かな (flick) → 中 (pinyin). A barra de espaço mostra o MODO ("Português", "日本語 · romaji", "中文 · pinyin"; `Modo.espaco`, em `ImeKeyboardBox`), não mais o layout "Pt-br".
@@ -193,7 +193,7 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 ## Conectar ao site e troca automática de língua (Teclado 0.0.22, site 1.5.29–1.5.30)
 - O teclado NÃO faz login no Firebase. No site (Perfil → Teclado no celular, `/perfil/teclado`) o aluno gera um código de 8 números (10 min, uso único); no app, "Conectar ao site Aguiar Sensei" (1º item da tela inicial das configurações → `site/ConectarSiteActivity`) troca o código por um token do aparelho (`POST /api/teclado {op:'parear'}`) em `https://www.aguiarsensei.com.br` (COM www: sem www há redirecionamento 307 e o Android perde o token/POST). O token fica em `aguiarsensei_site` (preferências privadas, fora do backup). O site guarda só o sha256 (`teclado_aparelhos`).
 - Link `aguiarteclado://conectar?codigo=…` (botão "Está neste celular? Abrir no teclado" no site) abre a tela com o código preenchido; só conecta quando o aluno toca em "Conectar".
-- Troca automática (`site/Site.kt`, regra pura `site/TrocaAutomatica.kt`, teste `TrocaAutomaticaTest`): em `FlorisImeService.onStartInputView`, se conectado e o app é navegador (Chrome, WebAPK, Samsung, Firefox, Edge, Brave), no máximo 1 vez a cada 5 s faz `GET /api/teclado` (`Authorization: Teclado <token>`) → `{lingua, ate, agora}`. Só aplica aviso NOVO ((lingua, ate) ≠ `ultimo_aplicado`) e com menos de 2 h (relógio do servidor) — então troca manual do aluno é respeitada até o próximo exercício. pt/en → PT; ja → último modo japonês usado (`Entrada.ultimoJapones`: あ ou かな); zh → 中. Também grava `escrita_lingua` (JA/ZH) do quadro de escrita. Aviso escrito (faixa `Aviso`, ver "Avisos e histórico de ordem"): "Exercício em japonês: teclado あ". 401 = desconectado pelo site → apaga o token.
+- Troca automática (`site/Site.kt`, regra pura `site/TrocaAutomatica.kt`, teste `TrocaAutomaticaTest`): em `FlorisImeService.onStartInputView`, se conectado e o app é navegador (Chrome, WebAPK, Samsung, Firefox, Edge, Brave), faz `GET /api/teclado` (se a última consulta foi há menos de 2,5 s, ESPERA o resto em vez de pular — `TrocaAutomatica.espera`) e repete 2,5 s depois (`CONFIRMAR_MS`), porque o site reaproveita o mesmo campo entre etapas e pode gravar a língua nova logo depois de o campo reabrir; abrir outro campo cancela as consultas pendentes. Cada consulta (`Authorization: Teclado <token>`) → `{lingua, ate, agora}`. Só aplica aviso NOVO ((lingua, ate) ≠ `ultimo_aplicado`) e com menos de 2 h (relógio do servidor) — então troca manual do aluno é respeitada até o próximo exercício. pt/en → PT; ja → último modo japonês usado (`Entrada.ultimoJapones`: あ ou かな); zh → 中. Também grava `escrita_lingua` (JA/ZH) do quadro de escrita. Aviso escrito (faixa `Aviso`, ver "Avisos e histórico de ordem"): "Exercício em japonês: teclado あ". 401 = desconectado pelo site → apaga o token.
 - O site avisa a língua em `users/{uid}.tecladoLingua` (ExerciseEngine, só para quem tem `tecladoAparelhos > 0`, só quando muda): passo 2 (tradução) = pt, senão a língua do módulo.
 - "Desconectar este celular" apaga o token e chama `{op:'sair'}` (o site tira o aparelho da lista).
 - Teste no emulador: `next dev` no PC + `adb reverse tcp:3000 tcp:3000` + endereço `http://localhost:3000` no campo "Versão de teste" (10.0.2.2 não alcançou o next dev; só o debug aceita http e mudar o endereço). Usar uid FALSO criado pelo Firebase Admin e apagar no fim.
