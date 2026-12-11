@@ -235,6 +235,13 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - **Linha de baixo do quadro** (igual nos dois modos): ABC · língua · ↶ · Espaço/✓ Usar (largo) · ⌫ · "↵ Enviar" em vermelho de carimbo. Na tela toda ela fica 15% mais alta.
 - **Tema** (`ajustes/TemaTeclado.kt`, chaves `tema_escolha`/`tema_site`): Igual ao site (padrão) / Diurno / Noturno / Igual ao celular → grava `theme__mode` do FlorisBoard. O site manda `tecladoLingua.tema` ("claro"|"escuro") junto com a língua; `Site.consultar` aplica a cada consulta (independe da troca de língua). Antes de o site dizer, segue o celular.
 
+## Temas Washi/Sumi e micro-animações (Teclado 0.0.34)
+
+- Identidade aprovada na prancha 01 (`arte-teclado/prancha-01-direcao-visual`, feita no VectorCraft). Temas `aguiar_washi` (dia, papel do site) e `aguiar_sumi` (noite) em `assets/extensions/org.florisboard.themes/stylesheets/`, gerados a partir de `floris_day.json` (só cores e regras de tecla mudam). São o padrão de dia/noite (`AppPrefs.theme`); `TemaTeclado.carregar` passa quem ainda estava em floris_day/floris_night (tema escolhido à mão fica).
+- Teclas de função (camadas e apagar) em tom de papel mais escuro (`--func`); Enter no vermelho do carimbo com a ação em palavra (`visual/TeclaEnviar.kt`: Enviar/OK/Ir/Seguir/Buscar; quebra de linha mantém o ícone). Em "Enviar" vai o selo 送.
+- Animações (`visual/Movimento.kt`, preferência "Animações do teclado" nos Ajustes, como `data-motion` do site): tecla afunda 1,5 dp em 90 ms / volta em 140 ms (graphicsLayer, só a camada da tecla), carimbo do 送 em 260 ms ao soltar, rastro do deslizar some em 180 ms. "Menos": só a cor muda; "Paradas" (ou Android com animações desligadas): nada se mexe.
+- `VisualTest` valida as duas folhas no Snygg em modo estrito — mudar a folha à mão sem rodar o teste pode quebrar o tema no celular.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Teclado X.Y.Z - descrição` (subir o Z a cada entrega). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).
 - Nunca commitar `local.properties`, keystores (`*.jks`, `*.keystore`), APKs, pastas `build/`, as amostras de escrita (`../teclado-dados/`) ou capturas de teste.

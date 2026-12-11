@@ -30,6 +30,17 @@ object DeslizarNoTeclado {
     /** Rastro do dedo (px no teclado), desenhado por ImeKeyboardBox. */
     val rastro = mutableStateListOf<Offset>()
 
+    /** Rastro que acabou de ser solto e está sumindo (0.0.34); [vezSumindo] dispara a animação. */
+    val rastroSumindo = mutableStateListOf<Offset>()
+    val vezSumindo = androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** Passa o rastro atual para o que some aos poucos (chamado ao soltar o dedo). */
+    fun soltarRastro() {
+        rastroSumindo.clear(); rastroSumindo.addAll(rastro)
+        rastro.clear()
+        vezSumindo.intValue++
+    }
+
     /** Última palavra deslizada e as alternativas (para a faixa de sugestões). */
     @Volatile var ultimo: Pair<String, List<String>>? = null
         private set

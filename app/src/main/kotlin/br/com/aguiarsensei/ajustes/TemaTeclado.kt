@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.theme.PreferredThemeMode
+import dev.patrickgold.florisboard.ime.extension.extCoreTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -39,6 +40,21 @@ object TemaTeclado {
         if (lido) return
         _escolha.value = runCatching { EscolhaTema.valueOf(prefs(ctx).getString(CHAVE_ESCOLHA, null)!!) }.getOrDefault(EscolhaTema.SITE)
         lido = true
+        usarTemasAguiar()
+    }
+
+    /**
+     * Teclado 0.0.34: quem ainda está nos temas de fábrica do FlorisBoard passa para Washi (dia)
+     * e Sumi (noite), as cores do site. Um tema escolhido à mão nas configurações avançadas fica.
+     */
+    private fun usarTemasAguiar() {
+        escopo.launch {
+            val floris by FlorisPreferenceStore
+            val dia = floris.theme.dayThemeId
+            val noite = floris.theme.nightThemeId
+            if (dia.get().componentId == "floris_day") dia.set(extCoreTheme("aguiar_washi"))
+            if (noite.get().componentId == "floris_night") noite.set(extCoreTheme("aguiar_sumi"))
+        }
     }
 
     /** Regra pura (TemaTecladoTest). */

@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -158,6 +159,19 @@ fun ImeKeyboardBox(
         LaunchedEffect(activeTouchLayer, tamanhoTeclado) {
             br.com.aguiarsensei.deslizar.DeslizarNoTeclado.preparar(contexto, activeTouchLayer.keys, tamanhoTeclado)
         }
+        // Aguiar Sensei 0.0.34: o rastro tem a cor do carimbo do tema (glide-trail) e, ao soltar,
+        // some em 180 ms (90 ms em "menos", na hora em "paradas").
+        val corRastro = org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery(FlorisImeUi.GlideTrail.elementName)
+            .foreground(Color(0xFFC0281E))
+        val sumirRastro = remember { androidx.compose.animation.core.Animatable(0f) }
+        val vezRastro = br.com.aguiarsensei.deslizar.DeslizarNoTeclado.vezSumindo.intValue
+        LaunchedEffect(vezRastro) {
+            if (vezRastro == 0) return@LaunchedEffect
+            val ms = br.com.aguiarsensei.visual.Tempos.rastro(br.com.aguiarsensei.escrita.PrefsEscrita.movimento.value)
+            sumirRastro.snapTo(1f)
+            sumirRastro.animateTo(0f, androidx.compose.animation.core.tween(ms))
+            br.com.aguiarsensei.deslizar.DeslizarNoTeclado.rastroSumindo.clear()
+        }
 
         val keyboardRowHeightDp = FlorisImeSizing.keyboardRowBaseHeight
         val peekLineWidthPx = with(density) { 8.dp.toPx() }
@@ -180,13 +194,16 @@ fun ImeKeyboardBox(
                     drawContent()
                     // Aguiar Sensei: rastro do deslizar (vermelho do carimbo, translúcido).
                     val rastro = br.com.aguiarsensei.deslizar.DeslizarNoTeclado.rastro
-                    if (rastro.size > 1) {
+                    val sumindo = br.com.aguiarsensei.deslizar.DeslizarNoTeclado.rastroSumindo
+                    val alfaSumindo = sumirRastro.value
+                    for ((pontos, alfa) in listOf(rastro to 1f, sumindo to alfaSumindo)) {
+                        if (pontos.size < 2 || alfa <= 0f) continue
                         val p = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(rastro[0].x, rastro[0].y)
-                            for (i in 1 until rastro.size) lineTo(rastro[i].x, rastro[i].y)
+                            moveTo(pontos[0].x, pontos[0].y)
+                            for (i in 1 until pontos.size) lineTo(pontos[i].x, pontos[i].y)
                         }
                         drawPath(
-                            p, Color(0xFFC0281E).copy(alpha = 0.55f),
+                            p, corRastro.copy(alpha = 0.55f * alfa),
                             style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round),
                         )
                     }
@@ -296,12 +313,31 @@ private fun ImeKeyboardKeyBox(
     // TODO some keys an be disabled (copy cut etc)
     val selector = if (isPressed) SnyggSelector.PRESSED else SnyggSelector.NONE
     val multiTapKeys = touchKey.multiTapKeys
+    // Aguiar Sensei 0.0.34: a tecla afunda 1,5 dp e encolhe 3% (90 ms ao apertar, 140 ms ao soltar).
+    // Em "menos"/"paradas" só a cor do tema muda. graphicsLayer: só redesenha a camada da tecla.
+    val movimento by br.com.aguiarsensei.escrita.PrefsEscrita.movimento.collectAsState()
+    val afundar by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPressed && movimento == br.com.aguiarsensei.visual.Movimento.NORMAL) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = if (isPressed) br.com.aguiarsensei.visual.Tempos.descer(movimento)
+            else br.com.aguiarsensei.visual.Tempos.subir(movimento),
+            easing = br.com.aguiarsensei.visual.Tempos.SUAVE,
+        ),
+        label = "tecla",
+    )
 
     SnyggBox(
         FlorisImeUi.Key.elementName,
         attributes = attributes,
         selector = selector,
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            val a = afundar
+            if (a != 0f) {
+                translationY = a * br.com.aguiarsensei.visual.Tempos.AFUNDA_DP.dp.toPx()
+                val e = 1f - a * br.com.aguiarsensei.visual.Tempos.ENCOLHE
+                scaleX = e; scaleY = e
+            }
+        },
     ) {
         Row(
             modifier = Modifier
@@ -317,6 +353,8 @@ private fun ImeKeyboardKeyBox(
                         display = multiTapKey.display,
                     )
                 }
+            } else if (output == dev.patrickgold.florisboard.ime.keyboard3.ImeActions.Enter && displayOverride == null) {
+                br.com.aguiarsensei.visual.ConteudoEnter(pressionada = isPressed) { Display3(display) }
             } else {
                 Display3(display)
             }

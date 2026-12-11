@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import br.com.aguiarsensei.escrita.EstiloTraco
 import br.com.aguiarsensei.escrita.Ponto
 import br.com.aguiarsensei.escrita.PrefsEscrita
+import br.com.aguiarsensei.visual.Movimento
 import br.com.aguiarsensei.escrita.desenharTracos
 
 /**
@@ -103,6 +104,8 @@ private fun Tela(fechar: () -> Unit) {
     val telaToda by PrefsEscrita.telaToda.collectAsState()
     val dicas by PrefsEscrita.dicas.collectAsState()
     val deslizar by PrefsEscrita.deslizar.collectAsState()
+    val movimento by PrefsEscrita.movimentoEscolhido.collectAsState()
+    val movimentoReal by PrefsEscrita.movimento.collectAsState()
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -113,6 +116,12 @@ private fun Tela(fechar: () -> Unit) {
 
         Titulo("Tema do teclado")
         Opcoes(EscolhaTema.entries, tema, { it.rotulo }, { it.explicacao }) { TemaTeclado.escolher(ctx, it) }
+
+        Titulo("Animações do teclado")
+        Opcoes(Movimento.entries, movimento, { it.rotulo }, { it.explicacao }) { PrefsEscrita.mudarMovimento(ctx, it) }
+        if (movimentoReal != movimento) {
+            Text("As animações do Android estão desligadas, então o teclado também fica parado.", fontSize = 16.sp)
+        }
 
         Titulo("Estilo do traço")
         Opcoes(EstiloTraco.entries, estilo, { it.rotulo }, { it.explicacao }, desenho = { e ->

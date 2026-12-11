@@ -491,7 +491,7 @@ fun Modifier.trackPointerInput(
                                     val shift = dev.patrickgold.florisboard.FlorisApplication.getHack()
                                         .imeController.activeState.value.flags.inputShiftState
                                     D.terminar(D.rastro.toList(), shift)
-                                    D.rastro.clear()
+                                    D.soltarRastro()
                                 }
                             }
                             continue
