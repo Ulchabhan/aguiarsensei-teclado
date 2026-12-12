@@ -384,7 +384,9 @@ class ImeController(
         }
 
         override fun emitText(value: K3String) {
+            marcarRegiaoAntiga()
             super.emitText(value)
+            state.editor.regiaoAntiga = null
             expectedContentQueue.push(state.content)
             reevaluateInputShiftState()
         }
@@ -528,8 +530,16 @@ class ImeController(
         }
 
         override fun emitBackspace() {
+            marcarRegiaoAntiga()
             super.emitBackspace()
+            state.editor.regiaoAntiga = null
             expectedContentQueue.push(state.content)
+        }
+
+        /** 0.1.4: diz ao editor o trecho antes do cursor que o motor vai trocar (edição relativa, ImeEditor). */
+        private fun marcarRegiaoAntiga() {
+            state.editor.regiaoAntiga =
+                if (state.content.selection.isNotCollapsed()) null else state.content.surroundingText.textBefore
         }
 
         override fun emitEnter() {

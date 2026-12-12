@@ -69,6 +69,15 @@ open class ImeEditor(
     //  insertAtSelection() (for simple appends)
     //  deleteAroundSelection() for bksp/fw delete
     //  in some cases replaceText() is needed due to the transform rules, but we abuse it waaaay too much
+    /**
+     * Aguiar Sensei 0.1.4: o texto que o motor acha que está em [replaceText.range] (o trecho antes
+     * do cursor), posto pelo ImeController logo antes de cada letra/⌫. Com ele, a troca vira uma
+     * edição RELATIVA ao cursor de verdade (apaga só o fim que mudou e escreve só o novo), em vez de
+     * reescrever ~50 caracteres por posição absoluta — que, com a cópia atrasada ou em apps que
+     * contam posições do seu jeito, embaralhava palavras e pulava/comia linhas.
+     */
+    @Volatile var regiaoAntiga: String? = null
+
     override fun replaceText(
         range: IntRange,
         text: String,
@@ -76,6 +85,21 @@ open class ImeEditor(
         newComposition: K3TextRange?,
     ) {
         val ic = ic.get() ?: return
+        val antiga = regiaoAntiga
+        regiaoAntiga = null
+        val tamanho = range.last + 1 - range.first
+        if (antiga != null && antiga.length == tamanho && newSelection.start == newSelection.end &&
+            newSelection.start == range.first + text.length
+        ) {
+            val (apagar, novo) = EdicaoRelativa.calcular(antiga, text)
+            ic.beginBatchEdit()
+            ic.finishComposingText()
+            if (apagar > 0) ic.deleteSurroundingText(apagar, 0)
+            if (novo.isNotEmpty()) ic.commitText(novo, 1)
+            setComposition(newComposition)
+            ic.endBatchEdit()
+            return
+        }
         ic.beginBatchEdit()
         ic.setComposingRegion(range.first, range.last + 1)
         ic.commitText(text, 1)
