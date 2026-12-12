@@ -81,7 +81,8 @@ object Reconhecedor {
     }
 
     /** Reconhece os traços e devolve os candidatos já reordenados (melhor primeiro). */
-    suspend fun reconhecer(lingua: Lingua, tracos: List<List<Ponto>>, largura: Float, altura: Float): List<String> {
+    /** [preContexto] = até 20 caracteres antes do cursor: o ML Kit usa para preferir o que forma palavra (só no aparelho). */
+    suspend fun reconhecer(lingua: Lingua, tracos: List<List<Ponto>>, largura: Float, altura: Float, preContexto: String = ""): List<String> {
         val motor = synchronized(this) { motores[lingua] } ?: return emptyList()
         if (tracos.isEmpty()) return emptyList()
         val ink = Ink.builder().apply {
@@ -91,7 +92,7 @@ object Reconhecedor {
                 addStroke(b.build())
             }
         }.build()
-        val ctx = RecognitionContext.builder().setPreContext("").setWritingArea(WritingArea(largura, altura)).build()
+        val ctx = RecognitionContext.builder().setPreContext(preContexto.takeLast(20)).setWritingArea(WritingArea(largura, altura)).build()
         val brutos = suspendCancellableCoroutine { cont ->
             motor.recognize(ink, ctx)
                 .addOnSuccessListener { r -> cont.resume(r.candidates.map { it.text }) }

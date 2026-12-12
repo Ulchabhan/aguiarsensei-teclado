@@ -247,6 +247,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
 
     // A troca automática pode mudar a língua com o quadro aberto: começa limpo.
     LaunchedEffect(lingua) { limparQuadro(); esquecerUltimo() }
+    // Dicionário do desempate pela palavra (少+し), carregado uma vez em segundo plano.
+    LaunchedEffect(lingua) {
+        if (!ContextoPalavra.pronto(lingua)) withContext(Dispatchers.IO) { ContextoPalavra.preparar(context.applicationContext, lingua) }
+    }
 
     // Associação (联想, chinês): depois de 学, a faixa sugere 学生 / 学习 / 学校…; tocar escreve só
     // o que falta e já sugere a próxima. Lê só os últimos caracteres antes do cursor, nada sai do aparelho.
@@ -313,6 +317,20 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 
     fun escrever(texto: String, palpites: List<String>) {
+        // Desempate pela palavra: se o anterior (escrito pelo painel) tinha outro palpite que forma
+        // palavra com este (小 → 少 antes de し), troca o anterior junto.
+        val antesTxt = imeController.snapshotState().content.surroundingText.textBefore.toString()
+        val lg = lingua
+        val troca = ContextoPalavra.escolher(antesTxt, ultimo, trocaveis, listOf(texto)) { ContextoPalavra.conhece(lg, it) }?.anterior
+        val velho = ultimo
+        if (troca != null && velho != null) {
+            pendente = null // o anterior mudou: não vai para o histórico de ordem como estava
+            imeController.updateStateBlocking {
+                repeat(velho.codePointCount(0, velho.length)) { emitDescriptor(ImeActions.Backspace) }
+                emitText(troca.asK3String())
+            }
+            br.com.aguiarsensei.aviso.Aviso.mostrar("Troquei $velho por $troca: forma a palavra $troca$texto.")
+        }
         assentar() // o caractere anterior ficou: vai para o histórico
         imeController.updateStateBlocking { emitText(texto.asK3String()) }
         ultimo = texto
@@ -348,7 +366,12 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         }
         delay(PAUSA_MS)
         if (atual.isNotEmpty()) return@LaunchedEffect // ainda escrevendo
-        val achados = Reconhecedor.reconhecer(lingua, tracos.toList(), tamanho.width.toFloat(), tamanho.height.toFloat())
+        val antesTxt = imeController.snapshotState().content.surroundingText.textBefore.toString()
+        val brutos = Reconhecedor.reconhecer(lingua, tracos.toList(), tamanho.width.toFloat(), tamanho.height.toFloat(), antesTxt)
+        // O palpite que forma palavra com o que vem antes sobe para o 1º lugar (✓).
+        val lg = lingua
+        val melhor = ContextoPalavra.escolher(antesTxt, ultimo, trocaveis, brutos) { ContextoPalavra.conhece(lg, it) }?.atual
+        val achados = if (melhor == null || melhor == brutos.firstOrNull()) brutos else listOf(melhor) + brutos.filter { it != melhor }
         candidatos = achados
         if (autoMs > 0 && achados.isNotEmpty()) {
             val (antes, esmaece) = br.com.aguiarsensei.visual.Tempos.esmaecer(movimentoRasgo, (autoMs - PAUSA_MS).coerceAtLeast(0))

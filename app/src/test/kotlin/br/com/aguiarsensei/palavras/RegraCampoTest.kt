@@ -23,7 +23,16 @@ class RegraCampoTest {
     @Test fun respostaDoSiteNoNavegadorFicaSemCorretor() {
         val chrome = RegraCampo.ehNavegador("com.android.chrome")
         assertTrue(chrome)
-        assertFalse(RegraCampo.sugere(chrome, semSugestoes = true))
+        // A barra aparece no site (português, japonês, chinês)...
+        assertTrue(RegraCampo.sugere(chrome, semSugestoes = true))
+        assertTrue(RegraCampo.sugere(chrome, semSugestoes = true, linguaSite = "pt"))
+        assertTrue(RegraCampo.sugere(chrome, semSugestoes = true, linguaSite = "ja"))
+        // ...menos quando a resposta é em inglês: a ortografia é do aluno.
+        assertFalse(RegraCampo.sugere(chrome, semSugestoes = true, linguaSite = "en"))
+        // Fora do navegador, inglês não muda nada.
+        assertTrue(RegraCampo.sugere(false, semSugestoes = true, linguaSite = "en"))
+        // E nunca corrige sozinho no site.
+        assertEquals("navegador_sem_autocorrect", RegraCampo.motivoSemCorrecao(chrome, semSugestoes = true, aceitaCorrecao = false))
         assertEquals("navegador_sem_autocorrect", RegraCampo.motivoSemCorrecao(chrome, semSugestoes = false, aceitaCorrecao = false))
         assertNull(RegraCampo.motivoSemCorrecao(chrome, semSugestoes = false, aceitaCorrecao = true))
     }

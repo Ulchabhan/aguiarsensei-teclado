@@ -60,7 +60,7 @@ fun SugestoesPalavras() {
                     !st.editor.info.isRawInputEditor &&
                     attrs.type == InputAttributes.Type.TEXT &&
                     attrs.variation !in SEM_SUGESTAO &&
-                    RegraCampo.sugere(RegraCampo.ehNavegador(st.editor.info.packageName), attrs.flagTextNoSuggestions) &&
+                    RegraCampo.sugere(RegraCampo.ehNavegador(st.editor.info.packageName), attrs.flagTextNoSuggestions, br.com.aguiarsensei.site.Site.linguaResposta) &&
                     st.content.selection.isCollapsed()
                 if (!permitido) {
                     // Diagnóstico (0.0.43): o motivo, sem texto; distinctUntilChanged evita repetir.
@@ -71,7 +71,7 @@ fun SugestoesPalavras() {
                         st.editor.info.isRawInputEditor -> "campo_cru"
                         attrs.type != InputAttributes.Type.TEXT -> "tipo_${attrs.type}"
                         attrs.variation in SEM_SUGESTAO -> "variacao_${attrs.variation}"
-                        attrs.flagTextNoSuggestions -> "navegador_sem_sugestoes"
+                        attrs.flagTextNoSuggestions -> "site_resposta_em_ingles"
                         else -> "selecao"
                     }
                 }

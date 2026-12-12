@@ -38,6 +38,9 @@ object Site {
     // Com "www": o domínio sem www redireciona (307), e no redirecionamento o Android
     // descarta o token e não repete o POST.
     private const val PADRAO = "https://www.aguiarsensei.com.br"
+    /** Língua da resposta que o site pediu agora (pt/ja/zh/en), só na memória; null = nenhuma válida. */
+    @Volatile var linguaResposta: String? = null
+        private set
     /** Intervalo mínimo entre perguntas ao site (as de dentro dele esperam, não se perdem). */
     private const val INTERVALO_MS = 2_500L
     /** A 2ª pergunta, depois que o site teve tempo de gravar a língua da etapa nova. */
@@ -210,6 +213,7 @@ object Site {
         val ate = if (j.isNull("ate")) null else j.optLong("ate")
         // Usa o relógio do SERVIDOR para a validade (o do celular pode estar errado).
         val agoraSrv = j.optLong("agora", System.currentTimeMillis())
+        linguaResposta = if (lingua != null && ate != null && agoraSrv - ate <= TrocaAutomatica.VALIDADE_MS) lingua else null
         val p = prefs(app)
         val ultimoJa = Entrada.ultimoJapones(app)
         val d = TrocaAutomatica.decidir(lingua, ate, agoraSrv, p.getString("ultimo_aplicado", null), ultimoJa)
