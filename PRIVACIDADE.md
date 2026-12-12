@@ -1,7 +1,7 @@
 # Privacidade do Teclado Aguiar Sensei
 
 **Nada do que você digita sai do celular.** Letras, palavras, frases e senhas ficam só no
-aparelho; o teclado não guarda nem envia o seu texto.
+aparelho; o teclado não envia o seu texto para lugar nenhum e não guarda frases.
 
 ## O que o teclado envia, e só se você ligar o celular à sua conta do site
 
@@ -16,9 +16,16 @@ conversa só com o site Aguiar Sensei, e só para:
 
 ## O que fica guardado no celular
 
-Suas preferências (tema, sons, estilo do traço) e o histórico de ordem dos traços. Para
-apagar tudo, desinstale o teclado ou
-limpe os dados do aplicativo nas configurações do Android.
+Suas preferências (tema, sons, estilo do traço) e o histórico de ordem dos traços.
+
+Se a opção **"Aprender minhas palavras"** estiver ligada (vem ligada), o teclado também guarda
+uma lista das palavras em português que você usa e de qual palavra costuma vir depois de qual,
+com quantas vezes — nunca frases inteiras nem a ordem do seu texto. Serve só para sugerir melhor.
+Não aprende em campos de senha, e-mail, endereço web, no modo anônimo nem em campos que pedem
+"sem sugestões". Essa lista não vai para a internet nem para o backup do Android.
+Em Ajustes do teclado você pode desligar a opção ou tocar em "Apagar o que o teclado aprendeu".
+
+Para apagar tudo, desinstale o teclado ou limpe os dados do aplicativo nas configurações do Android.
 
 ## Contato
 

@@ -108,7 +108,13 @@ object DeslizarNoTeclado {
         val m = motor ?: return
         val gesto = pontos.map { it.x to it.y }
         escopo.launch {
-            val achadas = m.sugerir(gesto)
+            // 0.1.3: pega 8 pelo gesto e reordena pelo contexto (palavra anterior + jeito do aluno).
+            val antesDoGesto = withContext(Dispatchers.Main) {
+                runCatching { FlorisApplication.getHack().imeController.snapshotState().content.surroundingText.textBefore.toString() }.getOrDefault("")
+            }
+            val achadas = m.sugerirComNota(gesto, 8)
+                .map { (w, nota) -> w to nota + Palavras.notaContexto(antesDoGesto, w) }
+                .sortedByDescending { it.second }.map { it.first }.take(5)
             if (achadas.isEmpty()) return@launch
             val maiusc: (String) -> String = when (shift) {
                 InputShiftState.UNSHIFTED -> { s -> s }
@@ -123,6 +129,8 @@ object DeslizarNoTeclado {
                     val espaco = antes.isNotEmpty() && (antes.last().isLetterOrDigit() || antes.last() in ".,!?;:")
                     ultimo = lista[0] to lista.drop(1)
                     val escrito = (if (espaco) " " else "") + lista[0]
+                    // 0.1.3: aprende a palavra deslizada (só no celular), com a anterior como par.
+                    if (podeAprender()) Palavras.aprender(antes.toString() + (if (espaco) " " else ""), lista[0])
                     emitText(escrito.asK3String())
                     recemDeslizada = escrito
                 }

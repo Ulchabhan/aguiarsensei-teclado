@@ -55,6 +55,7 @@ object PrefsEscrita {
     private const val CHAVE_DESLIZAR = "deslizar_ligado"
     private const val CHAVE_MOVIMENTO = "movimento"
     private const val CHAVE_CORRIGIR = "corrigir_ligado"
+    private const val CHAVE_APRENDER = "aprender_palavras"
     private const val CHAVE_TIPO_SOM = "som_tipo"
 
     /** Tempos do modo automático (0 = desligado), com o rótulo escrito por extenso. */
@@ -85,6 +86,9 @@ object PrefsEscrita {
     /** Correção automática no português (Teclado 0.0.35; padrão ligada). */
     private val _corrigir = MutableStateFlow(true)
     val corrigir: StateFlow<Boolean> = _corrigir
+    /** Aprender as palavras que o aluno usa (0.1.3; só no celular, Memoria.kt). */
+    private val _aprender = MutableStateFlow(true)
+    val aprender: StateFlow<Boolean> = _aprender
     /** Sons de papel e carimbo ou o clique do Android (Teclado 0.0.37). */
     private val _tipoSom = MutableStateFlow(TipoSom.PAPEL)
     val tipoSom: StateFlow<TipoSom> = _tipoSom
@@ -101,6 +105,7 @@ object PrefsEscrita {
         _estilo.value = runCatching { EstiloTraco.valueOf(p.getString(CHAVE_ESTILO, null)!!) }.getOrDefault(EstiloTraco.SIMPLES)
         _deslizar.value = p.getBoolean(CHAVE_DESLIZAR, true)
         _corrigir.value = p.getBoolean(CHAVE_CORRIGIR, true)
+        _aprender.value = p.getBoolean(CHAVE_APRENDER, true)
         _tipoSom.value = runCatching { TipoSom.valueOf(p.getString(CHAVE_TIPO_SOM, null)!!) }.getOrDefault(TipoSom.PAPEL)
         if (_tipoSom.value == TipoSom.PAPEL) br.com.aguiarsensei.visual.SonsTeclado.preparar(ctx)
         _movimentoEscolhido.value = runCatching { Movimento.valueOf(p.getString(CHAVE_MOVIMENTO, null)!!) }.getOrDefault(Movimento.NORMAL)
@@ -124,6 +129,7 @@ object PrefsEscrita {
         prefs(ctx).edit().putString(CHAVE_TIPO_SOM, v.name).apply()
     }
     fun mudarCorrigir(ctx: Context, v: Boolean) { _corrigir.value = v; prefs(ctx).edit().putBoolean(CHAVE_CORRIGIR, v).apply() }
+    fun mudarAprender(ctx: Context, v: Boolean) { _aprender.value = v; prefs(ctx).edit().putBoolean(CHAVE_APRENDER, v).apply() }
     fun mudarMovimento(ctx: Context, v: Movimento) {
         _movimentoEscolhido.value = v
         _movimento.value = Tempos.efetivo(v, escalaSistema)

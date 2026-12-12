@@ -56,7 +56,10 @@ class Deslizar(
      * As melhores palavras para o gesto (pontos em px, na ordem), da mais provável para a menos.
      * Gesto curto demais (menos de ~1 tecla) devolve vazio: aí é toque, não deslizar.
      */
-    fun sugerir(gesto: List<Pair<Float, Float>>, max: Int = 5): List<String> {
+    fun sugerir(gesto: List<Pair<Float, Float>>, max: Int = 5): List<String> = sugerirComNota(gesto, max).map { it.first }
+
+    /** Como [sugerir], com a nota de cada palavra (para somar o contexto depois; 0.1.3). */
+    fun sugerirComNota(gesto: List<Pair<Float, Float>>, max: Int = 5): List<Pair<String, Double>> {
         if (gesto.size < 2 || comprimento(gesto) < larguraTecla * 0.9f) return emptyList()
         val g = reamostrar(gesto, N)
         val inicio = maisPerto(g.first(), PONTAS)
@@ -76,7 +79,7 @@ class Deslizar(
                 notas += c to nota
             }
         }
-        return notas.sortedByDescending { it.second }.map { it.first.palavra }.distinct().take(max)
+        return notas.sortedByDescending { it.second }.map { it.first.palavra to it.second }.distinctBy { it.first }.take(max)
     }
 
     private fun maisPerto(p: Pair<Float, Float>, n: Int): List<Char> =

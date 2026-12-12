@@ -9,7 +9,8 @@ package br.com.aguiarsensei.palavras
  * - Português e inglês juntos: as últimas palavras da frase decidem qual língua pesa
  *   mais (começou em inglês, sugere inglês primeiro).
  * - Mantém maiúscula: "Obr" → "Obrigado"; "OBR" → "OBRIGADO".
- * Nada sai do celular e nada é aprendido do que o aluno digita (privacidade).
+ * - Aprende (0.1.3) as palavras e os pares que o aluno usa, só no celular (Memoria.kt).
+ * Nada sai do celular (privacidade).
  */
 
 import android.content.Context
@@ -121,6 +122,7 @@ object Palavras {
         val faltava = pt == null
         if (pt == null) pt = ler(context, "aguiarsensei/palavras-pt.txt")
         if (en == null) en = ler(context, "aguiarsensei/palavras-en.txt")
+        Memoria.preparar(context)
         if (pares == null) pares = runCatching {
             context.assets.open("aguiarsensei/pares-pt.txt").bufferedReader().useLines { Pares(it) }
         }.onFailure { android.util.Log.e(LOG, "pares: falhou (${it.javaClass.simpleName})") }.getOrNull()
@@ -157,6 +159,9 @@ object Palavras {
         lp.forEachIndexed { i, w -> m[w] = 1.0 - 0.8 * i / lp.size }
         val le = e.maisFrequentes(DESLIZAR_EN)
         le.forEachIndexed { i, w -> if (w !in m) m[w] = 0.6 * (1.0 - 0.8 * i / le.size) }
+        // Palavras do aluno (0.1.3) que não estão nas listas: entram com peso médio (o contexto
+        // do aluno, em notaContexto, faz o resto). Entram na próxima vez que o teclado abrir.
+        for ((w, n) in Memoria.paraDeslizar()) if (w !in m && w.lowercase() !in m) m[w] = (0.3 + 0.1 * n).coerceAtMost(0.8)
         return m.also { deslizar = it }
     }
 
@@ -233,8 +238,19 @@ object Palavras {
                 if (Dicionario.chave(w) == k) nota += 3.0
                 // Contexto: palavra que costuma vir depois da anterior sobe ("muito ob" → "obrigado").
                 if (ctx != null && lingua == LinguaPalavra.PT) nota += 2.0 * ln(1.0 + 40.0 * ctx.chance(anterior!!, w))
-                opcoes += Opcao(w, nota)
+                opcoes += Opcao(w, nota + bonusDoAluno(anterior, w))
             }
+        }
+        // Palavras do próprio aluno (0.1.3): as que ele usa e talvez nem estejam no dicionário.
+        val jaTem = opcoes.mapTo(HashSet()) { it.palavra.lowercase() }
+        for ((w, n) in Memoria.comPrefixo(k, 6)) {
+            if (w.lowercase() in jaTem) continue
+            val pos = listOfNotNull(p.posicao(w), e.posicao(w)).minOrNull()
+            if (pos == null && n < Memoria.MIN_FORA_DO_DICIONARIO) continue // pode ser erro de digitação
+            if (pos != null && pos > limite) continue
+            var nota = ln(peso.getValue(LinguaPalavra.PT)) - ln((pos ?: 5000) + 2.0)
+            if (Dicionario.chave(w) == k) nota += 3.0
+            opcoes += Opcao(w, nota + bonusDoAluno(anterior, w))
         }
         val completas = opcoes
             .sortedByDescending { it.nota }
@@ -243,7 +259,9 @@ object Palavras {
             .filter { it != digitada } // sugerir exatamente o que já está escrito não ajuda
         // Erro de digitação: a correção vem primeiro e a palavra como foi digitada, entre aspas,
         // logo depois (tocar nela mantém e ensina o teclado a não corrigir de novo).
-        val (corr, cands) = analisar(digitada, anterior, comeco, peso)
+        val (corrBruta, cands) = analisar(digitada, anterior, comeco, peso)
+        // O aluno já escreve assim (gíria, nome): não é erro.
+        val corr = corrBruta?.takeUnless { Memoria.usouAssim(digitada) }
         if (corr != null) {
             return (listOf(corr, ASPAS_ABRE + digitada + ASPAS_FECHA) + completas.filter { !it.equals(corr, ignoreCase = true) }).take(max)
         }
@@ -266,9 +284,40 @@ object Palavras {
 
     /** Previsão da próxima palavra (logo depois do espaço), pelos pares do português. */
     private fun proximas(anterior: String?, comeco: Boolean, peso: Map<LinguaPalavra, Double>, max: Int): List<String> {
-        val ps = pares ?: return emptyList()
-        if (anterior == null || peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT)) return emptyList()
-        return ps.seguintes(anterior, max).map { if (comeco) it.replaceFirstChar(Char::uppercase) else it }
+        if (anterior == null) return emptyList()
+        // Primeiro o jeito do aluno ("bom" → "dia" se ele sempre escreve assim), depois o português comum.
+        val doAluno = if (anterior != Pares.INICIO) Memoria.seguintes(anterior, max) else emptyList()
+        val comuns = if (peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT)) emptyList()
+            else pares?.seguintes(anterior, max + doAluno.size).orEmpty()
+        return (doAluno + comuns).distinctBy { it.lowercase() }.take(max)
+            .map { if (comeco) it.replaceFirstChar(Char::uppercase) else it }
+    }
+
+    /**
+     * Quanto as palavras do aluno somam à nota de [w] (0.1.3): mais usada e, sobretudo, mais usada
+     * depois de [anterior]. Também usado no deslizar.
+     */
+    fun bonusDoAluno(anterior: String?, w: String): Double =
+        1.2 * ln(1.0 + Memoria.vezes(w)) + 1.5 * ln(1.0 + Memoria.vezesPar(anterior, w))
+
+    /** Nota de contexto de [w] para o deslizar: par comum do português + jeito do aluno. */
+    fun notaContexto(textoAntes: CharSequence, w: String): Double {
+        val (anterior, _) = contexto(textoAntes.toString() + " ")
+        val ps = pares
+        val comum = if (ps != null && anterior != null) 1.5 * ln(1.0 + 40.0 * ps.chance(anterior, w)) else 0.0
+        return comum + bonusDoAluno(anterior, w)
+    }
+
+    /**
+     * Aprende a palavra que acabou antes do cursor (o aluno deu espaço ou pontuação, ou tocou numa
+     * sugestão). [escolhida] = a palavra que vai ficar, se diferente (correção ou sugestão).
+     */
+    fun aprender(textoAntes: CharSequence, escolhida: String? = null, peso: Int = 1) {
+        val digitada = palavraAtual(textoAntes)
+        val w = escolhida ?: digitada
+        if (w.isEmpty()) return
+        val (anterior, _) = contexto(textoAntes)
+        Memoria.aprender(w, anterior, peso)
     }
 
     @Volatile private var cache: Pair<String, Pair<String?, List<Corretor.Candidato>>>? = null
@@ -293,6 +342,7 @@ object Palavras {
     fun corrigir(textoAntes: CharSequence): Pair<String, String>? {
         val digitada = palavraAtual(textoAntes)
         if (digitada.length < 2) return null
+        if (Memoria.usouAssim(digitada)) return null // o aluno já escreve assim: não é erro
         val peso = pesos(palavrasAnteriores(textoAntes))
         val (anterior, comeco) = contexto(textoAntes)
         val corr = analisar(digitada, anterior, comeco, peso).first ?: return null

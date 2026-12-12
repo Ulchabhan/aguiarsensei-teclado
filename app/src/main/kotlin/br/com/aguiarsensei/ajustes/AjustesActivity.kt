@@ -38,6 +38,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -107,6 +109,7 @@ private fun Tela(fechar: () -> Unit) {
     val dicas by PrefsEscrita.dicas.collectAsState()
     val deslizar by PrefsEscrita.deslizar.collectAsState()
     val corrigir by PrefsEscrita.corrigir.collectAsState()
+    val aprender by PrefsEscrita.aprender.collectAsState()
     // Som e vibração: as preferências do próprio FlorisBoard (que o teclado já respeita).
     val floris by dev.patrickgold.florisboard.app.FlorisPreferenceStore
     val som by floris.inputFeedback.audioEnabled.collectAsState()
@@ -185,6 +188,18 @@ private fun Tela(fechar: () -> Unit) {
             "Ao dar espaço, troca a palavra com erro de digitação pela certa (\"qeuro\" vira \"quero\", \"nao\" vira \"não\"). Errou a correção? Toque em ⌫ logo depois e volta o que você escreveu. Não corrige campos que pedem para não corrigir, como as respostas dos exercícios do site.",
             corrigir,
         ) { PrefsEscrita.mudarCorrigir(ctx, it) }
+        Interruptor(
+            "Aprender minhas palavras",
+            "O teclado lembra as palavras que você mais usa e o que costuma vir depois de cada uma, para sugerir melhor (e não corrigir gíria ou nome que você sempre escreve). Fica só neste celular, nunca vai para a internet. Não aprende senhas, e-mails nem campos que pedem sem sugestões.",
+            aprender,
+        ) { PrefsEscrita.mudarAprender(ctx, it) }
+        var apagado by remember { mutableStateOf(false) }
+        OutlinedButton(
+            onClick = { br.com.aguiarsensei.palavras.Memoria.preparar(ctx); br.com.aguiarsensei.palavras.Memoria.apagar(); apagado = true },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        ) {
+            Text(if (apagado) "✓ Apagado: o teclado esqueceu suas palavras" else "Apagar o que o teclado aprendeu", fontSize = 17.sp)
+        }
 
         Titulo("Som e vibração")
         Interruptor(

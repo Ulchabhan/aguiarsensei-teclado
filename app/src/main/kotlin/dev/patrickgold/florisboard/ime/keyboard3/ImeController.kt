@@ -348,6 +348,9 @@ class ImeController(
                 val separador = sep.length == 1 && sep[0] in SEPARADORES_CORRECAO
                 val motivo = if (separador) motivoSemCorrecao() else null
                 if (separador && motivo != null) android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "correcao: nao tenta ($motivo)")
+                // 0.1.3: aprende a palavra que acabou (só no celular). Se houver correção, aprende a corrigida (abaixo).
+                val aprende = separador && podeAprender()
+                if (aprende && motivo != null) br.com.aguiarsensei.palavras.Palavras.aprender(state.content.surroundingText.textBefore)
                 if (separador && motivo == null) {
                     val antes = state.content.surroundingText.textBefore
                     val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes)
@@ -356,6 +359,7 @@ class ImeController(
                         !antes.endsWith(c.first) -> "texto do campo nao confere"
                         else -> "corrigiu"
                     })
+                    if (aprende) br.com.aguiarsensei.palavras.Palavras.aprender(antes, c?.takeIf { antes.endsWith(it.first) }?.second)
                     if (c != null && antes.endsWith(c.first)) {
                         repeat(c.first.codePointCount(0, c.first.length)) { emitBackspace() }
                         emitText(c.second.asK3String())
@@ -621,6 +625,21 @@ class ImeController(
          * e-mail, endereço, campo "sem sugestões" nem em campo do navegador/site que pediu
          * autocorrect="off" (resposta de exercício do Aguiar Sensei: o erro do aluno tem de aparecer).
          */
+        /**
+         * 0.1.3: pode aprender a palavra do aluno aqui? Só no modo português, com a opção ligada, fora
+         * de senha/e-mail/endereço, modo anônimo e campo que pediu "sem sugestões" (inclui as
+         * respostas do site). Nada é enviado: fica em Memoria, no celular.
+         */
+        fun podeAprender(): Boolean {
+            if (!br.com.aguiarsensei.escrita.PrefsEscrita.aprender.value) return false
+            if (br.com.aguiarsensei.entrada.Entrada.modo.value != br.com.aguiarsensei.entrada.Modo.PT) return false
+            val info = state.editor.info
+            if (info.isRawInputEditor || state.flags.isIncognitoMode || state.flags.imeUiMode != ImeUiMode.TEXT) return false
+            val attrs = info.inputAttributes
+            return attrs.type == dev.patrickgold.florisboard.ime.editor.InputAttributes.Type.TEXT &&
+                attrs.variation !in SEM_CORRECAO && !attrs.flagTextNoSuggestions
+        }
+
         /** Por que NÃO corrigir aqui (null = pode). Só o motivo vai para o log de diagnóstico. */
         private fun motivoSemCorrecao(): String? {
             if (!br.com.aguiarsensei.escrita.PrefsEscrita.corrigir.value) return "opcao_desligada"
@@ -645,6 +664,10 @@ class ImeController(
             // Aguiar Sensei: troca o pedaço de palavra antes do cursor pela sugestão e põe um espaço.
             val antes = state.content.surroundingText.textBefore.toString()
             val troca = br.com.aguiarsensei.entrada.Entrada.escolher(antes, text)
+            // 0.1.3: escolha de propósito conta em dobro (o "“palavra”" mantido também).
+            if (podeAprender()) br.com.aguiarsensei.palavras.Palavras.aprender(
+                antes, text.removePrefix(br.com.aguiarsensei.palavras.Palavras.ASPAS_ABRE).removeSuffix(br.com.aguiarsensei.palavras.Palavras.ASPAS_FECHA), 2,
+            )
             repeat(troca.apagar) { emitBackspace() }
             emitText(troca.escrever.asK3String())
             espacoDaSugestao = troca.escrever.endsWith(" ")

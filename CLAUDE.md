@@ -25,7 +25,7 @@ Como medir:
 
 ### 2. Segurança e privacidade
 - **O que o aluno digita ou escreve nunca sai do celular.** Para a internet só vão: código de conexão, token do aparelho, pergunta "qual a língua agora?", UM kanji/hanzi cuja ordem dos traços saiu errada 2 em 3 vezes (para a página Revisar — exceção aprovada pelo professor em 2026-12-10, nunca o texto escrito) e downloads de modelos/dicionários. Nada de log de teclas, nem em `flog`/logcat de produção.
-- Campos de **senha**, modo anônimo e `flagTextNoSuggestions`: sem sugestões, sem aprendizado e sem consulta ao site.
+- Campos de **senha**, modo anônimo e `flagTextNoSuggestions`: sem aprendizado de palavras (Memoria, 0.1.3) e sem correção automática; senha/e-mail/URL também sem sugestões.
 - **Tokens e segredos:**
   - token do aparelho só em SharedPreferences privadas, fora do backup (`backup_rules.xml`/`data_extraction_rules`);
   - nenhuma chave de servidor, keystore ou `google-services.json` com segredo no repositório;
@@ -358,6 +358,12 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 
 - **Barra de sugestões no site**: o campo de resposta do site pede "sem corretor" (`autoComplete/autoCorrect/spellCheck` off, site 1.5.35), e a 0.0.43 escondia a barra nesses campos do navegador. Agora a barra aparece (`RegraCampo.sugere`), mas a correção AUTOMÁTICA continua desligada no navegador (`motivoSemCorrecao`): o aluno escolhe, o teclado não troca sozinho. Exceção: resposta em **inglês** (o site avisa a língua; `Site.linguaResposta`, só na memória) fica sem barra, para a ortografia ser do aluno.
 - **Escrita à mão, desempate pela palavra** (`escrita/ContextoPalavra.kt`): o ML Kit agora recebe os 20 caracteres antes do cursor (`setPreContext`), e o painel compara o caractere anterior (com os palpites dele, o "Trocar:") e os palpites do atual com o dicionário (ja: kana-kanji.txt; zh: pinyin.txt, 4 primeiras palavras por leitura). O par que forma palavra ganha: 小 + ル → 少し (o anterior é trocado e um aviso escrito diz a troca). Nota: palavra inteira 3, começo de palavra 1,5, −0,4 por posição no atual e −0,6 no anterior; empate fica com o ML Kit.
+
+## Palavras do aluno (Aguiarsensei_teclado 0.1.3)
+
+- Pedido do professor (2026-12-12): entender o contexto e as palavras que o aluno mais usa. `palavras/Memoria.kt` guarda, **só no celular** (`noBackupFilesDir/aguiar_memoria.txt`, fora do backup), palavras soltas e pares "anterior → palavra" com contagem — nunca frases. Até 3000 palavras e 5000 pares; passou, tudo cai pela metade (o pouco usado some). Grava em segundo plano a cada 10 palavras.
+- Aprende ao dar espaço/pontuação (a palavra corrigida, se houve correção), ao tocar numa sugestão (peso 2) e ao deslizar. Só no modo PT, com "Aprender minhas palavras" ligado (Ajustes; botão "Apagar o que o teclado aprendeu"), fora de senha/e-mail/URL, anônimo e `flagTextNoSuggestions` (`ImeController.podeAprender`).
+- Usa: `Palavras.bonusDoAluno` nas sugestões (1,2·ln(1+vezes) + 1,5·ln(1+vezes do par)); palavras do aluno fora do dicionário aparecem depois de 2 usos; previsão da próxima palavra mostra primeiro o jeito do aluno; não corrige palavra que ele já escreveu 2 vezes exatamente assim (`usouAssim`, acento conta: "nao" continua virando "não"); deslizar pega 8 pelo gesto e reordena com `notaContexto` (par comum do português + jeito do aluno), e as palavras do aluno entram no deslizar na próxima vez que o teclado abrir. PRIVACIDADE.md atualizada.
 
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Aguiarsensei_teclado X.Y.Z - descrição` (subir o Z a cada entrega). Até a 0.0.51 os commits se chamavam `Teclado X.Y.Z`; a partir de 2026-12-11 o número é o da versão do app.
