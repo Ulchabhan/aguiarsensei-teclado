@@ -75,6 +75,7 @@ class AjustesActivity : ComponentActivity() {
         br.com.aguiarsensei.cosmeticos.Desbloqueios.carregar(this)
         br.com.aguiarsensei.cosmeticos.AjustesEfeito.carregar(this)
         br.com.aguiarsensei.cosmeticos.Senbazuru.preparar(this)
+        br.com.aguiarsensei.cosmeticos.Orochi.preparar(this)
         TemaTeclado.carregar(this)
         setContent {
             val escuro = isSystemInDarkTheme()

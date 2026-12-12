@@ -34,6 +34,10 @@ object SonsTeclado {
     @Volatile private var pool: SoundPool? = null
     private val ids = IntArray(SomTecla.entries.size)
     @Volatile private var prontos = 0
+    /** Sons do Orochi (0.0.51): escama na letra, tum grave no espaço, estalo seco no apagar e o gongo no Enter. */
+    private val idsOrochi = IntArray(SomTecla.entries.size)
+    @Volatile private var prontosOrochi = 0
+    @Volatile private var poolOrochi: SoundPool? = null
 
     /** Ganho de base: os arquivos estão normalizados a 0 dBFS, alto demais para um toque. */
     private const val GANHO = 0.55f
@@ -59,6 +63,39 @@ object SonsTeclado {
         pool = p
     }
 
+    @Synchronized
+    fun prepararOrochi(ctx: Context) {
+        if (poolOrochi != null) return
+        val p = SoundPool.Builder()
+            .setMaxStreams(4)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+        p.setOnLoadCompleteListener { _, _, status -> if (status == 0) prontosOrochi++ }
+        val app = ctx.applicationContext
+        idsOrochi[SomTecla.LETRA.ordinal] = p.load(app, R.raw.orochi_tecla, 1)
+        idsOrochi[SomTecla.APAGAR.ordinal] = p.load(app, R.raw.orochi_apagar, 1)
+        idsOrochi[SomTecla.ESPACO.ordinal] = p.load(app, R.raw.orochi_espaco, 1)
+        idsOrochi[SomTecla.CARIMBO.ordinal] = p.load(app, R.raw.orochi_gongo, 1)
+        poolOrochi = p
+    }
+
+    /** Toca um som do Orochi (o selo do traço usa o espaço). */
+    fun tocarOrochi(som: SomTecla, volume: Float): Boolean {
+        val p = poolOrochi ?: return false
+        if (prontosOrochi < idsOrochi.size) return false
+        // O gongo é longo e cheio: um pouco mais baixo que as teclas.
+        val v = (volume * GANHO * if (som == SomTecla.CARIMBO) 0.8f else 1f).coerceIn(0f, 1f)
+        if (v < 0.01f) return true
+        val tom = 1f + (Random.nextFloat() - 0.5f) * 0.08f
+        p.play(idsOrochi[som.ordinal], v, v, 1, 0, tom)
+        return true
+    }
+
     /** Para botões próprios (Enter do quadro de escrita): toca se o som e o tipo "papel" estiverem ligados. */
     fun tocarSeLigado(som: SomTecla) {
         if (br.com.aguiarsensei.escrita.PrefsEscrita.tipoSom.value != TipoSom.PAPEL) return
@@ -69,6 +106,7 @@ object SonsTeclado {
 
     /** Toca [som] com [volume] 0..1 (da preferência). Devolve false se ainda não carregou. */
     fun tocar(som: SomTecla, volume: Float): Boolean {
+        if (br.com.aguiarsensei.cosmeticos.TemaOrochi.sons && tocarOrochi(som, volume)) return true
         val p = pool ?: return false
         if (prontos < ids.size) return false
         val v = (volume * GANHO).coerceIn(0f, 1f)

@@ -22,6 +22,7 @@
     "--on-surface": "#eeebe4",
     "--on-surface-variant": "#a6aab3",
     "--func": "#151a22",
+    "--on-func": "#eeebe4",
     "--func-pressed": "#2d3341",
     "--border": "#2d3341",
     "--key-pressed": "#151a22",
@@ -79,20 +80,20 @@
   },
   "key[targetlayer=`shift`,`base`,`symbol-1`,`symbol-2`,`numeric`]": {
     "background": "var(--func)",
-    "foreground": "var(--on-surface)",
+    "foreground": "var(--on-func)",
     "font-size": "18sp"
   },
   "key[targetlayer=`shift`,`base`,`symbol-1`,`symbol-2`,`numeric`]:pressed": {
     "background": "var(--func-pressed)",
-    "foreground": "var(--on-surface)"
+    "foreground": "var(--on-func)"
   },
   "key[output=`@k3:action/backspace`,`@k3:action/delete`]": {
     "background": "var(--func)",
-    "foreground": "var(--on-surface)"
+    "foreground": "var(--on-func)"
   },
   "key[output=`@k3:action/backspace`,`@k3:action/delete`]:pressed": {
     "background": "var(--func-pressed)",
-    "foreground": "var(--on-surface)"
+    "foreground": "var(--on-func)"
   },
   "key[output=`@k3:action/enter`]": {
     "background": "var(--primary)",

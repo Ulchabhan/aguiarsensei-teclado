@@ -173,6 +173,21 @@ fun ImeKeyboardBox(
             br.com.aguiarsensei.deslizar.DeslizarNoTeclado.rastroSumindo.clear()
         }
 
+        // Aguiar Sensei 0.0.51: o fundo vivo do Orochi acende sob a tecla tocada e o Enviar soa o gongo.
+        val teclaApertada = trackedOutputPointer?.downKey
+        LaunchedEffect(teclaApertada) {
+            val k = teclaApertada ?: return@LaunchedEffect
+            if (!br.com.aguiarsensei.cosmeticos.TemaOrochi.estado.value.fundo) return@LaunchedEffect
+            val b = k.bounds
+            br.com.aguiarsensei.cosmeticos.ToquesOrochi.tocar(
+                (b.topLeft.x + b.width / 2f) * tamanhoTeclado.width,
+                (b.topLeft.y + b.height / 2f) * tamanhoTeclado.height,
+                gongo = k.attrs.output == dev.patrickgold.florisboard.ime.keyboard3.ImeActions.Enter,
+            )
+        }
+        val temaController = dev.patrickgold.florisboard.ime.theme.LocalThemeController.current
+        val modoTema by temaController.effectiveThemeMode.collectAsState(dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT)
+
         val keyboardRowHeightDp = FlorisImeSizing.keyboardRowBaseHeight
         val peekLineWidthPx = with(density) { 8.dp.toPx() }
 
@@ -221,6 +236,10 @@ fun ImeKeyboardBox(
                     }
                 }
         ) {
+            br.com.aguiarsensei.cosmeticos.FundoOrochiSeLigado(
+                Modifier.matchParentSize(),
+                noite = modoTema == dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT,
+            )
             for (touchKey in activeTouchLayer.keys) {
                 if (touchKey.attrs.gap) {
                     continue
@@ -326,6 +345,12 @@ private fun ImeKeyboardKeyBox(
         label = "tecla",
     )
 
+    // Aguiar Sensei 0.0.51: letras Mincho com o Orochi (Snygg sem fonte própria herda o estilo de texto).
+    val orochi by br.com.aguiarsensei.cosmeticos.TemaOrochi.estado.collectAsState()
+    androidx.compose.material3.ProvideTextStyle(
+        if (orochi.fonte) androidx.compose.ui.text.TextStyle(fontFamily = br.com.aguiarsensei.cosmeticos.TemaOrochi.MINCHO)
+        else androidx.compose.material3.LocalTextStyle.current,
+    ) {
     SnyggBox(
         FlorisImeUi.Key.elementName,
         attributes = attributes,
@@ -370,6 +395,7 @@ private fun ImeKeyboardKeyBox(
             )
         }
         // TODO flick hints
+    }
     }
     LongPressBox(
         longPress = longPress,

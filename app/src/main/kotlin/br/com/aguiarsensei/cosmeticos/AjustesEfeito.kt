@@ -72,10 +72,24 @@ object AjustesEfeito {
         Parametro("som", "Som de papel", "Papel ao escrever e dobras ao virar letra (só com o som das teclas ligado)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Ligado", "Desligado")),
     )
 
+    val OROCHI = listOf(
+        Parametro("escama", "Tamanho das escamas", "Escamas pequenas e juntas ou grandes", 0.7f, 1.6f, 0.05f, 1f, Formato.VEZES),
+        Parametro("brasa", "Brilho das brasas", "A luz de brasa em volta do corpo da serpente", 0f, 1f, 0.05f, 0.5f),
+        Parametro("respira", "Brasas respirando", "Quanto a brasa pulsa da cauda para a cabeça", 0f, 1f, 0.05f, 0.5f),
+        Parametro("faiscas", "Faíscas na ponta do dedo", "As fagulhas que saem enquanto você escreve", 0f, 1f, 0.05f, 0.25f),
+        Parametro("serpentes", "Serpentes de brasa", "Quantas serpentes saem quando o traço vira letra (até as 8 cabeças)", 0f, 8f, 1f, 2f, Formato.NUMERO),
+        Parametro("selo", "Selo 八", "O carimbo de laca que aparece quando o traço vira letra", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Sim", "Não")),
+        Parametro("som", "Sons do Orochi", "Brasas ao escrever e o som próprio das teclas (só com o som das teclas ligado)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Ligado", "Desligado")),
+        Parametro("tema", "Tema do teclado Orochi", "Teclas de laca com letras em ouro (noite) ou papel kinari (dia)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Sim", "Não")),
+        Parametro("fundo", "Fundo vivo atrás das teclas", "Brilho de seda, escamas e brasas que passam devagar; o Enviar soa como gongo", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Sim", "Não")),
+        Parametro("fonte", "Letras das teclas", "Mincho (pincel japonês) ou a letra de sempre do celular", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Mincho", "Do celular")),
+    )
+
     fun parametros(e: EstiloTraco): List<Parametro> = when (e) {
         EstiloTraco.TANABATA -> TANABATA
         EstiloTraco.KITSUNE -> KITSUNE
         EstiloTraco.SENBAZURU -> SENBAZURU
+        EstiloTraco.OROCHI -> OROCHI
         else -> emptyList()
     }
 

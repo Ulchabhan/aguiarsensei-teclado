@@ -61,3 +61,11 @@ pares-pt.txt — contagens de pares de palavras seguidas, calculadas a partir da
   contagens. Transformação: só palavras de palavras-pt.txt, sem os nomes muito repetidos do
   Tatoeba (Tom, Mary, John, Maria), pares vistos ao menos 2 vezes, até 40 por palavra
   (tools/gerar-pares.mjs).
+
+Fonte das teclas do tema Orochi
+
+res/font/mincho_teclas.ttf — Shippori Mincho B1 ExtraBold, Copyright 2021 The Shippori Mincho
+  Project Authors (https://github.com/fontdasu/ShipporiMincho). Licença: SIL Open Font License 1.1
+  (texto completo em OFL-ShipporiMincho.txt). Versão modificada: só os caracteres das teclas
+  (ASCII, acentos do português, alguns sinais, 送 e 八), cortada com tools/cortar-fonte.cjs.
+  É distribuída sob a mesma licença.

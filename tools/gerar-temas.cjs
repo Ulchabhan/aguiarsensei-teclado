@@ -1,4 +1,6 @@
-// Gera os temas do teclado aguiar_washi.json (dia) e aguiar_sumi.json (noite) a partir de floris_day.json
+// Gera os temas do teclado aguiar_washi.json (dia), aguiar_sumi.json (noite) e os do cosmético Orochi
+// (aguiar_orochi_noite / aguiar_orochi_dia, Teclado 0.0.51: laca, teclas translúcidas sobre o fundo vivo e
+// letras em ouro) a partir de floris_day.json
 // (só cores, teclas e a linha de baixo dos painéis mudam). Uso: node tools/gerar-temas.cjs
 // Cores da prancha 01 (arte-teclado/prancha-01-direcao-visual), que vêm dos tokens do site.
 const fs = require('fs'), path = require('path');
@@ -12,7 +14,7 @@ const paletas = {
     '--spacer-color': 'rgba(23, 25, 31, 0.2)', '--one-hand-background': '#fbf7ef', '--one-hand-foreground': '#5a5e68',
     '--incognito-icon-color': '#17191f11', '--on-primary': '#ffffff', '--on-background': '#17191f',
     '--on-background-disabled': 'rgb(160, 156, 148)', '--on-surface': '#17191f', '--on-surface-variant': '#5a5e68',
-    '--func': '#e9e1d2', '--func-pressed': '#e2dacb', '--border': '#e2dacb', '--key-pressed': '#e9e1d2',
+    '--func': '#e9e1d2', '--on-func': '#17191f', '--func-pressed': '#e2dacb', '--border': '#e2dacb', '--key-pressed': '#e9e1d2',
   },
   aguiar_sumi: {
     '--primary': '#e24a3e', '--primary-variant': '#c23a2f', '--secondary': '#e8b64a', '--secondary-variant': '#c68c14',
@@ -21,7 +23,28 @@ const paletas = {
     '--spacer-color': 'rgba(238, 235, 228, 0.2)', '--one-hand-background': '#151a22', '--one-hand-foreground': '#eeebe4',
     '--incognito-icon-color': '#ffffff11', '--on-primary': '#13161d', '--on-background': '#eeebe4',
     '--on-background-disabled': '#eeebe448', '--on-surface': '#eeebe4', '--on-surface-variant': '#a6aab3',
-    '--func': '#151a22', '--func-pressed': '#2d3341', '--border': '#2d3341', '--key-pressed': '#151a22',
+    '--func': '#151a22', '--on-func': '#eeebe4', '--func-pressed': '#2d3341', '--border': '#2d3341', '--key-pressed': '#151a22',
+  },
+  // Orochi 八岐大蛇: laca negra e ouro. As teclas são translúcidas: o fundo vivo (FundoOrochi) passa por baixo.
+  aguiar_orochi_noite: {
+    '--primary': '#c23326', '--primary-variant': '#8f1f17', '--secondary': '#ecc977', '--secondary-variant': '#d2a84e',
+    '--background': '#0f0b0a', '--background-variant': '#1a1210', '--surface': 'rgba(33, 24, 22, 0.72)', '--surface-variant': '#1e1513',
+    '--popup-surface': '#1e1513', '--focused-popup-surface': '#3b120d', '--drag-marker': '#c23326',
+    '--spacer-color': 'rgba(236, 201, 119, 0.2)', '--one-hand-background': '#1a1210', '--one-hand-foreground': '#ecc977',
+    '--incognito-icon-color': '#ffffff11', '--on-primary': '#fff3d6', '--on-background': '#f1e6cf',
+    '--on-background-disabled': '#f1e6cf55', '--on-surface': '#ecc977', '--on-surface-variant': '#cfae6a',
+    '--func': 'rgba(59, 18, 13, 0.80)', '--on-func': '#ecc977', '--func-pressed': 'rgba(96, 30, 20, 0.90)',
+    '--border': 'rgba(210, 168, 78, 0.30)', '--key-pressed': 'rgba(74, 30, 20, 0.88)',
+  },
+  aguiar_orochi_dia: {
+    '--primary': '#c23326', '--primary-variant': '#8f1f17', '--secondary': '#a8743a', '--secondary-variant': '#8a5c2a',
+    '--background': '#e3d6c0', '--background-variant': '#d5c6ac', '--surface': 'rgba(251, 246, 236, 0.86)', '--surface-variant': '#efe5d3',
+    '--popup-surface': '#fbf6ec', '--focused-popup-surface': '#e8dcc6', '--drag-marker': '#c23326',
+    '--spacer-color': 'rgba(26, 18, 16, 0.2)', '--one-hand-background': '#efe5d3', '--one-hand-foreground': '#1a1210',
+    '--incognito-icon-color': '#1a121011', '--on-primary': '#fff3d6', '--on-background': '#1a1210',
+    '--on-background-disabled': 'rgb(150, 138, 120)', '--on-surface': '#1a1210', '--on-surface-variant': '#5a4a3c',
+    '--func': 'rgba(26, 18, 16, 0.88)', '--on-func': '#ecc977', '--func-pressed': 'rgba(59, 18, 13, 0.92)',
+    '--border': 'rgba(140, 100, 40, 0.35)', '--key-pressed': 'rgba(232, 220, 198, 0.94)',
   },
 };
 const formas = {
@@ -35,10 +58,10 @@ const teclas = {
   'key': { background: 'var(--surface)', foreground: 'var(--on-surface)', 'font-size': '22sp', shape: 'var(--shape)',
     'border-color': 'var(--border)', 'border-width': '1dp', 'shadow-elevation': '1dp', 'text-max-lines': '1' },
   'key:pressed': { background: 'var(--key-pressed)', foreground: 'var(--on-surface)' },
-  [`key[targetlayer=${FUNC_CAMADAS}]`]: { background: 'var(--func)', foreground: 'var(--on-surface)', 'font-size': '18sp' },
-  [`key[targetlayer=${FUNC_CAMADAS}]:pressed`]: { background: 'var(--func-pressed)', foreground: 'var(--on-surface)' },
-  [`key[output=${FUNC_APAGAR}]`]: { background: 'var(--func)', foreground: 'var(--on-surface)' },
-  [`key[output=${FUNC_APAGAR}]:pressed`]: { background: 'var(--func-pressed)', foreground: 'var(--on-surface)' },
+  [`key[targetlayer=${FUNC_CAMADAS}]`]: { background: 'var(--func)', foreground: 'var(--on-func)', 'font-size': '18sp' },
+  [`key[targetlayer=${FUNC_CAMADAS}]:pressed`]: { background: 'var(--func-pressed)', foreground: 'var(--on-func)' },
+  [`key[output=${FUNC_APAGAR}]`]: { background: 'var(--func)', foreground: 'var(--on-func)' },
+  [`key[output=${FUNC_APAGAR}]:pressed`]: { background: 'var(--func-pressed)', foreground: 'var(--on-func)' },
   'key[output=`@k3:action/enter`]': { background: 'var(--primary)', foreground: 'var(--on-primary)', 'border-color': 'var(--primary)', 'font-size': '15sp' },
   'key[output=`@k3:action/enter`]:pressed': { background: 'var(--primary-variant)', foreground: 'var(--on-primary)', 'border-color': 'var(--primary-variant)' },
   'key[output=` `]': { background: 'var(--surface)', foreground: 'var(--on-surface-variant)', 'font-size': '14sp', 'text-overflow': 'ellipsis' },
@@ -55,6 +78,11 @@ for (const [id, cores] of Object.entries(paletas)) {
       continue;
     }
     saida[k] = v;
+  }
+  if (id.startsWith('aguiar_orochi')) {
+    // Enter de laca vermelha com borda de ouro; sem sombra nas teclas (a sombra suja o vidro translúcido).
+    saida['key'] = { ...saida['key'], 'shadow-elevation': '0dp' };
+    saida['key[output=`@k3:action/enter`]'] = { ...saida['key[output=`@k3:action/enter`]'], 'border-color': 'var(--secondary)' };
   }
   saida['smartbar-candidate-word'] = { ...saida['smartbar-candidate-word'], 'font-size': '16sp' };
   saida['glide-trail'] = { foreground: 'var(--primary)' };

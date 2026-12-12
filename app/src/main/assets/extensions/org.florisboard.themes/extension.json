@@ -29,6 +29,22 @@
       "isNight": true
     },
     {
+      "id": "aguiar_orochi_noite",
+      "label": "Orochi 八岐大蛇 (noite)",
+      "authors": [
+        "Aguiar Sensei"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "aguiar_orochi_dia",
+      "label": "Orochi 八岐大蛇 (dia)",
+      "authors": [
+        "Aguiar Sensei"
+      ],
+      "isNight": false
+    },
+    {
       "id": "floris_day",
       "label": "Clássico claro",
       "authors": [

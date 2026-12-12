@@ -165,11 +165,16 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val luzMagica = luzTanabata || luzKitsune
     val onibi = remember { br.com.aguiarsensei.cosmeticos.Onibi() }
     val tsurus = remember { br.com.aguiarsensei.cosmeticos.Tsurus() }
+    val brasas = remember { br.com.aguiarsensei.cosmeticos.BrasasOrochi() }
     remember { br.com.aguiarsensei.cosmeticos.AjustesEfeito.carregar(context) }
     LaunchedEffect(estilo) {
         if (estilo == EstiloTraco.SENBAZURU) withContext(Dispatchers.IO) {
             br.com.aguiarsensei.cosmeticos.Senbazuru.preparar(context.applicationContext)
             br.com.aguiarsensei.cosmeticos.SomSenbazuru.preparar(context.applicationContext)
+        }
+        if (estilo == EstiloTraco.OROCHI) withContext(Dispatchers.IO) {
+            br.com.aguiarsensei.cosmeticos.Orochi.preparar(context.applicationContext)
+            br.com.aguiarsensei.cosmeticos.SomOrochi.preparar(context.applicationContext)
         }
     }
     val poeira = remember { br.com.aguiarsensei.cosmeticos.PoeiraEstelar() }
@@ -288,6 +293,12 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     dens, tracoDp, relogio.value, comSelo,
                 )
                 br.com.aguiarsensei.cosmeticos.SomSenbazuru.dobrar(comSelo)
+            }
+            else if (estilo == EstiloTraco.OROCHI) {
+                val aj = br.com.aguiarsensei.cosmeticos.AjustesEfeito
+                val comSelo = aj.sim(EstiloTraco.OROCHI, "selo")
+                brasas.virar(saindo, aj.valor(EstiloTraco.OROCHI, "serpentes").toInt(), dens, tracoDp, relogio.value, comSelo)
+                if (comSelo) br.com.aguiarsensei.cosmeticos.SomOrochi.selo()
             }
             else poeira.subirAoCeu(saindo, dens)
         }
@@ -524,6 +535,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 }
                 if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, !noturno)
                 else if (animarMagia && estilo == EstiloTraco.SENBAZURU) br.com.aguiarsensei.cosmeticos.TsurusNoQuadro(tsurus, relogio, atual)
+                else if (animarMagia && estilo == EstiloTraco.OROCHI) br.com.aguiarsensei.cosmeticos.BrasasNoQuadro(brasas, relogio, atual, acabamento, noturno, animarMagia)
                 else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, !noturno)
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
@@ -670,6 +682,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         // Sobre o site o fundo é desconhecido: as bolinhas levam a névoa escura para aparecer.
                         if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, true)
                         else if (animarMagia && estilo == EstiloTraco.SENBAZURU) br.com.aguiarsensei.cosmeticos.TsurusNoQuadro(tsurus, relogio, atual)
+                        else if (animarMagia && estilo == EstiloTraco.OROCHI) br.com.aguiarsensei.cosmeticos.BrasasNoQuadro(brasas, relogio, atual, acabamento, false, animarMagia)
                         else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, false)
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.

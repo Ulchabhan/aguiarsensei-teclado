@@ -33,6 +33,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     KITSUNE("Kitsune-bi 狐火", "O traço acende como fogo-fátuo azul e vira bolinhas de fogo que flutuam", "ja-kitsune-men"),
     /** Cosmético do artefato Senbazuru (0.0.47): tira de papel dobrado que vira tsurus, selo 千 e som de papel. */
     SENBAZURU("Senbazuru 千羽鶴", "O traço vira uma tira de papel dobrado; a letra pronta vira tsurus que voam", "ja-senbazuru"),
+    /** Cosmético do artefato Yamata no Orochi (0.0.51, teclado inteiro): corpo de escamas em brasa, serpentes, selo 八, tema, fundo vivo e sons. */
+    OROCHI("Orochi 八岐大蛇", "O traço vira o corpo de escamas da serpente em brasa; a letra pronta solta serpentes de brasa", "ja-orochi"),
     ;
 
     val magico get() = cosmetico != null
@@ -202,6 +204,10 @@ fun DrawScope.desenharTracos(
                 validos, larg, apagar * apagar * kotlin.math.sqrt(apagar), System.currentTimeMillis(), magia?.tempo ?: 0f, ultimoAberto,
                 magia?.acabamento ?: 0, escuro = tinta.luminance() > 0.5f, animar = magia?.animar ?: false,
             )
+        }
+        EstiloTraco.OROCHI -> with(br.com.aguiarsensei.cosmeticos.Orochi) {
+            // Tinta clara = fundo escuro: a brasa soma luz. Sem magia (amostras): parado, em bronze.
+            corpos(validos, larg, escuro = tinta.luminance() > 0.5f, magia = magia, ultimoAberto = ultimoAberto)
         }
         EstiloTraco.KITSUNE -> with(br.com.aguiarsensei.cosmeticos.KitsuneBi) {
             // Sem shader (Android 12 ou menos, amostras): halo azul em camadas e o fio claro.

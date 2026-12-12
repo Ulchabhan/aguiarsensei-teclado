@@ -17,6 +17,8 @@ enum class JeitoDeSumir {
     ONIBI,
     /** Senbazuru (0.0.47): o papel some enquanto os tsurus voam e o selo 千 carimba. */
     TSURUS,
+    /** Orochi (0.0.51): uma onda de calor percorre o corpo (as escamas viram brasa e cinza) e saem serpentes de brasa. */
+    CALOR,
     ;
 
     companion object {
@@ -24,6 +26,7 @@ enum class JeitoDeSumir {
             EstiloTraco.TANABATA -> SUBIR_ESTRELAS
             EstiloTraco.KITSUNE -> ONIBI
             EstiloTraco.SENBAZURU -> TSURUS
+            EstiloTraco.OROCHI -> CALOR
             else -> ESMAECER
         }
     }
