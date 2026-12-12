@@ -350,6 +350,10 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - Tamanho: fonte 169 KB + sons 262 KB + escama 6 KB.
 - Ainda não visto no celular (estava fora do cabo): compilação do shader, cara das teclas translúcidas, sons e a troca de tema.
 
+## Tema ☀/🌙 com um toque (Aguiarsensei_teclado 0.1.1)
+
+- Pedido do professor: o modo diurno/noturno precisa estar à mão dentro do teclado. Botão `BotaoTema` (☀ = diurno em uso, 🌙 = noturno em uso, 48 dp) na faixa de cima, logo depois do PT/あ (Smartbar e PainelKana), e "☀ Dia" / "🌙 Noite" entre os botões do quadro de escrita. Um toque troca para o oposto (`TemaTeclado.alternar` / `trocarRapido`) e fixa a escolha em Diurno ou Noturno; o aviso escrito diz o tema novo e que para voltar a seguir o site é em Ajustes do teclado › Tema. Funciona junto com o Orochi (troca laca noite ⇄ kinari dia).
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Aguiarsensei_teclado X.Y.Z - descrição` (subir o Z a cada entrega). Até a 0.0.51 os commits se chamavam `Teclado X.Y.Z`; a partir de 2026-12-11 o número é o da versão do app.
 - **Versão do app** (`gradle.properties`): `projectVersionName` = mesma versão do commit (começou em 0.1.0, no lugar do 0.6.0 herdado do FlorisBoard) e `projectVersionCode` sobe 1 a cada versão entregue a alunos (nunca desce: o Android recusa instalar por cima de um número maior; ficou 120 porque o app de teste já tinha 119). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).

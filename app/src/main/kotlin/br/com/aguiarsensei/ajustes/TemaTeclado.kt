@@ -69,6 +69,16 @@ object TemaTeclado {
         }
     }
 
+    /** Botão ☀/🌙 do teclado: troca para o tema oposto ao que está na tela. Regra pura (TemaTecladoTest). */
+    fun alternar(noiteAgora: Boolean): EscolhaTema = if (noiteAgora) EscolhaTema.DIA else EscolhaTema.NOITE
+
+    /** Troca rápida dentro do teclado, com o aviso escrito do que aconteceu. */
+    fun trocarRapido(ctx: Context, noiteAgora: Boolean) {
+        escolher(ctx, alternar(noiteAgora))
+        val depois = if (noiteAgora) "diurno (claro)" else "noturno (escuro)"
+        br.com.aguiarsensei.aviso.Aviso.mostrar("Tema $depois. Para voltar a seguir o site: Ajustes do teclado › Tema.", longo = true)
+    }
+
     fun escolher(ctx: Context, e: EscolhaTema) {
         carregar(ctx)
         _escolha.value = e

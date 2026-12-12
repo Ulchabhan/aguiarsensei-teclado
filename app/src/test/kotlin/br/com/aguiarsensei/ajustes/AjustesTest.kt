@@ -18,6 +18,13 @@ class AjustesTest {
         assertEquals(PreferredThemeMode.FOLLOW_SYSTEM, TemaTeclado.modoPara(EscolhaTema.CELULAR, "escuro"))
     }
 
+    @Test fun botaoDoTecladoTrocaParaOTemaOposto() {
+        assertEquals(EscolhaTema.DIA, TemaTeclado.alternar(noiteAgora = true))
+        assertEquals(EscolhaTema.NOITE, TemaTeclado.alternar(noiteAgora = false))
+        // A escolha do botão é fixa: o site não desfaz o que o aluno acabou de pedir.
+        assertEquals(PreferredThemeMode.ALWAYS_DAY, TemaTeclado.modoPara(TemaTeclado.alternar(true), "escuro"))
+    }
+
     @Test fun pincelEngrossaDevagarEAfinaRapido() {
         val devagar = PrefsEscrita.larguraPincel(10f, velocidade = 0.05f, densidade = 3f)
         val rapido = PrefsEscrita.larguraPincel(10f, velocidade = 6f, densidade = 3f)

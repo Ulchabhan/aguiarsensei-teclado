@@ -582,6 +582,14 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     ) { Rotulo("✎ Estilo") }
                     SnyggButton(
                         elementName = FlorisImeUi.MediaBottomRowButton.elementName,
+                        onClick = { br.com.aguiarsensei.ajustes.TemaTeclado.trocarRapido(context, noturno) },
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        modifier = Modifier.heightIn(min = 44.dp).semantics {
+                            contentDescription = "Tema do teclado: " + (if (noturno) "noturno (escuro)" else "diurno (claro)") + ". Toque para mudar"
+                        },
+                    ) { Rotulo(if (noturno) "🌙 Noite" else "☀ Dia") }
+                    SnyggButton(
+                        elementName = FlorisImeUi.MediaBottomRowButton.elementName,
                         onClick = { br.com.aguiarsensei.ajustes.AjustesActivity.abrir(context) },
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier.heightIn(min = 44.dp).semantics {

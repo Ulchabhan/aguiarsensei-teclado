@@ -150,6 +150,7 @@ fun PainelKana(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BotaoModo()
+            br.com.aguiarsensei.ajustes.BotaoTema()
             if (candidatos.isEmpty()) {
                 SnyggText(
                     elementName = FlorisImeUi.SmartbarCandidateWordText.elementName,

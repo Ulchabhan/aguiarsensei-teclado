@@ -350,6 +350,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             .height(FlorisImeSizing.smartbarHeight),
     ) {
         br.com.aguiarsensei.entrada.BotaoModo() // Aguiar Sensei: PT ↔ あ (japonês)
+        br.com.aguiarsensei.ajustes.BotaoTema() // Aguiar Sensei: ☀ diurno ↔ 🌙 noturno com um toque
         when (smartbarLayout) {
             SmartbarLayout.SUGGESTIONS_ONLY -> {
                 if (shouldShowInlineSuggestionsUi) {
