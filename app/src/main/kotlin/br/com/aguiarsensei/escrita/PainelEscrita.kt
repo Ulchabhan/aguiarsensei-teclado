@@ -114,6 +114,8 @@ import kotlin.math.min
 
 private const val PREFS = "aguiarsensei"
 private const val PAUSA_MS = 400L
+/** O automático espera mais quando o quadro só tem um pedaço (亻, 讠, 彳…): falta o resto da letra. */
+private const val ESPERA_PEDACO_MS = 700L
 
 
 @Composable
@@ -197,6 +199,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     var dicas by remember { mutableStateOf<List<Dica>>(emptyList()) }
     var vendoDica by remember { mutableStateOf(false) }
     var dicaVez by remember { mutableIntStateOf(0) } // muda para (re)tocar a animação
+    // Emenda (0.1.6): os candidatos da faixa já incluem o último escrito (可 + resto = 哥) e o SUBSTITUEM.
+    var emendando by remember { mutableStateOf<String?>(null) }
 
     val escopo = rememberCoroutineScope()
 
@@ -237,7 +241,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     }
 
     fun limparQuadro() {
-        tracos.clear(); atual.clear(); candidatos = emptyList(); versao++
+        tracos.clear(); atual.clear(); candidatos = emptyList(); emendando = null; versao++
     }
 
     fun esquecerUltimo() {
@@ -316,12 +320,43 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         }
     }
 
+    /** Dos palpites do último caractere, os que a forma dele permite trocar (可 bem escrito não vira 哥). */
+    fun trocasPossiveis(): List<String> {
+        val u = ultimo ?: return emptyList()
+        val lg = lingua
+        return Emenda.permitidos(ultimosTracos.semTempo(), listOf(u) + trocaveis.filter { it != u }.take(ContextoPalavra.PALPITES)) { OrdemTracos.gabarito(lg, it) }
+    }
+
+    /** A pausa caiu no meio da letra: [texto] já inclui o último escrito e fica no lugar dele. */
+    fun escreverEmenda(velho: String, texto: String, palpites: List<String>) {
+        val antesTxt = imeController.snapshotState().content.surroundingText.textBefore.toString()
+        val soAcrescenta = texto.startsWith(velho)
+        if (antesTxt.endsWith(velho)) {
+            if (!soAcrescenta) pendente = null // o pedaço não era uma letra: não vai para o histórico
+            imeController.updateStateBlocking {
+                if (!soAcrescenta) repeat(velho.codePointCount(0, velho.length)) { emitDescriptor(ImeActions.Backspace) }
+                emitText((if (soAcrescenta) texto.removePrefix(velho) else texto).asK3String())
+            }
+        } else {
+            imeController.updateStateBlocking { emitText(texto.removePrefix(velho).asK3String()) }
+        }
+        assentar()
+        ultimo = texto
+        trocaveis = palpites
+        ultimosTracos = ultimosTracos + tracos.toList()
+        dicas = emptyList(); vendoDica = false
+        conferirOrdem(texto)
+        soltarTracos()
+        limparQuadro()
+    }
+
     fun escrever(texto: String, palpites: List<String>) {
+        emendando?.let { escreverEmenda(it, texto, palpites); return }
         // Desempate pela palavra: se o anterior (escrito pelo painel) tinha outro palpite que forma
         // palavra com este (小 → 少 antes de し), troca o anterior junto.
         val antesTxt = imeController.snapshotState().content.surroundingText.textBefore.toString()
         val lg = lingua
-        val troca = ContextoPalavra.escolher(antesTxt, ultimo, trocaveis, listOf(texto)) { ContextoPalavra.conhece(lg, it) }?.anterior
+        val troca = ContextoPalavra.escolher(antesTxt, ultimo, trocasPossiveis(), listOf(texto)) { ContextoPalavra.conhece(lg, it) }?.anterior
         val velho = ultimo
         if (troca != null && velho != null) {
             pendente = null // o anterior mudou: não vai para o histórico de ordem como estava
@@ -362,7 +397,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     LaunchedEffect(versao, lingua, estado, autoMs) {
         opTracos.snapTo(1f) // voltou a escrever: o traço volta inteiro
         if (tracos.isEmpty()) {
-            candidatos = emptyList(); return@LaunchedEffect
+            candidatos = emptyList(); emendando = null; return@LaunchedEffect
         }
         delay(PAUSA_MS)
         if (atual.isNotEmpty()) return@LaunchedEffect // ainda escrevendo
@@ -370,11 +405,40 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         val brutos = Reconhecedor.reconhecer(lingua, tracos.toList(), tamanho.width.toFloat(), tamanho.height.toFloat(), antesTxt)
         // O palpite que forma palavra com o que vem antes sobe para o 1º lugar (✓).
         val lg = lingua
-        val melhor = ContextoPalavra.escolher(antesTxt, ultimo, trocaveis, brutos) { ContextoPalavra.conhece(lg, it) }?.atual
-        val achados = if (melhor == null || melhor == brutos.firstOrNull()) brutos else listOf(melhor) + brutos.filter { it != melhor }
+        val agora = tracos.toList()
+        // Só entre os que a FORMA permite: sem isto, 大 + 可 bem escrito virava 大哥.
+        val possiveis = withContext(Dispatchers.Default) {
+            Emenda.permitidos(agora.semTempo(), brutos.take(ContextoPalavra.PALPITES)) { OrdemTracos.gabarito(lg, it) }
+        }
+        val melhor = ContextoPalavra.escolher(antesTxt, ultimo, trocasPossiveis(), possiveis) { ContextoPalavra.conhece(lg, it) }?.atual
+        var achados = if (melhor == null || melhor == brutos.firstOrNull()) brutos else listOf(melhor) + brutos.filter { it != melhor }
+
+        // Emenda: o automático escreveu um pedaço (可) e o aluno continuou a mesma letra (哥)?
+        val velho = ultimo
+        val tracosVelhos = ultimosTracos
+        var novaEmenda: String? = null
+        if (velho != null && achados.isNotEmpty() && tracosVelhos.isNotEmpty() && antesTxt.endsWith(velho) &&
+            agora.first().first().t - tracosVelhos.last().last().t <= Emenda.PAUSA_MAX_MS && tracosVelhos.size + agora.size <= Emenda.TRACOS_MAX
+        ) {
+            val todos = tracosVelhos + agora
+            val juntos = Reconhecedor.reconhecer(lg, todos, tamanho.width.toFloat(), tamanho.height.toFloat(), antesTxt.removeSuffix(velho))
+            val junto = juntos.firstOrNull()
+            if (junto != null) {
+                val v = withContext(Dispatchers.Default) {
+                    Emenda.julgar(Emenda.medir(todos.semTempo(), tracosVelhos.size, velho, brutos.first(), junto) { OrdemTracos.gabarito(lg, it) })
+                }
+                val separados = achados.take(3).map { velho + it }
+                if (v != Emenda.Veredito.NAO) novaEmenda = velho
+                if (v == Emenda.Veredito.SIM) achados = (juntos.take(3) + separados).distinct()
+                if (v == Emenda.Veredito.TALVEZ) achados = (separados.take(1) + junto + separados.drop(1)).distinct()
+            }
+        }
+        if (atual.isNotEmpty()) return@LaunchedEffect // recomeçou a escrever enquanto reconhecia
+        emendando = novaEmenda
         candidatos = achados
         if (autoMs > 0 && achados.isNotEmpty()) {
-            val (antes, esmaece) = br.com.aguiarsensei.visual.Tempos.esmaecer(movimentoRasgo, (autoMs - PAUSA_MS).coerceAtLeast(0))
+            val pedaco = if (novaEmenda == null && Reconhecedor.soPedaco(lg, achados.first())) ESPERA_PEDACO_MS else 0L
+            val (antes, esmaece) = br.com.aguiarsensei.visual.Tempos.esmaecer(movimentoRasgo, (autoMs - PAUSA_MS).coerceAtLeast(0) + pedaco)
             delay(antes)
             if (atual.isNotEmpty()) return@LaunchedEffect
             if (esmaece > 0) {
@@ -461,7 +525,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                     val aviso = when {
                         estado is EstadoModelo.Baixando -> "Baixando o reconhecimento (${lingua.rotulo}), só desta vez…"
                         estado is EstadoModelo.Falhou -> "Não consegui baixar o reconhecimento. Verifique a internet."
-                        tracos.isEmpty() -> "Escreva um caractere no quadro"
+                        tracos.isEmpty() -> "Escreva no quadro: um ou mais caracteres"
                         else -> "Reconhecendo…"
                     }
                     SnyggText(elementName = FlorisImeUi.SmartbarCandidateWordText.elementName, modifier = Modifier.padding(horizontal = 12.dp), text = aviso)

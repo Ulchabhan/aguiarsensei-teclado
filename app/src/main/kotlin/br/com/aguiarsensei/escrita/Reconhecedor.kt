@@ -122,6 +122,12 @@ object Reconhecedor {
         return listOf(limpos[idx]) + limpos.filterIndexed { i, _ -> i != idx }
     }
 
+    /** É uma letra que o aluno escreve sozinha (kana ou ideograma do curso)? Pedaços como 亻 e 讠 não são. */
+    fun letraInteira(lingua: Lingua, s: String): Boolean = curso[lingua].isNullOrEmpty() || estaNoCurso(s, curso[lingua].orEmpty())
+
+    /** Só um pedaço de letra (亻, 讠, 彳…: radical que não é letra do curso)? O automático espera mais. */
+    fun soPedaco(lingua: Lingua, s: String): Boolean = radicais?.contains(s) == true && !letraInteira(lingua, s)
+
     private fun temHan(s: String) = s.codePoints().anyMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN }
 
     private fun temBopomofo(s: String) = s.codePoints().anyMatch { it in 0x3100..0x312F || it in 0x31A0..0x31BF }
