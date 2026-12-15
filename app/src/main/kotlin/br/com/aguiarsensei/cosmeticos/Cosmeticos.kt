@@ -82,10 +82,11 @@ object Desbloqueios {
     val mapa: StateFlow<Map<String, Int>> = _mapa
     @Volatile private var lido = false
 
-    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS)
 
     fun carregar(ctx: Context) {
         if (lido) return
+        if (!br.com.aguiarsensei.Armazenamento.liberado(ctx)) { val app = ctx.applicationContext; br.com.aguiarsensei.Armazenamento.quandoLiberado(app) { carregar(app) }; return }
         _mapa.value = ler(prefs(ctx).getString(CHAVE, null))
         lido = true
     }

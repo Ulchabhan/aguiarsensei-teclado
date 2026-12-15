@@ -37,20 +37,20 @@ object Entrada {
     val modo: StateFlow<Modo> = _modo
 
     fun carregar(context: Context) {
-        val s = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("modo", null)
+        val s = br.com.aguiarsensei.Armazenamento.prefs(context, PREFS).getString("modo", null)
         _modo.value = Modo.entries.firstOrNull { it.name == s } ?: Modo.PT
     }
 
     fun trocar(context: Context, novo: Modo) {
         _modo.value = novo
-        val ed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("modo", novo.name)
+        val ed = br.com.aguiarsensei.Armazenamento.prefs(context, PREFS).edit().putString("modo", novo.name)
         if (novo == Modo.JA || novo == Modo.KANA) ed.putString("ultimo_japones", novo.name)
         ed.apply()
     }
 
     /** O último jeito de digitar japonês que o aluno usou (あ romaji ou かな), para a troca automática. */
     fun ultimoJapones(context: Context): Modo? {
-        val s = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("ultimo_japones", null)
+        val s = br.com.aguiarsensei.Armazenamento.prefs(context, PREFS).getString("ultimo_japones", null)
         return Modo.entries.firstOrNull { it.name == s }
     }
 

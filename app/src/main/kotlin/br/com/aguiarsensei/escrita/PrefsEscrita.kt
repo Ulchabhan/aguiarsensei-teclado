@@ -97,6 +97,7 @@ object PrefsEscrita {
 
     fun carregar(ctx: Context) {
         if (lido) return
+        if (!br.com.aguiarsensei.Armazenamento.liberado(ctx)) { val app = ctx.applicationContext; br.com.aguiarsensei.Armazenamento.quandoLiberado(app) { carregar(app) }; return }
         val p = prefs(ctx)
         _autoMs.value = p.getLong(CHAVE_AUTO, 0L)
         _telaToda.value = p.getBoolean(CHAVE_CHEIA, false)
@@ -116,7 +117,7 @@ object PrefsEscrita {
         lido = true
     }
 
-    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS)
 
     fun mudarAuto(ctx: Context, v: Long) { _autoMs.value = v; prefs(ctx).edit().putLong(CHAVE_AUTO, v).apply() }
     fun mudarTelaToda(ctx: Context, v: Boolean) { _telaToda.value = v; prefs(ctx).edit().putBoolean(CHAVE_CHEIA, v).apply() }

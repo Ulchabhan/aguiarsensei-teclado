@@ -25,13 +25,13 @@ object Jeito {
 
     fun linguaEscrita(ctx: Context): Lingua {
         _linguaEscrita.value?.let { return it }
-        val s = ctx.getSharedPreferences(PREFS_ESCRITA, Context.MODE_PRIVATE).getString("escrita_lingua", "ZH")
+        val s = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS_ESCRITA).getString("escrita_lingua", "ZH")
         return (Lingua.entries.firstOrNull { it.name == s } ?: Lingua.ZH).also { _linguaEscrita.value = it }
     }
 
     fun mudarLinguaEscrita(ctx: Context, l: Lingua) {
         _linguaEscrita.value = l
-        ctx.getSharedPreferences(PREFS_ESCRITA, Context.MODE_PRIVATE).edit().putString("escrita_lingua", l.name).apply()
+        br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS_ESCRITA).edit().putString("escrita_lingua", l.name).apply()
     }
 
     /** "ja", "zh" ou "pt" (inglês usa o mesmo teclado do português). */
@@ -50,7 +50,7 @@ object Jeito {
         else -> false
     }
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS)
 
     fun escritaEm(ctx: Context, lingua: String): Boolean = prefs(ctx).getBoolean("escrita_$lingua", false)
 

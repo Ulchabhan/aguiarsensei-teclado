@@ -34,10 +34,11 @@ object TemaTeclado {
     val escolha: StateFlow<EscolhaTema> = _escolha
     @Volatile private var lido = false
 
-    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS)
 
     fun carregar(ctx: Context) {
         if (lido) return
+        if (!br.com.aguiarsensei.Armazenamento.liberado(ctx)) { val app = ctx.applicationContext; br.com.aguiarsensei.Armazenamento.quandoLiberado(app) { carregar(app) }; return }
         _escolha.value = runCatching { EscolhaTema.valueOf(prefs(ctx).getString(CHAVE_ESCOLHA, null)!!) }.getOrDefault(EscolhaTema.SITE)
         lido = true
         usarTemasAguiar()

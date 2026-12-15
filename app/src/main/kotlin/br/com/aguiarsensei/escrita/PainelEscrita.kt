@@ -120,7 +120,7 @@ private const val PAUSA_MS = 400L
 fun PainelEscrita(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val imeController = LocalImeController.current
-    val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    val prefs = remember { br.com.aguiarsensei.Armazenamento.prefs(context, PREFS) }
 
     val linguaObservada by Jeito.linguaEscrita.collectAsState()
     val lingua = linguaObservada ?: remember { Jeito.linguaEscrita(context) }

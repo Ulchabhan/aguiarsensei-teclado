@@ -173,6 +173,8 @@ class FlorisApplication : Application() {
                 storageController.notifyUserUnlocked()
                 mainHandler.post {
                     init()
+                    // Aguiar Sensei 0.1.5: lê nossas preferências que esperavam o desbloqueio.
+                    br.com.aguiarsensei.Armazenamento.avisarDesbloqueio()
                 }
             }
         }

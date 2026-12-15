@@ -42,6 +42,7 @@ object Memoria {
     @Synchronized
     fun preparar(context: Context) {
         if (arquivo != null) return
+        if (!br.com.aguiarsensei.Armazenamento.liberado(context)) { val app = context.applicationContext; br.com.aguiarsensei.Armazenamento.quandoLiberado(app) { preparar(app) }; return }
         val f = File(context.applicationContext.noBackupFilesDir, ARQUIVO)
         arquivo = f
         runCatching { if (f.exists()) carregar(f.readLines()) }

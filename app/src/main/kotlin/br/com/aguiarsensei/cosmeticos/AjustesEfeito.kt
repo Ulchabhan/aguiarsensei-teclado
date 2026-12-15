@@ -101,7 +101,8 @@ object AjustesEfeito {
 
     fun carregar(ctx: Context) {
         if (carregado) return
-        val p = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!br.com.aguiarsensei.Armazenamento.liberado(ctx)) { val app = ctx.applicationContext; br.com.aguiarsensei.Armazenamento.quandoLiberado(app) { carregar(app) }; return }
+        val p = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS)
         _valores.value = p.all.mapNotNull { (k, v) -> (v as? Float)?.let { k to it } }.toMap()
         carregado = true
     }
@@ -121,7 +122,7 @@ object AjustesEfeito {
         val p = parametros(e).firstOrNull { it.id == id } ?: return
         val novo = p.ajustar(v)
         _valores.value = _valores.value + (chave(e, id) to novo)
-        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat(chave(e, id), novo).apply()
+        br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS).edit().putFloat(chave(e, id), novo).apply()
     }
 
     fun personalizado(e: EstiloTraco): Boolean = parametros(e).any { _valores.value.containsKey(chave(e, it.id)) }
@@ -129,7 +130,7 @@ object AjustesEfeito {
     fun restaurar(ctx: Context, e: EstiloTraco) {
         val ks = parametros(e).map { chave(e, it.id) }
         _valores.value = _valores.value - ks.toSet()
-        val ed = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        val ed = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS).edit()
         ks.forEach { ed.remove(it) }
         ed.apply()
     }

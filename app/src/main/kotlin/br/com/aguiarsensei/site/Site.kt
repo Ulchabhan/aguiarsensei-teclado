@@ -50,7 +50,7 @@ object Site {
     @Volatile private var ultimaConsulta = 0L
     @Volatile private var consultas: Job? = null
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = br.com.aguiarsensei.Armazenamento.prefs(ctx, PREFS)
 
     fun conectado(ctx: Context) = prefs(ctx).getString("token", null) != null
     fun nome(ctx: Context): String = prefs(ctx).getString("nome", null).orEmpty()

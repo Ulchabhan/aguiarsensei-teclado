@@ -25,7 +25,7 @@ object HistoricoOrdem {
 
     /** Registra e diz se o caractere ACABOU de entrar na lista de revisão (para avisar uma vez só). */
     fun registrar(context: Context, lingua: Lingua, c: String, erro: Boolean): Boolean {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = br.com.aguiarsensei.Armazenamento.prefs(context, PREFS)
         val k = chave(lingua, c)
         val antes = p.getString(k, "").orEmpty()
         val depois = somar(antes, erro)
@@ -35,7 +35,7 @@ object HistoricoOrdem {
 
     /** Caracteres que estão "para revisar" agora, por língua. */
     fun paraRevisar(context: Context): List<Pair<Lingua, String>> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all.mapNotNull { (k, v) ->
+        br.com.aguiarsensei.Armazenamento.prefs(context, PREFS).all.mapNotNull { (k, v) ->
             val h = v as? String ?: return@mapNotNull null
             if (!precisaRevisar(h)) return@mapNotNull null
             val lingua = Lingua.entries.firstOrNull { k.startsWith("${it.name}:") } ?: return@mapNotNull null
@@ -43,6 +43,6 @@ object HistoricoOrdem {
         }
 
     fun apagarTudo(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        br.com.aguiarsensei.Armazenamento.prefs(context, PREFS).edit().clear().apply()
     }
 }

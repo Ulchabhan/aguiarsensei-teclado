@@ -83,7 +83,7 @@ private val NOMES_DIRECAO = mapOf(
 fun PainelKana(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val imeController = LocalImeController.current
-    val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    val prefs = remember { br.com.aguiarsensei.Armazenamento.prefs(context, PREFS) }
     var dicas by remember { mutableStateOf(prefs.getBoolean(CHAVE_DICAS, true)) }
 
     // Sugestões de kanji/katakana a partir do texto antes do cursor (mesma conta do modo あ).

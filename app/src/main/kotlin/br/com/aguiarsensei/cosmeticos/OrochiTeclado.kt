@@ -85,6 +85,7 @@ object TemaOrochi {
 
     fun iniciar(ctx: Context) {
         if (iniciado) return
+        if (!br.com.aguiarsensei.Armazenamento.liberado(ctx)) { val app = ctx.applicationContext; br.com.aguiarsensei.Armazenamento.quandoLiberado(app) { iniciar(app) }; return }
         iniciado = true
         val app = ctx.applicationContext
         PrefsEscrita.carregar(app)
