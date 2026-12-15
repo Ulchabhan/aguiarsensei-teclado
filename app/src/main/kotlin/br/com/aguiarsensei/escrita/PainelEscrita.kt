@@ -320,11 +320,20 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         }
     }
 
-    /** Dos palpites do último caractere, os que a forma dele permite trocar (可 bem escrito não vira 哥). */
-    fun trocasPossiveis(): List<String> {
-        val u = ultimo ?: return emptyList()
+    /**
+     * O caractere anterior, se outro palpite dele casar melhor com o desenho agora que se sabe o que
+     * vem depois ([texto]): 小 → 少 antes de し. null = fica. Só calcula se algum forma palavra melhor.
+     */
+    fun trocaDoAnterior(antesTxt: String, texto: String): String? {
+        val u = ultimo ?: return null
+        if (!antesTxt.endsWith(u) || Emenda.letras(u).size != 1) return null
         val lg = lingua
-        return Emenda.permitidos(ultimosTracos.semTempo(), listOf(u) + trocaveis.filter { it != u }.take(ContextoPalavra.PALPITES)) { OrdemTracos.gabarito(lg, it) }
+        val base = antesTxt.removeSuffix(u)
+        fun palavra(c: String) = ContextoPalavra.combina(base + c, texto) { ContextoPalavra.conhece(lg, it) }
+        val deU = palavra(u)
+        val outros = trocaveis.filter { it != u }.take(ContextoPalavra.PALPITES).filter { palavra(it) > deU }
+        if (outros.isEmpty()) return null
+        return Forma.escolher(ultimosTracos.semTempo(), listOf(u) + outros, ::palavra) { OrdemTracos.gabarito(lg, it) }?.takeIf { it != u }
     }
 
     /** A pausa caiu no meio da letra: [texto] já inclui o último escrito e fica no lugar dele. */
@@ -355,8 +364,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         // Desempate pela palavra: se o anterior (escrito pelo painel) tinha outro palpite que forma
         // palavra com este (小 → 少 antes de し), troca o anterior junto.
         val antesTxt = imeController.snapshotState().content.surroundingText.textBefore.toString()
-        val lg = lingua
-        val troca = ContextoPalavra.escolher(antesTxt, ultimo, trocasPossiveis(), listOf(texto)) { ContextoPalavra.conhece(lg, it) }?.anterior
+        val troca = trocaDoAnterior(antesTxt, texto)
         val velho = ultimo
         if (troca != null && velho != null) {
             pendente = null // o anterior mudou: não vai para o histórico de ordem como estava
@@ -403,14 +411,15 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
         if (atual.isNotEmpty()) return@LaunchedEffect // ainda escrevendo
         val antesTxt = imeController.snapshotState().content.surroundingText.textBefore.toString()
         val brutos = Reconhecedor.reconhecer(lingua, tracos.toList(), tamanho.width.toFloat(), tamanho.height.toFloat(), antesTxt)
-        // O palpite que forma palavra com o que vem antes sobe para o 1º lugar (✓).
         val lg = lingua
         val agora = tracos.toList()
-        // Só entre os que a FORMA permite: sem isto, 大 + 可 bem escrito virava 大哥.
-        val possiveis = withContext(Dispatchers.Default) {
-            Emenda.permitidos(agora.semTempo(), brutos.take(ContextoPalavra.PALPITES)) { OrdemTracos.gabarito(lg, it) }
+        // O palpite que melhor casa com o desenho sobe para o 1º lugar (✓); formar palavra só ajuda a desempatar.
+        val melhor = withContext(Dispatchers.Default) {
+            Forma.escolher(
+                agora.semTempo(), brutos.take(ContextoPalavra.PALPITES),
+                palavra = { c -> ContextoPalavra.combina(antesTxt, c) { ContextoPalavra.conhece(lg, it) } },
+            ) { OrdemTracos.gabarito(lg, it) }
         }
-        val melhor = ContextoPalavra.escolher(antesTxt, ultimo, trocasPossiveis(), possiveis) { ContextoPalavra.conhece(lg, it) }?.atual
         var achados = if (melhor == null || melhor == brutos.firstOrNull()) brutos else listOf(melhor) + brutos.filter { it != melhor }
 
         // Emenda: o automático escreveu um pedaço (可) e o aluno continuou a mesma letra (哥)?

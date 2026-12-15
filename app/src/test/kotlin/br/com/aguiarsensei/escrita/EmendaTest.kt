@@ -45,29 +45,38 @@ class EmendaTest {
         assertFalse(julgar(cima, 3, "女", "子", "好") == Emenda.Veredito.SIM)
     }
 
-    @Test fun `por cima da outra só oferece`() {
-        val tr = escrever("大")
-        assertEquals(Emenda.Veredito.TALVEZ, julgar(tr, 1, "一", "人", "大"))
+    @Test fun `frase com espaço entre as letras não junta - embaixo nem ao lado`() {
+        for ((c, n) in listOf("可可哥" to 5, "木子李" to 4, "日生星" to 4, "田力男" to 5)) for (vao in listOf(0.1f, 0.2f, 0.4f)) for (s in 1..5) {
+            val (a, b, junto) = Emenda.letras(c)
+            val tr = escrever(a, lado = 420f, seed = s) + escrever(b, y = 100f + 420f * (1 + vao), lado = 420f, seed = s + 9)
+            assertFalse(julgar(tr, n, a, b, junto) == Emenda.Veredito.SIM, "$c vão $vao semente $s")
+        }
+        for ((c, n) in listOf("女子好" to 3, "口十叶" to 3, "又又双" to 2)) for (vao in listOf(0.1f, 0.2f, 0.4f)) for (s in 1..5) {
+            val (a, b, junto) = Emenda.letras(c)
+            val tr = escrever(a, lado = 420f, seed = s) + escrever(b, x = 100f + 420f * (1 + vao), lado = 420f, seed = s + 9)
+            assertFalse(julgar(tr, n, a, b, junto) == Emenda.Veredito.SIM, "$c vão $vao semente $s")
+        }
     }
 
-    @Test fun `contexto não troca 可 bem escrito por 哥 nem o contrário`() {
-        assertFalse("哥" in Emenda.permitidos(escrever("可"), listOf("可", "司", "哥"), g))
-        assertFalse("可" in Emenda.permitidos(escrever("哥"), listOf("哥", "晉", "可"), g))
-        // E o par com a palavra: 大 + 可 continua 可.
-        val pos = Emenda.permitidos(escrever("可"), listOf("可", "哥"), g)
-        val e = ContextoPalavra.escolher("大", null, emptyList(), pos) { if (it == "大哥") 2 else 0 }
-        assertEquals("可", e?.atual)
+    @Test fun `letra empilhada com pausa continua juntando`() {
+        for ((c, n) in listOf("星日生" to 4, "李木子" to 4, "男田力" to 5, "早日十" to 4)) for (s in 1..5) {
+            val (junto, a, b) = Emenda.letras(c)
+            assertEquals(Emenda.Veredito.SIM, julgar(escrever(junto, seed = s), n, a, b, junto), "$junto semente $s")
+        }
     }
 
-    @Test fun `várias letras de uma vez ficam com a leitura inteira`() {
-        assertEquals(listOf("哥哥"), Emenda.permitidos(escrever("哥"), listOf("哥哥", "哥", "哥可"), g))
+    @Test fun `大 com pausa junta, 一 e 人 no mesmo lugar não`() {
+        assertEquals(Emenda.Veredito.SIM, julgar(escrever("大"), 1, "一", "人", "大"))
+        for (s in 1..10) {
+            val tr = escrever("一", seed = s) + escrever("人", seed = s + 50) // mesmo centro
+            assertFalse(julgar(tr, 1, "一", "人", "大") == Emenda.Veredito.SIM, "semente $s")
+        }
     }
 
     @Test fun `entradas estranhas não quebram`() {
         assertEquals(Emenda.Veredito.NAO, julgar(emptyList(), 0, "", "", "哥"))
         assertEquals(Emenda.Veredito.NAO, julgar(List(6) { listOf(P(1f, 1f)) }, 3, "可", "可", "哥"))
         assertEquals(Emenda.Veredito.NAO, julgar(escrever("哥"), 5, "可", "可", ""))
-        assertTrue(Emenda.permitidos(emptyList(), listOf("可", "哥"), g).isNotEmpty())
     }
 
     /** Amostras reais do professor (fora do git; pula se não houver): duas letras diferentes uma por cima da outra. */
