@@ -51,6 +51,7 @@ object Tempos {
             JeitoDeSumir.CALOR -> 2300 // onda de calor em ~1,5 s; depois as serpentes e o selo terminam
             JeitoDeSumir.RECOLHER -> 1700 // a tinta se recolhe, o taiji gira meia volta e some
             JeitoDeSumir.APONTAR -> 1900 // a colher para no sul e o luopan some
+            JeitoDeSumir.SUBIR_LANTERNAS -> 2200 // as lanternas somem lá em cima e o selo desbota
             JeitoDeSumir.ESMAECER -> 320
         }
         Movimento.MENOS -> 160

@@ -23,6 +23,8 @@ enum class JeitoDeSumir {
     RECOLHER,
     /** Bússola (0.1.9): o bronze se fecha, faíscas correm ao centro e a colher do luopan gira e aponta o sul. */
     APONTAR,
+    /** Lanternas (0.1.10): a luz do papel recolhe em lanternas que sobem balançando e o selo 福 carimba. */
+    SUBIR_LANTERNAS,
     ;
 
     companion object {
@@ -33,6 +35,7 @@ enum class JeitoDeSumir {
             EstiloTraco.OROCHI -> CALOR
             EstiloTraco.TAIJI -> RECOLHER
             EstiloTraco.BUSSOLA -> APONTAR
+            EstiloTraco.LANTERNAS -> SUBIR_LANTERNAS
             else -> ESMAECER
         }
     }

@@ -103,6 +103,15 @@ object AjustesEfeito {
         Parametro("luopan", "Tamanho do luopan", "A bússola que aparece quando o traço vira letra", 0.5f, 1.6f, 0.05f, 1f, Formato.VEZES),
     )
 
+    val LANTERNAS = listOf(
+        Parametro("brilho", "Luz de dentro", "Quanto o papel parece aceso por dentro, e o halo em volta no fundo escuro", 0f, 1f, 0.05f, 0.5f),
+        Parametro("chama", "Chama que tremula", "A luz que oscila como vela, e a chama na ponta do dedo", 0f, 1f, 0.05f, 0.5f),
+        Parametro("varetas", "Varetas de bambu", "As listras das varetas vistas através do papel", 0f, 1f, 0.05f, 0.5f),
+        Parametro("lanternas", "Lanternas ao virar letra", "Quantas lanternas sobem quando o traço vira letra", 0f, 12f, 1f, 5f, Formato.NUMERO),
+        Parametro("selo", "Tamanho do selo 福", "O carimbo que aparece ao lado da letra", 0.5f, 1.6f, 0.05f, 1f, Formato.VEZES),
+        Parametro("som", "Som de vela e sino", "Vela ao escrever, sino quando as lanternas sobem e o carimbo (só com o som das teclas ligado)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Ligado", "Desligado")),
+    )
+
     fun parametros(e: EstiloTraco): List<Parametro> = when (e) {
         EstiloTraco.TANABATA -> TANABATA
         EstiloTraco.KITSUNE -> KITSUNE
@@ -110,6 +119,7 @@ object AjustesEfeito {
         EstiloTraco.OROCHI -> OROCHI
         EstiloTraco.TAIJI -> TAIJI
         EstiloTraco.BUSSOLA -> BUSSOLA
+        EstiloTraco.LANTERNAS -> LANTERNAS
         else -> emptyList()
     }
 

@@ -39,6 +39,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     TAIJI("Taiji 太极", "O traço é nanquim que se espalha no papel, com fios de qi em volta; a letra pronta vira um pequeno taiji que gira", "zh-taiji"),
     /** Cosmético do artefato Bússola chinesa (0.1.9): bronze em relevo com sulco de metal, trigramas e o luopan com a colher que aponta o sul. */
     BUSSOLA("Bússola 司南", "O traço vira bronze em relevo com um sulco de metal e trigramas ao lado; a letra pronta vira um luopan cuja colher aponta o sul", "zh-compass"),
+    /** Cosmético do artefato Lanternas (0.1.10, feitiço): papel vermelho aceso por dentro; a letra pronta vira lanternas que sobem, selo 福 e som de vela. */
+    LANTERNAS("Lanternas 灯笼", "O traço é papel vermelho de lanterna aceso por dentro; a letra pronta vira lanternas que sobem, com o selo 福", "zh-lanterns"),
     ;
 
     val magico get() = cosmetico != null
@@ -222,6 +224,10 @@ fun DrawScope.desenharTracos(
         }
         EstiloTraco.BUSSOLA -> with(br.com.aguiarsensei.cosmeticos.Bussola) {
             // Sem shader (Android 12 ou menos, amostras): faixa de bronze com o sulco de metal.
+            desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0)
+        }
+        EstiloTraco.LANTERNAS -> with(br.com.aguiarsensei.cosmeticos.Lanternas) {
+            // Sem shader (Android 12 ou menos, amostras): papel vermelho com miolo aceso e varetas.
             desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0)
         }
         EstiloTraco.TAIJI -> with(br.com.aguiarsensei.cosmeticos.Taiji) {
