@@ -37,6 +37,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     OROCHI("Orochi 八岐大蛇", "O traço vira o corpo de escamas da serpente em brasa; a letra pronta solta serpentes de brasa", "ja-orochi"),
     /** Cosmético do artefato Taiji (0.1.8): nanquim que se espalha no papel com fios de qi; a letra pronta vira um pequeno taiji que gira. */
     TAIJI("Taiji 太极", "O traço é nanquim que se espalha no papel, com fios de qi em volta; a letra pronta vira um pequeno taiji que gira", "zh-taiji"),
+    /** Cosmético do artefato Bússola chinesa (0.1.9): bronze em relevo com sulco de metal, trigramas e o luopan com a colher que aponta o sul. */
+    BUSSOLA("Bússola 司南", "O traço vira bronze em relevo com um sulco de metal e trigramas ao lado; a letra pronta vira um luopan cuja colher aponta o sul", "zh-compass"),
     ;
 
     val magico get() = cosmetico != null
@@ -217,6 +219,10 @@ fun DrawScope.desenharTracos(
         EstiloTraco.OROCHI -> with(br.com.aguiarsensei.cosmeticos.Orochi) {
             // Tinta clara = fundo escuro: a brasa soma luz. Sem magia (amostras): parado, em bronze.
             corpos(validos, larg, escuro = tinta.luminance() > 0.5f, magia = magia, ultimoAberto = ultimoAberto)
+        }
+        EstiloTraco.BUSSOLA -> with(br.com.aguiarsensei.cosmeticos.Bussola) {
+            // Sem shader (Android 12 ou menos, amostras): faixa de bronze com o sulco de metal.
+            desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0)
         }
         EstiloTraco.TAIJI -> with(br.com.aguiarsensei.cosmeticos.Taiji) {
             // Sem shader (Android 12 ou menos, amostras): franja de água e nanquim com largura de pincel.

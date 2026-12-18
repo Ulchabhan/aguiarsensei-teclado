@@ -21,6 +21,8 @@ enum class JeitoDeSumir {
     CALOR,
     /** Taiji (0.1.8): a tinta se recolhe, as gotas correm em espiral e um pequeno taiji gira meia volta e some. */
     RECOLHER,
+    /** Bússola (0.1.9): o bronze se fecha, faíscas correm ao centro e a colher do luopan gira e aponta o sul. */
+    APONTAR,
     ;
 
     companion object {
@@ -30,6 +32,7 @@ enum class JeitoDeSumir {
             EstiloTraco.SENBAZURU -> TSURUS
             EstiloTraco.OROCHI -> CALOR
             EstiloTraco.TAIJI -> RECOLHER
+            EstiloTraco.BUSSOLA -> APONTAR
             else -> ESMAECER
         }
     }

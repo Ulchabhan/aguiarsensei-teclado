@@ -94,12 +94,22 @@ object AjustesEfeito {
         Parametro("taiji", "Tamanho do taiji", "O símbolo do yin e yang que gira quando o traço vira letra", 0.5f, 1.6f, 0.05f, 1f, Formato.VEZES),
     )
 
+    val BUSSOLA = listOf(
+        Parametro("relevo", "Relevo do bronze", "Quanto a faixa de bronze parece alta, com luz e sombra", 0f, 1f, 0.05f, 0.5f),
+        Parametro("reflexo", "Reflexo que corre", "O brilho que passa devagar pelo sulco de metal", 0f, 1f, 0.05f, 0.5f),
+        Parametro("patina", "Pátina verde", "O verde do bronze antigo nas bordas", 0f, 1f, 0.05f, 0.3f),
+        Parametro("trigramas", "Trigramas ao lado", "Os oito trigramas que acendem ao lado do traço", 0f, 1f, 0.05f, 0.5f),
+        Parametro("faiscas", "Faíscas ao virar letra", "Quantas faíscas de metal correm até o centro da letra", 0f, 24f, 1f, 8f, Formato.NUMERO),
+        Parametro("luopan", "Tamanho do luopan", "A bússola que aparece quando o traço vira letra", 0.5f, 1.6f, 0.05f, 1f, Formato.VEZES),
+    )
+
     fun parametros(e: EstiloTraco): List<Parametro> = when (e) {
         EstiloTraco.TANABATA -> TANABATA
         EstiloTraco.KITSUNE -> KITSUNE
         EstiloTraco.SENBAZURU -> SENBAZURU
         EstiloTraco.OROCHI -> OROCHI
         EstiloTraco.TAIJI -> TAIJI
+        EstiloTraco.BUSSOLA -> BUSSOLA
         else -> emptyList()
     }
 
