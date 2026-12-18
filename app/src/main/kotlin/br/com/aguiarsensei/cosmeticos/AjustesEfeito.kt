@@ -85,11 +85,21 @@ object AjustesEfeito {
         Parametro("fonte", "Letras das teclas", "Mincho (pincel japonês) ou a letra de sempre do celular", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Mincho", "Do celular")),
     )
 
+    val TAIJI = listOf(
+        Parametro("niji", "Borda da tinta", "Quanto a borda do nanquim fica irregular, como tinta no papel de arroz", 0f, 1f, 0.05f, 0.5f),
+        Parametro("agua", "Água em volta", "A franja clara de água que a tinta deixa em volta do traço", 0f, 1f, 0.05f, 0.35f),
+        Parametro("fibras", "Fibras do papel", "Quanto a tinta segue as fibras do papel", 0f, 1f, 0.05f, 0.4f),
+        Parametro("qi", "Fios de qi", "Os dois fios (claro e escuro) que giram devagar em volta do traço", 0f, 1f, 0.05f, 0.5f),
+        Parametro("gotas", "Gotas de tinta", "Quantas gotas correm em espiral quando o traço vira letra", 0f, 24f, 1f, 10f, Formato.NUMERO),
+        Parametro("taiji", "Tamanho do taiji", "O símbolo do yin e yang que gira quando o traço vira letra", 0.5f, 1.6f, 0.05f, 1f, Formato.VEZES),
+    )
+
     fun parametros(e: EstiloTraco): List<Parametro> = when (e) {
         EstiloTraco.TANABATA -> TANABATA
         EstiloTraco.KITSUNE -> KITSUNE
         EstiloTraco.SENBAZURU -> SENBAZURU
         EstiloTraco.OROCHI -> OROCHI
+        EstiloTraco.TAIJI -> TAIJI
         else -> emptyList()
     }
 

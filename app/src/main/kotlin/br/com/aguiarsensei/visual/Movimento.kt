@@ -49,6 +49,7 @@ object Tempos {
             JeitoDeSumir.ONIBI -> 1600 // as bolinhas vivem até 1,6 s
             JeitoDeSumir.TSURUS -> 2100 // até o último tsuru e o selo sumirem
             JeitoDeSumir.CALOR -> 2300 // onda de calor em ~1,5 s; depois as serpentes e o selo terminam
+            JeitoDeSumir.RECOLHER -> 1700 // a tinta se recolhe, o taiji gira meia volta e some
             JeitoDeSumir.ESMAECER -> 320
         }
         Movimento.MENOS -> 160

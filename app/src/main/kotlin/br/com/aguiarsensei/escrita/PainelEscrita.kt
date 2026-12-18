@@ -164,15 +164,20 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val animarMagia = estilo.magico && movimentoRasgo == br.com.aguiarsensei.visual.Movimento.NORMAL
     val luzTanabata = estilo == EstiloTraco.TANABATA && br.com.aguiarsensei.cosmeticos.TanabataLuz.disponivel
     val luzKitsune = estilo == EstiloTraco.KITSUNE && br.com.aguiarsensei.cosmeticos.KitsuneBi.disponivel
-    val luzMagica = luzTanabata || luzKitsune
+    val luzTaiji = estilo == EstiloTraco.TAIJI && br.com.aguiarsensei.cosmeticos.Taiji.disponivel
+    val luzMagica = luzTanabata || luzKitsune || luzTaiji
     val onibi = remember { br.com.aguiarsensei.cosmeticos.Onibi() }
     val tsurus = remember { br.com.aguiarsensei.cosmeticos.Tsurus() }
     val brasas = remember { br.com.aguiarsensei.cosmeticos.BrasasOrochi() }
+    val recolherTaiji = remember { br.com.aguiarsensei.cosmeticos.RecolherTaiji() }
     remember { br.com.aguiarsensei.cosmeticos.AjustesEfeito.carregar(context) }
     LaunchedEffect(estilo) {
         if (estilo == EstiloTraco.SENBAZURU) withContext(Dispatchers.IO) {
             br.com.aguiarsensei.cosmeticos.Senbazuru.preparar(context.applicationContext)
             br.com.aguiarsensei.cosmeticos.SomSenbazuru.preparar(context.applicationContext)
+        }
+        if (estilo == EstiloTraco.TAIJI) withContext(Dispatchers.IO) {
+            br.com.aguiarsensei.cosmeticos.Taiji.preparar(context.applicationContext)
         }
         if (estilo == EstiloTraco.OROCHI) withContext(Dispatchers.IO) {
             br.com.aguiarsensei.cosmeticos.Orochi.preparar(context.applicationContext)
@@ -307,6 +312,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 val comSelo = aj.sim(EstiloTraco.OROCHI, "selo")
                 brasas.virar(saindo, aj.valor(EstiloTraco.OROCHI, "serpentes").toInt(), dens, tracoDp, relogio.value, comSelo)
                 if (comSelo) br.com.aguiarsensei.cosmeticos.SomOrochi.selo()
+            }
+            else if (estilo == EstiloTraco.TAIJI) {
+                recolherTaiji.virar(saindo, br.com.aguiarsensei.cosmeticos.AjustesEfeito.valor(EstiloTraco.TAIJI, "gotas").toInt(), relogio.value)
             }
             else poeira.subirAoCeu(saindo, dens)
         }
@@ -617,6 +625,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 if (luzKitsune) {
                     br.com.aguiarsensei.cosmeticos.CamadasKitsune(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
                 }
+                if (luzTaiji) {
+                    br.com.aguiarsensei.cosmeticos.CamadasTaiji(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
+                }
                 // Traço que acabou de virar letra, sumindo (por baixo do traço novo).
                 if (!luzMagica && saindo.isNotEmpty()) {
                     // O traço mágico apaga por partes (o rio antes, as estrelas sobem): sem alfa da camada.
@@ -632,6 +643,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, !noturno)
                 else if (animarMagia && estilo == EstiloTraco.SENBAZURU) br.com.aguiarsensei.cosmeticos.TsurusNoQuadro(tsurus, relogio, atual)
                 else if (animarMagia && estilo == EstiloTraco.OROCHI) br.com.aguiarsensei.cosmeticos.BrasasNoQuadro(brasas, relogio, atual, acabamento, noturno, animarMagia)
+                else if (animarMagia && estilo == EstiloTraco.TAIJI) br.com.aguiarsensei.cosmeticos.TaijiNoQuadro(recolherTaiji, relogio, espessura, acabamento, noturno)
                 else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, !noturno)
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
@@ -773,6 +785,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         if (luzKitsune) {
                             br.com.aguiarsensei.cosmeticos.CamadasKitsune(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, false, animarMagia)
                         }
+                        if (luzTaiji) {
+                            // Sobre o site: nanquim escuro de dia e gofun claro à noite, como a tinta da tela toda.
+                            br.com.aguiarsensei.cosmeticos.CamadasTaiji(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, noturno, animarMagia)
+                        }
                         if (!luzMagica && saindo.isNotEmpty()) {
                             Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = if (estilo.magico) 1f else opSaindo.value }) {
                                 desenharTracos(saindo, estilo, esp, tinta, clara.copy(alpha = 0.9f), comHalo = estilo == EstiloTraco.SIMPLES, magia = magia(opSaindo.value))
@@ -787,6 +803,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         if (animarMagia && estilo == EstiloTraco.KITSUNE) OnibiNoQuadro(onibi, relogio, atual, acabamento, true)
                         else if (animarMagia && estilo == EstiloTraco.SENBAZURU) br.com.aguiarsensei.cosmeticos.TsurusNoQuadro(tsurus, relogio, atual)
                         else if (animarMagia && estilo == EstiloTraco.OROCHI) br.com.aguiarsensei.cosmeticos.BrasasNoQuadro(brasas, relogio, atual, acabamento, false, animarMagia)
+                        else if (animarMagia && estilo == EstiloTraco.TAIJI) br.com.aguiarsensei.cosmeticos.TaijiNoQuadro(recolherTaiji, relogio, esp, acabamento, noturno)
                         else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, false)
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.

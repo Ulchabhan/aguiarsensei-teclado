@@ -35,6 +35,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     SENBAZURU("Senbazuru 千羽鶴", "O traço vira uma tira de papel dobrado; a letra pronta vira tsurus que voam", "ja-senbazuru"),
     /** Cosmético do artefato Yamata no Orochi (0.0.51, teclado inteiro): corpo de escamas em brasa, serpentes, selo 八, tema, fundo vivo e sons. */
     OROCHI("Orochi 八岐大蛇", "O traço vira o corpo de escamas da serpente em brasa; a letra pronta solta serpentes de brasa", "ja-orochi"),
+    /** Cosmético do artefato Taiji (0.1.8): nanquim que se espalha no papel com fios de qi; a letra pronta vira um pequeno taiji que gira. */
+    TAIJI("Taiji 太极", "O traço é nanquim que se espalha no papel, com fios de qi em volta; a letra pronta vira um pequeno taiji que gira", "zh-taiji"),
     ;
 
     val magico get() = cosmetico != null
@@ -215,6 +217,10 @@ fun DrawScope.desenharTracos(
         EstiloTraco.OROCHI -> with(br.com.aguiarsensei.cosmeticos.Orochi) {
             // Tinta clara = fundo escuro: a brasa soma luz. Sem magia (amostras): parado, em bronze.
             corpos(validos, larg, escuro = tinta.luminance() > 0.5f, magia = magia, ultimoAberto = ultimoAberto)
+        }
+        EstiloTraco.TAIJI -> with(br.com.aguiarsensei.cosmeticos.Taiji) {
+            // Sem shader (Android 12 ou menos, amostras): franja de água e nanquim com largura de pincel.
+            desenharSimples(validos, larg, magia?.apagar ?: 1f, escuro = tinta.luminance() > 0.5f)
         }
         EstiloTraco.KITSUNE -> with(br.com.aguiarsensei.cosmeticos.KitsuneBi) {
             // Sem shader (Android 12 ou menos, amostras): halo azul em camadas e o fio claro.

@@ -51,7 +51,7 @@ object Cosmeticos {
         Cosmetico("ja-tanabata", "ja", "Tanabata 天の川", "Tanabata, o festival das estrelas", Degrau.TRACO, EstiloTraco.TANABATA),
         Cosmetico("ja-senbazuru", "ja", "Senbazuru 千羽鶴", "Senbazuru, os mil tsurus", Degrau.FEITICO, EstiloTraco.SENBAZURU),
         Cosmetico("ja-orochi", "ja", "Orochi 八岐大蛇", "Yamata no Orochi, a serpente de oito cabeças", Degrau.TECLADO, EstiloTraco.OROCHI),
-        Cosmetico("zh-taiji", "zh", "Taiji 太极", "O símbolo do yin e yang", Degrau.TRACO),
+        Cosmetico("zh-taiji", "zh", "Taiji 太极", "O símbolo do yin e yang", Degrau.TRACO, EstiloTraco.TAIJI),
         Cosmetico("zh-compass", "zh", "Bússola 司南", "A bússola chinesa", Degrau.TRACO),
         Cosmetico("zh-lanterns", "zh", "Lanternas 灯笼", "As lanternas do Festival das Lanternas", Degrau.FEITICO),
         Cosmetico("zh-dragon-gate", "zh", "Portão do Dragão 龙门", "A carpa que salta o Portão do Dragão", Degrau.TECLADO),

@@ -19,6 +19,8 @@ enum class JeitoDeSumir {
     TSURUS,
     /** Orochi (0.0.51): uma onda de calor percorre o corpo (as escamas viram brasa e cinza) e saem serpentes de brasa. */
     CALOR,
+    /** Taiji (0.1.8): a tinta se recolhe, as gotas correm em espiral e um pequeno taiji gira meia volta e some. */
+    RECOLHER,
     ;
 
     companion object {
@@ -27,6 +29,7 @@ enum class JeitoDeSumir {
             EstiloTraco.KITSUNE -> ONIBI
             EstiloTraco.SENBAZURU -> TSURUS
             EstiloTraco.OROCHI -> CALOR
+            EstiloTraco.TAIJI -> RECOLHER
             else -> ESMAECER
         }
     }
