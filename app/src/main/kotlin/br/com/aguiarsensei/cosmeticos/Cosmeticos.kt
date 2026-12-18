@@ -55,10 +55,8 @@ object Cosmeticos {
         Cosmetico("zh-compass", "zh", "Bússola 司南", "A bússola chinesa", Degrau.TRACO, EstiloTraco.BUSSOLA),
         Cosmetico("zh-lanterns", "zh", "Lanternas 灯笼", "As lanternas do Festival das Lanternas", Degrau.FEITICO, EstiloTraco.LANTERNAS),
         Cosmetico("zh-dragon-gate", "zh", "Portão do Dragão 龙门", "A carpa que salta o Portão do Dragão", Degrau.TECLADO, EstiloTraco.DRAGAO),
-        Cosmetico("en-alice", "en", "Alice", "Alice no País das Maravilhas", Degrau.TRACO),
-        Cosmetico("en-sherlock", "en", "Sherlock", "Sherlock Holmes, o detetive", Degrau.TRACO),
-        Cosmetico("en-stonehenge", "en", "Stonehenge", "Stonehenge, o círculo de pedras", Degrau.FEITICO),
-        Cosmetico("en-excalibur", "en", "Excalibur", "Excalibur, a espada do Rei Arthur", Degrau.TECLADO),
+        Cosmetico("en-alice", "en", "Alice", "Alice no País das Maravilhas", Degrau.TRACO, EstiloTraco.ALICE),
+        // O inglês parou na Alice (decisão do professor, 2026-12-18): quem estuda inglês quase não escreve à mão.
     )
 
     private val porId = CATALOGO.associateBy { it.id }

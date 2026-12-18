@@ -124,6 +124,15 @@ object AjustesEfeito {
         Parametro("fonte", "Letras das teclas", "Letra do Portão (pincel) ou a letra de sempre do celular", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Do Portão", "Do celular")),
     )
 
+    val ALICE = listOf(
+        Parametro("listras", "Listras da cauda", "Quanto as listras escuras aparecem; 0% deixa a cauda lisa", 0f, 1f, 0.05f, 0.5f),
+        Parametro("pelo", "Pelo na borda", "0% deixa a borda lisa, mais limpa", 0f, 1f, 0.05f, 0.5f),
+        Parametro("buril", "Linhas de gravura", "As linhas finas que dão volume, como nos livros antigos", 0f, 1f, 0.05f, 0.5f),
+        Parametro("some", "Some e volta", "As listras que desaparecem e reaparecem ao longo do traço; 0% deixa parado", 0f, 1f, 0.05f, 0.5f),
+        Parametro("gato", "Tamanho do gato", "O Gato de Cheshire que aparece quando o traço vira letra; 0 desliga o gato", 0f, 1.1f, 0.05f, 0.85f, Formato.VEZES),
+        Parametro("fica", "Quanto o sorriso demora", "O tempo em que o sorriso fica sozinho no quadro", 0f, 1f, 0.05f, 0.5f),
+    )
+
     fun parametros(e: EstiloTraco): List<Parametro> = when (e) {
         EstiloTraco.TANABATA -> TANABATA
         EstiloTraco.KITSUNE -> KITSUNE
@@ -133,6 +142,7 @@ object AjustesEfeito {
         EstiloTraco.BUSSOLA -> BUSSOLA
         EstiloTraco.LANTERNAS -> LANTERNAS
         EstiloTraco.DRAGAO -> DRAGAO
+        EstiloTraco.ALICE -> ALICE
         else -> emptyList()
     }
 

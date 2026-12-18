@@ -53,6 +53,7 @@ object Tempos {
             JeitoDeSumir.APONTAR -> 1900 // a colher para no sul e o luopan some
             JeitoDeSumir.SUBIR_LANTERNAS -> 2200 // as lanternas somem lá em cima e o selo desbota
             JeitoDeSumir.SALTAR_PORTAO -> 3200 // onda, salto, e o dragão atravessa o quadro
+            JeitoDeSumir.SORRISO -> 3800 // Alice.SAIDA_MAX_MS: o gato termina antes, conforme o ajuste do sorriso
             JeitoDeSumir.ESMAECER -> 320
         }
         Movimento.MENOS -> 160

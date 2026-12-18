@@ -168,7 +168,8 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val luzBussola = estilo == EstiloTraco.BUSSOLA && br.com.aguiarsensei.cosmeticos.Bussola.disponivel
     val luzLanternas = estilo == EstiloTraco.LANTERNAS && br.com.aguiarsensei.cosmeticos.Lanternas.disponivel
     val luzDragao = estilo == EstiloTraco.DRAGAO && br.com.aguiarsensei.cosmeticos.Dragao.disponivel
-    val luzMagica = luzTanabata || luzKitsune || luzTaiji || luzBussola || luzLanternas || luzDragao
+    val luzAlice = estilo == EstiloTraco.ALICE && br.com.aguiarsensei.cosmeticos.Alice.disponivel
+    val luzMagica = luzTanabata || luzKitsune || luzTaiji || luzBussola || luzLanternas || luzDragao || luzAlice
     val onibi = remember { br.com.aguiarsensei.cosmeticos.Onibi() }
     val tsurus = remember { br.com.aguiarsensei.cosmeticos.Tsurus() }
     val brasas = remember { br.com.aguiarsensei.cosmeticos.BrasasOrochi() }
@@ -176,6 +177,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
     val apontarBussola = remember { br.com.aguiarsensei.cosmeticos.ApontarBussola() }
     val soltarLanternas = remember { br.com.aguiarsensei.cosmeticos.SoltarLanternas() }
     val soltarDragao = remember { br.com.aguiarsensei.cosmeticos.SoltarDragao() }
+    val soltarGato = remember { br.com.aguiarsensei.cosmeticos.SoltarGato() }
     remember { br.com.aguiarsensei.cosmeticos.AjustesEfeito.carregar(context) }
     LaunchedEffect(estilo) {
         if (estilo == EstiloTraco.SENBAZURU) withContext(Dispatchers.IO) {
@@ -200,6 +202,10 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
             br.com.aguiarsensei.cosmeticos.Orochi.preparar(context.applicationContext)
             br.com.aguiarsensei.cosmeticos.SomOrochi.preparar(context.applicationContext)
         }
+    }
+    // A arte da Alice muda com o tema (gravura de dia, raspada na tinta à noite): só a do tema em uso fica na memória.
+    LaunchedEffect(estilo, noturno) {
+        if (estilo == EstiloTraco.ALICE) withContext(Dispatchers.IO) { br.com.aguiarsensei.cosmeticos.Alice.preparar(context.applicationContext, noturno) }
     }
     val poeira = remember { br.com.aguiarsensei.cosmeticos.PoeiraEstelar() }
     val relogio = br.com.aguiarsensei.cosmeticos.relogioMagico(
@@ -344,6 +350,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 soltarDragao.virar(saindo, relogio.value, comSelo, aj.valor(EstiloTraco.DRAGAO, "dragao"))
                 br.com.aguiarsensei.cosmeticos.SomDragao.virar(comSelo)
             }
+            else if (estilo == EstiloTraco.ALICE) soltarGato.virar(saindo, relogio.value)
             else if (estilo == EstiloTraco.TAIJI) {
                 recolherTaiji.virar(saindo, br.com.aguiarsensei.cosmeticos.AjustesEfeito.valor(EstiloTraco.TAIJI, "gotas").toInt(), relogio.value)
             }
@@ -662,6 +669,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 if (luzDragao) {
                     br.com.aguiarsensei.cosmeticos.CamadasDragao(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
                 }
+                if (luzAlice) {
+                    br.com.aguiarsensei.cosmeticos.CamadasAlice(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
+                }
                 if (luzBussola) {
                     br.com.aguiarsensei.cosmeticos.CamadasBussola(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, espessura, acabamento, noturno, animarMagia)
                 }
@@ -687,6 +697,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                 else if (animarMagia && estilo == EstiloTraco.BUSSOLA) br.com.aguiarsensei.cosmeticos.BussolaNoQuadro(apontarBussola, relogio, espessura, acabamento, noturno)
                 else if (animarMagia && estilo == EstiloTraco.LANTERNAS) br.com.aguiarsensei.cosmeticos.LanternasNoQuadro(soltarLanternas, relogio, atual, espessura, acabamento, noturno)
                 else if (animarMagia && estilo == EstiloTraco.DRAGAO) br.com.aguiarsensei.cosmeticos.DragaoNoQuadro(soltarDragao, relogio, atual, espessura, acabamento, noturno)
+                else if (animarMagia && estilo == EstiloTraco.ALICE) br.com.aguiarsensei.cosmeticos.AliceNoQuadro(soltarGato, relogio, tracos, atual, acabamento, noturno)
                 else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, !noturno)
                 val gabarito = ultimo?.let { OrdemTracos.gabarito(lingua, it) }
                 if (vendoDica && gabarito != null) {
@@ -834,6 +845,9 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         if (luzDragao) {
                             br.com.aguiarsensei.cosmeticos.CamadasDragao(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, noturno, animarMagia)
                         }
+                        if (luzAlice) {
+                            br.com.aguiarsensei.cosmeticos.CamadasAlice(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, noturno, animarMagia)
+                        }
                         if (luzBussola) {
                             br.com.aguiarsensei.cosmeticos.CamadasBussola(tracos, atual, saindo, opSaindo.asState(), opTracos.asState(), relogio, esp, acabamento, noturno, animarMagia)
                         }
@@ -859,6 +873,7 @@ fun PainelEscrita(modifier: Modifier = Modifier) {
                         else if (animarMagia && estilo == EstiloTraco.BUSSOLA) br.com.aguiarsensei.cosmeticos.BussolaNoQuadro(apontarBussola, relogio, esp, acabamento, noturno)
                         else if (animarMagia && estilo == EstiloTraco.LANTERNAS) br.com.aguiarsensei.cosmeticos.LanternasNoQuadro(soltarLanternas, relogio, atual, esp, acabamento, noturno)
                         else if (animarMagia && estilo == EstiloTraco.DRAGAO) br.com.aguiarsensei.cosmeticos.DragaoNoQuadro(soltarDragao, relogio, atual, esp, acabamento, noturno)
+                        else if (animarMagia && estilo == EstiloTraco.ALICE) br.com.aguiarsensei.cosmeticos.AliceNoQuadro(soltarGato, relogio, tracos, atual, acabamento, noturno)
                         else if (animarMagia) PoeiraNoQuadro(poeira, relogio, atual, acabamento, false)
                         // Faixa de cima numa linha só (0.0.36): aviso à esquerda ocupa o que sobra e quebra
                         // em 2 linhas se precisar; botões à direita com tamanho fixo — nada fica por cima de nada.

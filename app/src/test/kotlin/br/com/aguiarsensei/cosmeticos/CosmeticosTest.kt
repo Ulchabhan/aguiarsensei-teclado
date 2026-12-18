@@ -16,9 +16,10 @@ class CosmeticosTest {
     @Test
     fun catalogoTemOsTresDegrausPorLingua() {
         val c = Cosmeticos.CATALOGO
-        assertEquals(12, c.size)
+        assertEquals(9, c.size)
         assertEquals(c.size, c.map { it.id }.toSet().size)
-        for (lg in listOf("ja", "zh", "en")) {
+        assertEquals(listOf("en-alice"), c.filter { it.lingua == "en" }.map { it.id }) // o inglês parou na Alice
+        for (lg in listOf("ja", "zh")) {
             val d = c.filter { it.lingua == lg }.groupingBy { it.degrau }.eachCount()
             assertEquals(mapOf(Degrau.TRACO to 2, Degrau.FEITICO to 1, Degrau.TECLADO to 1), d, lg)
         }

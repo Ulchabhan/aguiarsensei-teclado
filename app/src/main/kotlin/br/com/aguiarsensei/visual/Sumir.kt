@@ -27,6 +27,8 @@ enum class JeitoDeSumir {
     SUBIR_LANTERNAS,
     /** Portão do Dragão (0.1.11): a água escoa, a carpa salta o portão, vira dragão e o selo 龍 carimba. */
     SALTAR_PORTAO,
+    /** Alice (0.1.12): a escrita some da ponta da cauda, o Gato de Cheshire aparece e some; o sorriso fica por último. */
+    SORRISO,
     ;
 
     companion object {
@@ -39,6 +41,7 @@ enum class JeitoDeSumir {
             EstiloTraco.BUSSOLA -> APONTAR
             EstiloTraco.LANTERNAS -> SUBIR_LANTERNAS
             EstiloTraco.DRAGAO -> SALTAR_PORTAO
+            EstiloTraco.ALICE -> SORRISO
             else -> ESMAECER
         }
     }

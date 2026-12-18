@@ -43,6 +43,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     LANTERNAS("Lanternas 灯笼", "O traço é papel vermelho de lanterna aceso por dentro; a letra pronta vira lanternas que sobem, com o selo 福", "zh-lanterns"),
     /** Cosmético do artefato Portão do Dragão (0.1.11, teclado inteiro): água de jade em filete de ouro; a carpa salta o portão e vira dragão; tema, molduras, letra própria, fundo vivo e sons. */
     DRAGAO("Portão do Dragão 龙门", "O traço é água de jade num filete de ouro; a letra pronta vira a carpa que salta o portão e se torna dragão", "zh-dragon-gate"),
+    /** Cosmético do artefato Alice (0.1.12): a cauda listrada do Gato de Cheshire em gravura; o gato aparece e some, o sorriso por último. */
+    ALICE("Alice", "O traço é a cauda listrada do Gato de Cheshire; a letra pronta vira o gato, que some e deixa o sorriso por último", "en-alice"),
     ;
 
     val magico get() = cosmetico != null
@@ -235,6 +237,10 @@ fun DrawScope.desenharTracos(
         EstiloTraco.DRAGAO -> with(br.com.aguiarsensei.cosmeticos.Dragao) {
             // Sem shader (Android 12 ou menos, amostras): água de jade com o filete de metal.
             desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0, escuro = tinta.luminance() > 0.5f)
+        }
+        EstiloTraco.ALICE -> with(br.com.aguiarsensei.cosmeticos.Alice) {
+            // Sem shader (Android 12 ou menos, amostras): a cauda com contorno, filete e listras. A saída dura 3,8 s: a escrita some no começo dela.
+            desenharSimples(validos, larg, magia?.let { if (it.animar) 1f - escritaSumida((1f - it.apagar) * SAIDA_MAX_MS) else it.apagar } ?: 1f, magia?.acabamento ?: 0, escuro = tinta.luminance() > 0.5f)
         }
         EstiloTraco.TAIJI -> with(br.com.aguiarsensei.cosmeticos.Taiji) {
             // Sem shader (Android 12 ou menos, amostras): franja de água e nanquim com largura de pincel.
