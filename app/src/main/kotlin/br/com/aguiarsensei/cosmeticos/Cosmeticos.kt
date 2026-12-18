@@ -54,7 +54,7 @@ object Cosmeticos {
         Cosmetico("zh-taiji", "zh", "Taiji 太极", "O símbolo do yin e yang", Degrau.TRACO, EstiloTraco.TAIJI),
         Cosmetico("zh-compass", "zh", "Bússola 司南", "A bússola chinesa", Degrau.TRACO, EstiloTraco.BUSSOLA),
         Cosmetico("zh-lanterns", "zh", "Lanternas 灯笼", "As lanternas do Festival das Lanternas", Degrau.FEITICO, EstiloTraco.LANTERNAS),
-        Cosmetico("zh-dragon-gate", "zh", "Portão do Dragão 龙门", "A carpa que salta o Portão do Dragão", Degrau.TECLADO),
+        Cosmetico("zh-dragon-gate", "zh", "Portão do Dragão 龙门", "A carpa que salta o Portão do Dragão", Degrau.TECLADO, EstiloTraco.DRAGAO),
         Cosmetico("en-alice", "en", "Alice", "Alice no País das Maravilhas", Degrau.TRACO),
         Cosmetico("en-sherlock", "en", "Sherlock", "Sherlock Holmes, o detetive", Degrau.TRACO),
         Cosmetico("en-stonehenge", "en", "Stonehenge", "Stonehenge, o círculo de pedras", Degrau.FEITICO),

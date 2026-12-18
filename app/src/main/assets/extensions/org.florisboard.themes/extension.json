@@ -45,6 +45,22 @@
       "isNight": false
     },
     {
+      "id": "aguiar_dragao_noite",
+      "label": "Portão do Dragão 龙门 (noite)",
+      "authors": [
+        "Aguiar Sensei"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "aguiar_dragao_dia",
+      "label": "Portão do Dragão 龙门 (dia)",
+      "authors": [
+        "Aguiar Sensei"
+      ],
+      "isNight": false
+    },
+    {
       "id": "floris_day",
       "label": "Clássico claro",
       "authors": [

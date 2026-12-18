@@ -25,6 +25,8 @@ enum class JeitoDeSumir {
     APONTAR,
     /** Lanternas (0.1.10): a luz do papel recolhe em lanternas que sobem balançando e o selo 福 carimba. */
     SUBIR_LANTERNAS,
+    /** Portão do Dragão (0.1.11): a água escoa, a carpa salta o portão, vira dragão e o selo 龍 carimba. */
+    SALTAR_PORTAO,
     ;
 
     companion object {
@@ -36,6 +38,7 @@ enum class JeitoDeSumir {
             EstiloTraco.TAIJI -> RECOLHER
             EstiloTraco.BUSSOLA -> APONTAR
             EstiloTraco.LANTERNAS -> SUBIR_LANTERNAS
+            EstiloTraco.DRAGAO -> SALTAR_PORTAO
             else -> ESMAECER
         }
     }

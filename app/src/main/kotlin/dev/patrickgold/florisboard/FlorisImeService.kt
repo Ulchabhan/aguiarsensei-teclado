@@ -281,6 +281,7 @@ class FlorisImeService : LifecycleInputMethodService() {
         br.com.aguiarsensei.escrita.PrefsEscrita.carregar(this)
         br.com.aguiarsensei.ajustes.TemaTeclado.carregar(this)
         br.com.aguiarsensei.cosmeticos.TemaOrochi.iniciar(this)
+        br.com.aguiarsensei.cosmeticos.TemaDragao.iniciar(this)
         systemLocalesFlow.value = resources.configuration.locales
 
         WindowCompat.setDecorFitsSystemWindows(window.window!!, false)

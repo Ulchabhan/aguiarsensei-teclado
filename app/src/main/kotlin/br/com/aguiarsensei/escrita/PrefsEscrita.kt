@@ -41,6 +41,8 @@ enum class EstiloTraco(val rotulo: String, val explicacao: String, val cosmetico
     BUSSOLA("Bússola 司南", "O traço vira bronze em relevo com um sulco de metal e trigramas ao lado; a letra pronta vira um luopan cuja colher aponta o sul", "zh-compass"),
     /** Cosmético do artefato Lanternas (0.1.10, feitiço): papel vermelho aceso por dentro; a letra pronta vira lanternas que sobem, selo 福 e som de vela. */
     LANTERNAS("Lanternas 灯笼", "O traço é papel vermelho de lanterna aceso por dentro; a letra pronta vira lanternas que sobem, com o selo 福", "zh-lanterns"),
+    /** Cosmético do artefato Portão do Dragão (0.1.11, teclado inteiro): água de jade em filete de ouro; a carpa salta o portão e vira dragão; tema, molduras, letra própria, fundo vivo e sons. */
+    DRAGAO("Portão do Dragão 龙门", "O traço é água de jade num filete de ouro; a letra pronta vira a carpa que salta o portão e se torna dragão", "zh-dragon-gate"),
     ;
 
     val magico get() = cosmetico != null
@@ -229,6 +231,10 @@ fun DrawScope.desenharTracos(
         EstiloTraco.LANTERNAS -> with(br.com.aguiarsensei.cosmeticos.Lanternas) {
             // Sem shader (Android 12 ou menos, amostras): papel vermelho com miolo aceso e varetas.
             desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0)
+        }
+        EstiloTraco.DRAGAO -> with(br.com.aguiarsensei.cosmeticos.Dragao) {
+            // Sem shader (Android 12 ou menos, amostras): água de jade com o filete de metal.
+            desenharSimples(validos, larg, magia?.apagar ?: 1f, magia?.acabamento ?: 0, escuro = tinta.luminance() > 0.5f)
         }
         EstiloTraco.TAIJI -> with(br.com.aguiarsensei.cosmeticos.Taiji) {
             // Sem shader (Android 12 ou menos, amostras): franja de água e nanquim com largura de pincel.

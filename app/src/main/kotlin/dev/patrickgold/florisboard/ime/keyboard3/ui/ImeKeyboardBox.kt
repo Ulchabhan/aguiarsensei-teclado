@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -177,7 +178,8 @@ fun ImeKeyboardBox(
         val teclaApertada = trackedOutputPointer?.downKey
         LaunchedEffect(teclaApertada) {
             val k = teclaApertada ?: return@LaunchedEffect
-            if (!br.com.aguiarsensei.cosmeticos.TemaOrochi.estado.value.fundo) return@LaunchedEffect
+            // 0.1.11: o fundo das carpas (Portão do Dragão) usa os mesmos toques.
+            if (!br.com.aguiarsensei.cosmeticos.TemaOrochi.estado.value.fundo && !br.com.aguiarsensei.cosmeticos.TemaDragao.estado.value.fundo) return@LaunchedEffect
             val b = k.bounds
             br.com.aguiarsensei.cosmeticos.ToquesOrochi.tocar(
                 (b.topLeft.x + b.width / 2f) * tamanhoTeclado.width,
@@ -240,6 +242,10 @@ fun ImeKeyboardBox(
                 Modifier.matchParentSize(),
                 noite = modoTema == dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT,
             )
+            br.com.aguiarsensei.cosmeticos.FundoDragaoSeLigado(
+                Modifier.matchParentSize(),
+                noite = modoTema == dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT,
+            )
             for (touchKey in activeTouchLayer.keys) {
                 if (touchKey.attrs.gap) {
                     continue
@@ -286,6 +292,7 @@ fun ImeKeyboardBox(
                             layout(placeable.width, placeable.height) { placeable.place(offset) }
                         },
                     inputShiftState = inputShiftState,
+                    noite = modoTema == dev.patrickgold.florisboard.ime.theme.EffectiveThemeMode.NIGHT,
                 )
                 if (devtoolsEnabled && debugShowTouchBoundaries) {
                     Box(
@@ -313,6 +320,7 @@ private fun ImeKeyboardKeyBox(
     longPress: LongPress,
     multiTapIndex: Int,
     inputShiftState: InputShiftState,
+    noite: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val display = displayOverride ?: touchKey.display
@@ -347,8 +355,16 @@ private fun ImeKeyboardKeyBox(
 
     // Aguiar Sensei 0.0.51: letras Mincho com o Orochi (Snygg sem fonte própria herda o estilo de texto).
     val orochi by br.com.aguiarsensei.cosmeticos.TemaOrochi.estado.collectAsState()
+    // Aguiar Sensei 0.1.11: Letra do Portão e molduras ornadas (por baixo do fundo da tecla, que neste tema é transparente).
+    val dragao by br.com.aguiarsensei.cosmeticos.TemaDragao.estado.collectAsState()
+    val moldura = br.com.aguiarsensei.cosmeticos.MoldurasDragao.para(
+        enviar = output == dev.patrickgold.florisboard.ime.keyboard3.ImeActions.Enter,
+        funcao = layerId != null || br.com.aguiarsensei.visual.somPara(output) == br.com.aguiarsensei.visual.SomTecla.APAGAR,
+        noite = noite,
+    )
     androidx.compose.material3.ProvideTextStyle(
         if (orochi.fonte) androidx.compose.ui.text.TextStyle(fontFamily = br.com.aguiarsensei.cosmeticos.TemaOrochi.MINCHO)
+        else if (dragao.fonte) androidx.compose.ui.text.TextStyle(fontFamily = br.com.aguiarsensei.cosmeticos.TemaDragao.LETRA)
         else androidx.compose.material3.LocalTextStyle.current,
     ) {
     SnyggBox(
@@ -362,7 +378,9 @@ private fun ImeKeyboardKeyBox(
                 val e = 1f - a * br.com.aguiarsensei.visual.Tempos.ENCOLHE
                 scaleX = e; scaleY = e
             }
-        },
+        }.then(
+            if (dragao.tema) Modifier.drawBehind { with(br.com.aguiarsensei.cosmeticos.MoldurasDragao) { moldura(moldura) } } else Modifier,
+        ),
     ) {
         Row(
             modifier = Modifier

@@ -38,6 +38,10 @@ object SonsTeclado {
     private val idsOrochi = IntArray(SomTecla.entries.size)
     @Volatile private var prontosOrochi = 0
     @Volatile private var poolOrochi: SoundPool? = null
+    /** Sons do Portão do Dragão (0.1.11): gota na letra, água funda no espaço, respingo no apagar e o sino no Enter. */
+    private val idsDragao = IntArray(SomTecla.entries.size)
+    @Volatile private var prontosDragao = 0
+    @Volatile private var poolDragao: SoundPool? = null
 
     /** Ganho de base: os arquivos estão normalizados a 0 dBFS, alto demais para um toque. */
     private const val GANHO = 0.55f
@@ -96,6 +100,39 @@ object SonsTeclado {
         return true
     }
 
+    @Synchronized
+    fun prepararDragao(ctx: Context) {
+        if (poolDragao != null) return
+        val p = SoundPool.Builder()
+            .setMaxStreams(4)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+        p.setOnLoadCompleteListener { _, _, status -> if (status == 0) prontosDragao++ }
+        val app = ctx.applicationContext
+        idsDragao[SomTecla.LETRA.ordinal] = p.load(app, R.raw.dragao_tecla, 1)
+        idsDragao[SomTecla.APAGAR.ordinal] = p.load(app, R.raw.dragao_apagar, 1)
+        idsDragao[SomTecla.ESPACO.ordinal] = p.load(app, R.raw.dragao_espaco, 1)
+        idsDragao[SomTecla.CARIMBO.ordinal] = p.load(app, R.raw.dragao_sino, 1)
+        poolDragao = p
+    }
+
+    /** Toca um som do Portão do Dragão. */
+    fun tocarDragao(som: SomTecla, volume: Float): Boolean {
+        val p = poolDragao ?: return false
+        if (prontosDragao < idsDragao.size) return false
+        // O sino é longo e cheio: um pouco mais baixo que as teclas.
+        val v = (volume * GANHO * if (som == SomTecla.CARIMBO) 0.8f else 1f).coerceIn(0f, 1f)
+        if (v < 0.01f) return true
+        val tom = 1f + (Random.nextFloat() - 0.5f) * 0.08f
+        p.play(idsDragao[som.ordinal], v, v, 1, 0, tom)
+        return true
+    }
+
     /** Para botões próprios (Enter do quadro de escrita): toca se o som e o tipo "papel" estiverem ligados. */
     fun tocarSeLigado(som: SomTecla) {
         if (br.com.aguiarsensei.escrita.PrefsEscrita.tipoSom.value != TipoSom.PAPEL) return
@@ -107,6 +144,7 @@ object SonsTeclado {
     /** Toca [som] com [volume] 0..1 (da preferência). Devolve false se ainda não carregou. */
     fun tocar(som: SomTecla, volume: Float): Boolean {
         if (br.com.aguiarsensei.cosmeticos.TemaOrochi.sons && tocarOrochi(som, volume)) return true
+        if (br.com.aguiarsensei.cosmeticos.TemaDragao.sons && tocarDragao(som, volume)) return true
         val p = pool ?: return false
         if (prontos < ids.size) return false
         val v = (volume * GANHO).coerceIn(0f, 1f)

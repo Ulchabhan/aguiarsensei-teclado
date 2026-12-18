@@ -77,7 +77,8 @@ object TemaOrochi {
         val nosso = if (noite) "aguiar_sumi" else "aguiar_washi"
         val dele = if (noite) "aguiar_orochi_noite" else "aguiar_orochi_dia"
         return when {
-            orochi && atual == nosso -> dele
+            // Também vem direto do Portão do Dragão: os dois observadores rodam em qualquer ordem.
+            orochi && (atual == nosso || atual == (if (noite) "aguiar_dragao_noite" else "aguiar_dragao_dia")) -> dele
             !orochi && atual == dele -> nosso
             else -> null
         }

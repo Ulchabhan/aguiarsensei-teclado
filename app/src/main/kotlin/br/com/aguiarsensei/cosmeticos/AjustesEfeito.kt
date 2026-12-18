@@ -112,6 +112,18 @@ object AjustesEfeito {
         Parametro("som", "Som de vela e sino", "Vela ao escrever, sino quando as lanternas sobem e o carimbo (só com o som das teclas ligado)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Ligado", "Desligado")),
     )
 
+    val DRAGAO = listOf(
+        Parametro("correnteza", "Correnteza", "A força das linhas de água que correm dentro do traço", 0f, 1f, 0.05f, 0.5f),
+        Parametro("espuma", "Espuma", "A espuma clara na borda da água", 0f, 1f, 0.05f, 0.5f),
+        Parametro("brilhos", "Brilhos de metal", "Os pontinhos de ouro, prata ou bronze na água", 0f, 1f, 0.05f, 0.5f),
+        Parametro("dragao", "Tamanho do dragão", "A carpa, o portão e o dragão que aparecem quando o traço vira letra", 0.6f, 1.3f, 0.1f, 1f, Formato.VEZES),
+        Parametro("selo", "Selo 龍", "O carimbo vermelho que aparece quando o traço vira letra", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Sim", "Não")),
+        Parametro("som", "Sons do dragão", "Água ao escrever, o sino do portão e o som próprio das teclas (só com o som das teclas ligado)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Ligado", "Desligado")),
+        Parametro("tema", "Tema do teclado Portão do Dragão", "Teclas com moldura de ouro: laca negra (noite) ou marfim (dia)", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Sim", "Não")),
+        Parametro("fundo", "Fundo vivo atrás das teclas", "Carpas que passam devagar na água e brasas de ouro", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Sim", "Não")),
+        Parametro("fonte", "Letras das teclas", "Letra do Portão (pincel) ou a letra de sempre do celular", 0f, 1f, 1f, 0f, Formato.OPCAO, listOf("Do Portão", "Do celular")),
+    )
+
     fun parametros(e: EstiloTraco): List<Parametro> = when (e) {
         EstiloTraco.TANABATA -> TANABATA
         EstiloTraco.KITSUNE -> KITSUNE
@@ -120,6 +132,7 @@ object AjustesEfeito {
         EstiloTraco.TAIJI -> TAIJI
         EstiloTraco.BUSSOLA -> BUSSOLA
         EstiloTraco.LANTERNAS -> LANTERNAS
+        EstiloTraco.DRAGAO -> DRAGAO
         else -> emptyList()
     }
 
