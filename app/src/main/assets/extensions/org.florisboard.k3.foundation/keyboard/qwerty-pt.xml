@@ -66,7 +66,7 @@
         <key id="D" output="D" longPressKeyIds="dollar euro pound yen cent"
              longPressDefaultKeyId="dollar" />
         <key id="E" output="E"
-             longPressKeyIds="E-acute E-caret E-grave E-umlaut E-charon E-caron3"
+             longPressKeyIds="E-acute E-caret E-grave E-umlaut E-charon E-caron3 3"
              longPressDefaultKeyId="E-acute" />
         <key id="E-umlaut" output="Ë" />
         <key id="E-grave" output="È" />
@@ -80,7 +80,7 @@
              longPressDefaultKeyId="percent" />
         <key id="G" output="G" longPressKeyIds="amp" longPressDefaultKeyId="amp" />
         <key id="H" output="H" />
-        <key id="I" output="I" longPressKeyIds="I-acute I-caret I-grave I-umlaut I-charon I-caron3"
+        <key id="I" output="I" longPressKeyIds="I-acute I-caret I-grave I-umlaut I-charon I-caron3 8"
              longPressDefaultKeyId="I-acute" />
         <key id="I-umlaut" output="Ï" />
         <key id="I-grave" output="Ì" />
@@ -94,7 +94,7 @@
         <key id="L" output="L" />
         <key id="M" output="M" />
         <key id="N" output="N" />
-        <key id="O" output="O" longPressKeyIds="O-acute O-tilde O-caret O-grave O-umlaut O-charon O-caron3"
+        <key id="O" output="O" longPressKeyIds="O-acute O-tilde O-caret O-grave O-umlaut O-charon O-caron3 9"
              longPressDefaultKeyId="O-acute" />
         <key id="O-umlaut" output="Ö" />
         <key id="O-grave" output="Ò" />
@@ -103,16 +103,16 @@
         <key id="O-tilde" output="Õ" />
         <key id="O-charon" output="Ō" />
         <key id="O-caron3" output="Ǒ" />
-        <key id="P" output="P" />
-        <key id="Q" output="Q" />
-        <key id="R" output="R" />
+        <key id="P" output="P" longPressKeyIds="0" longPressDefaultKeyId="0" />
+        <key id="Q" output="Q" longPressKeyIds="1" longPressDefaultKeyId="1" />
+        <key id="R" output="R" longPressKeyIds="4" longPressDefaultKeyId="4" />
         <key id="S" output="S" longPressDefaultKeyId="hash"
              longPressKeyIds="S-caron S-sharp hash S-acute numero-sign" />
         <key id="S-caron" output="Š" />
         <key id="S-sharp" output="ẞ" />
         <key id="S-acute" output="Ś" />
-        <key id="T" output="T" />
-        <key id="U" output="U" longPressKeyIds="U-acute U-umlaut U-caret U-grave U-charon U-caron3"
+        <key id="T" output="T" longPressKeyIds="5" longPressDefaultKeyId="5" />
+        <key id="U" output="U" longPressKeyIds="U-acute U-umlaut U-caret U-grave U-charon U-caron3 7"
              longPressDefaultKeyId="U-acute" />
         <key id="U-umlaut" output="Ü" />
         <key id="U-grave" output="Ù" />
@@ -127,9 +127,9 @@
         <key id="V-u2" output="Ǘ" />
         <key id="V-u3" output="Ǚ" />
         <key id="V-u4" output="Ǜ" />
-        <key id="W" output="W" />
+        <key id="W" output="W" longPressKeyIds="2" longPressDefaultKeyId="2" />
         <key id="X" output="X" />
-        <key id="Y" output="Y" />
+        <key id="Y" output="Y" longPressKeyIds="6" longPressDefaultKeyId="6" />
         <key id="Y-umlaut" output="Ÿ" />
         <key id="Y-grave" output="Ỳ" />
         <key id="Y-acute" output="Ý" />
@@ -141,8 +141,7 @@
         <!-- Lowercase keys -->
         <key id="a" output="a"
              longPressKeyIds="a-acute a-tilde a-caret a-grave a-umlaut at a-charon a-caron3"
-             longPressDefaultKeyId="a-acute"
-             flickId="a-flicks" />
+             longPressDefaultKeyId="a-acute" />
         <key id="a-umlaut" output="ä" />
         <key id="a-grave" output="à" />
         <key id="a-acute" output="á" />
@@ -157,7 +156,7 @@
         <key id="d" output="d" longPressKeyIds="dollar euro pound yen cent"
              longPressDefaultKeyId="dollar" />
         <key id="e" output="e"
-             longPressKeyIds="e-acute e-caret e-grave e-umlaut e-charon e-caron3"
+             longPressKeyIds="e-acute e-caret e-grave e-umlaut e-charon e-caron3 3"
              longPressDefaultKeyId="e-acute" />
         <key id="e-umlaut" output="ë" />
         <key id="e-grave" output="è" />
@@ -171,7 +170,7 @@
              longPressDefaultKeyId="percent" />
         <key id="g" output="g" longPressKeyIds="amp" longPressDefaultKeyId="amp" />
         <key id="h" output="h" />
-        <key id="i" output="i" longPressKeyIds="i-acute i-caret i-grave i-umlaut i-charon i-caron3"
+        <key id="i" output="i" longPressKeyIds="i-acute i-caret i-grave i-umlaut i-charon i-caron3 8"
              longPressDefaultKeyId="i-acute" />
         <key id="i-umlaut" output="ï" />
         <key id="i-grave" output="ì" />
@@ -185,7 +184,7 @@
         <key id="l" output="l" />
         <key id="m" output="m" />
         <key id="n" output="n" />
-        <key id="o" output="o" longPressKeyIds="o-acute o-tilde o-caret o-grave o-umlaut o-charon o-caron3"
+        <key id="o" output="o" longPressKeyIds="o-acute o-tilde o-caret o-grave o-umlaut o-charon o-caron3 9"
              longPressDefaultKeyId="o-acute" />
         <key id="o-umlaut" output="ö" />
         <key id="o-grave" output="ò" />
@@ -194,16 +193,16 @@
         <key id="o-tilde" output="õ" />
         <key id="o-charon" output="ō" />
         <key id="o-caron3" output="ǒ" />
-        <key id="p" output="p" />
-        <key id="q" output="q" />
-        <key id="r" output="r" />
+        <key id="p" output="p" longPressKeyIds="0" longPressDefaultKeyId="0" />
+        <key id="q" output="q" longPressKeyIds="1" longPressDefaultKeyId="1" />
+        <key id="r" output="r" longPressKeyIds="4" longPressDefaultKeyId="4" />
         <key id="s" output="s" longPressDefaultKeyId="hash"
              longPressKeyIds="s-caron s-sharp hash s-acute numero-sign" />
         <key id="s-caron" output="š" />
         <key id="s-sharp" output="ß" />
         <key id="s-acute" output="ś" />
-        <key id="t" output="t" />
-        <key id="u" output="u" longPressKeyIds="u-acute u-umlaut u-caret u-grave u-charon u-caron3"
+        <key id="t" output="t" longPressKeyIds="5" longPressDefaultKeyId="5" />
+        <key id="u" output="u" longPressKeyIds="u-acute u-umlaut u-caret u-grave u-charon u-caron3 7"
              longPressDefaultKeyId="u-acute" />
         <key id="u-umlaut" output="ü" />
         <key id="u-grave" output="ù" />
@@ -218,9 +217,9 @@
         <key id="v-u2" output="ǘ" />
         <key id="v-u3" output="ǚ" />
         <key id="v-u4" output="ǜ" />
-        <key id="w" output="w" />
+        <key id="w" output="w" longPressKeyIds="2" longPressDefaultKeyId="2" />
         <key id="x" output="x" />
-        <key id="y" output="y" />
+        <key id="y" output="y" longPressKeyIds="6" longPressDefaultKeyId="6" />
         <key id="y-umlaut" output="ÿ" />
         <key id="y-grave" output="ỳ" />
         <key id="y-acute" output="ý" />
@@ -228,6 +227,25 @@
         <key id="y-tilde" output="ỹ" />
         <key id="y-charon" output="ȳ" />
         <key id="z" output="z" />
+        <!-- Aguiar Sensei 0.1.13: pontuação ao segurar vírgula e ponto, R$ e sinais do português. -->
+        <key id="virgula" output="," longPressKeyIds="pt-excl pt-interr pt-ptvirg pt-doisp" longPressDefaultKeyId="pt-excl" />
+        <key id="ponto" output="." longPressKeyIds="pt-interr pt-excl pt-doisp pt-ptvirg pt-retic pt-traco" longPressDefaultKeyId="pt-interr" />
+        <key id="pt-excl" output="!" />
+        <key id="pt-interr" output="?" />
+        <key id="pt-doisp" output=":" />
+        <key id="pt-ptvirg" output=";" />
+        <key id="pt-retic" output="…" />
+        <key id="pt-traco" output="–" />
+        <key id="pt-real" output="R$" longPressKeyIds="dollar euro pound yen" longPressDefaultKeyId="dollar" />
+        <key id="pt-ord-o" output="º" />
+        <key id="pt-ord-a" output="ª" />
+        <key id="pt-vezes" output="×" />
+        <key id="pt-dividir" output="÷" />
+        <key id="pt-marca" output="•" />
+        <key id="pt-aspa-a" output="“" />
+        <key id="pt-aspa-f" output="”" />
+        <key id="pt-seta" output="→" />
+        <key id="pt-paragrafo" output="§" />
         <!-- extra chars -->
         <key id="numero-sign" output="\u{2116}" />
         <key id="permille" output="\u{2030}" />
@@ -260,12 +278,6 @@
         <key id="8-numeric" width="3" output="8" />
         <key id="9-numeric" width="3" output="9" />
     </keys>
-
-    <flicks>
-        <flick id="a-flicks">
-            <flickSegment directions="ne s" keyId="b" />
-        </flick>
-    </flicks>
 
     <layers formId="iso">
         <layer modifiers="none">
@@ -301,27 +313,27 @@
             <row keys="q w e r t y u i o p" />
             <row keys="a s d f g h j k l c-cedil" />
             <row keys="base-to-shift z x c v b n m bksp" />
-            <row keys="symbol-1 comma emoji fn-key space period enter" />
+            <row keys="symbol-1 virgula emoji fn-key space ponto enter" />
         </layer>
 
         <layer id="shift">
             <row keys="Q W E R T Y U I O P" />
             <row keys="A S D F G H J K L C-cedil" />
             <row keys="shift-to-base Z X C V B N M bksp" />
-            <row keys="symbol-1 comma emoji fn-key space period enter" />
+            <row keys="symbol-1 virgula emoji fn-key space ponto enter" />
         </layer>
 
         <layer id="symbol-1">
             <row keys="1 2 3 4 5 6 7 8 9 0" />
-            <row keys="at hash dollar percent amp hyphen plus open-paren close-paren slash" />
+            <row keys="at hash pt-real percent amp hyphen plus open-paren close-paren slash" />
             <row keys="symbol-2 asterisk double-quote apos colon semi-colon bang question bksp" />
-            <row keys="base comma numeric space period enter" />
+            <row keys="base virgula numeric space ponto enter" />
         </layer>
 
         <layer id="symbol-2">
-            <row keys="tilde grave pipe gap gap gap gap gap gap gap" />
-            <row keys="yen pound dollar cent caret degree equal open-curly close-curly backslash" />
-            <row keys="symbol-1 underscore gap gap gap gap open-square close-square bksp" />
+            <row keys="tilde grave pipe pt-ord-o pt-ord-a pt-vezes pt-dividir pt-marca pt-retic pt-traco" />
+            <row keys="yen pound euro cent caret degree equal open-curly close-curly backslash" />
+            <row keys="symbol-1 underscore pt-aspa-a pt-aspa-f pt-seta pt-paragrafo open-square close-square bksp" />
             <row keys="base open-angle numeric space close-angle enter" />
         </layer>
 

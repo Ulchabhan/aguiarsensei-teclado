@@ -29,7 +29,7 @@ const POR_PALAVRA = 40
 
 const vocab = new Set(
   fs.readFileSync(path.join(assets, 'palavras-pt.txt'), 'utf8').split('\n')
-    .map((l) => l.trim()).filter((l) => l && !l.startsWith('#')),
+    .map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith('#')),
 )
 
 // Início de frase vira "<s>" (previsão da primeira palavra e maiúscula no começo).

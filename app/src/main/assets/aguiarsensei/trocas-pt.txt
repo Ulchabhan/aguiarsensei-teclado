@@ -1,0 +1,278 @@
+# Aguiar Sensei: erros de escrita comuns no Brasil → forma certa. "errado<TAB>certo", sem acento e minúsculo do lado errado (vale com ou sem acento).
+# Do lado errado podem vir até 3 palavras ("sao paulo"). Só entra o que NUNCA é outra palavra certa.
+concerteza	com certeza
+conserteza	com certeza
+comcerteza	com certeza
+com serteza	com certeza
+derrepente	de repente
+derepente	de repente
+denovo	de novo
+porisso	por isso
+apartir	a partir
+porcausa	por causa
+porfavor	por favor
+porfim	por fim
+oque	o que
+encima	em cima
+emcima	em cima
+emfrente	em frente
+afim de	a fim de
+asvezes	às vezes
+avezes	às vezes
+atoa	à toa
+tabom	tá bom
+tudobem	tudo bem
+bomdia	bom dia
+boatarde	boa tarde
+boanoite	boa noite
+muitoobrigado	muito obrigado
+muitoobrigada	muito obrigada
+geito	jeito
+geitinho	jeitinho
+geitos	jeitos
+quizer	quiser
+quizesse	quisesse
+excessao	exceção
+exessao	exceção
+escecao	exceção
+excessoes	exceções
+exeto	exceto
+exelente	excelente
+escelente	excelente
+esselente	excelente
+menas	menos
+seje	seja
+sejem	sejam
+esteje	esteja
+estejem	estejam
+poblema	problema
+pobrema	problema
+probrema	problema
+poblemas	problemas
+pobremas	problemas
+iorgute	iogurte
+iogute	iogurte
+mendingo	mendigo
+mortandela	mortadela
+beneficiente	beneficente
+asteristico	asterisco
+cabelereiro	cabeleireiro
+cabelereira	cabeleireira
+cabeleleiro	cabeleireiro
+cabeleleira	cabeleireira
+previlegio	privilégio
+enchergar	enxergar
+enchergo	enxergo
+enchada	enxada
+enchugar	enxugar
+chingar	xingar
+chingou	xingou
+trousse	trouxe
+trusse	trouxe
+trouce	trouxe
+fasso	faço
+faser	fazer
+fasendo	fazendo
+disendo	dizendo
+diser	dizer
+fasia	fazia
+advinhar	adivinhar
+advinha	adivinha
+impecilho	empecilho
+reinvindicar	reivindicar
+ancioso	ansioso
+anciosa	ansiosa
+anciedade	ansiedade
+ansiozo	ansioso
+atravez	através
+atraz	atrás
+apezar	apesar
+paralizar	paralisar
+paralizado	paralisado
+pesquiza	pesquisa
+pesquizar	pesquisar
+analize	análise
+analizar	analisar
+eletrecista	eletricista
+metereologia	meteorologia
+sombrancelha	sobrancelha
+sombrancelhas	sobrancelhas
+frustado	frustrado
+frustada	frustrada
+conhecidencia	coincidência
+coencidencia	coincidência
+coicidencia	coincidência
+simplismente	simplesmente
+infelismente	infelizmente
+felismente	felizmente
+aki	aqui
+kero	quero
+naum	não
+nawm	não
+entaum	então
+axo	acho
+axei	achei
+deiche	deixe
+deichar	deixar
+deicha	deixa
+deichei	deixei
+peiche	peixe
+caicha	caixa
+baicho	baixo
+puchar	puxar
+chicara	xícara
+chicaras	xícaras
+chadrez	xadrez
+churasco	churrasco
+xuva	chuva
+xave	chave
+xegar	chegar
+xeguei	cheguei
+xegou	chegou
+xorar	chorar
+xamar	chamar
+boa viajem	boa viagem
+viajens	viagens
+jente	gente
+ajente	a gente
+oje	hoje
+ontei	ontem
+onten	ontem
+ome	homem
+omem	homem
+omens	homens
+orario	horário
+ospital	hospital
+istoria	história
+istorias	histórias
+umilde	humilde
+abito	hábito
+abitos	hábitos
+avia	havia
+aver	haver
+ezame	exame
+ezames	exames
+ezemplo	exemplo
+exenplo	exemplo
+esemplo	exemplo
+ezercicio	exercício
+ezercicios	exercícios
+exercisio	exercício
+exercisios	exercícios
+eserciscio	exercício
+serviso	serviço
+servissos	serviços
+servisso	serviço
+presizo	preciso
+presiso	preciso
+precizo	preciso
+presisa	precisa
+preciza	precisa
+nescessita	necessita
+nesessario	necessário
+necesidade	necessidade
+nescessidade	necessidade
+sertesa	certeza
+certesa	certeza
+serto	certo
+serteza	certeza
+belesa	beleza
+belesinha	belezinha
+tristesa	tristeza
+naturesa	natureza
+pobresa	pobreza
+limpesa	limpeza
+caza	casa
+coiza	coisa
+coizas	coisas
+meza	mesa
+cazado	casado
+cazada	casada
+camiza	camisa
+televizao	televisão
+vizita	visita
+vizitar	visitar
+gostozo	gostoso
+gostoza	gostosa
+delisia	delícia
+delicioza	deliciosa
+preguisa	preguiça
+cabesa	cabeça
+cabessa	cabeça
+comesar	começar
+comessar	começar
+comesou	começou
+comessou	começou
+comeso	começo
+almosso	almoço
+almoso	almoço
+criansa	criança
+criansas	crianças
+licensa	licença
+diferensa	diferença
+esperansa	esperança
+siencia	ciência
+prasa	praça
+proficao	profissão
+profisao	profissão
+proficional	profissional
+proficionais	profissionais
+lingoa	língua
+japoneis	japonês
+portugueis	português
+ingleis	inglês
+chineis	chinês
+agente vamos	a gente vai
+facto	fato
+factos	fatos
+direccao	direção
+accao	ação
+seccao	seção
+sao paulo	São Paulo
+rio de janeiro	Rio de Janeiro
+belo horizonte	Belo Horizonte
+porto alegre	Porto Alegre
+minas gerais	Minas Gerais
+santa catarina	Santa Catarina
+espirito santo	Espírito Santo
+rio grande do	Rio Grande do
+mato grosso	Mato Grosso
+estados unidos	Estados Unidos
+reino unido	Reino Unido
+nova york	Nova York
+nova iorque	Nova Iorque
+hong kong	Hong Kong
+coreia do sul	Coreia do Sul
+coreia do norte	Coreia do Norte
+america latina	América Latina
+america do sul	América do Sul
+nossa senhora	Nossa Senhora
+aguiar sensei	Aguiar Sensei
+segunda feira	segunda-feira
+terca feira	terça-feira
+quarta feira	quarta-feira
+quinta feira	quinta-feira
+sexta feira	sexta-feira
+guarda chuva	guarda-chuva
+guarda roupa	guarda-roupa
+bem vindo	bem-vindo
+bem vinda	bem-vinda
+bem vindos	bem-vindos
+bem vindas	bem-vindas
+arco iris	arco-íris
+quebra cabeca	quebra-cabeça
+cachorro quente	cachorro-quente
+recem nascido	recém-nascido
+micro ondas	micro-ondas
+microondas	micro-ondas
+wi fi	Wi-Fi
+wifi	Wi-Fi
+whats app	WhatsApp
+whatssap	WhatsApp
+whatsap	WhatsApp
+whatapp	WhatsApp
+watsapp	WhatsApp
+watsap	WhatsApp
+mal humor	mau humor
+meia noite	meia-noite
+ta	tá

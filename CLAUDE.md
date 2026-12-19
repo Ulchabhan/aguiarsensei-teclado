@@ -427,6 +427,17 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - `cosmeticos/Alice.kt`: máscara R = corpo, G = buril, B = listras → R desfocado (`SIGMA_DP` 4,6) + G e B nítidos → AGSL; pelos soltos em Canvas, por baixo. O gato é outro AGSL com três camadas (corpo, olhos tingidos pelo metal, sorriso) e uma ordem de sumiço por ponto (0 = boca, 1 = ponta da cauda). Logcat `AguiarAlice`. Sem shader: `desenharSimples` e as três camadas só esmaecem.
 - Arte por código (escultura por distâncias 3D → linhas de buril): `../arte-teclado/alice/gato.html` + `gerar.mjs` → `res/drawable-nodpi/alice_*.webp` (756 × 720). Só a arte do tema em uso fica na memória (~6,5 MB).
 
+## Português melhorado (Aguiarsensei_teclado 0.1.13)
+
+- **Acento pela frase** (`Acentos` em `palavras/Portugues.kt`, `acentos-pt.txt`): 110 pares ("esta/está", "e/é"); decide com a palavra de antes e, se preciso, volta e corrige quando chega a de depois (`Palavras.corrigir` pode devolver DUAS palavras). Prefere não mexer a estragar. Ficam de fora a/à, tem/têm, por/pôr e outros (`FORA` em `tools/gerar-acentos.mjs`).
+- **Trocas** (`trocas-pt.txt`, escrito à mão, "errado<TAB>certo"): erros clássicos e expressões de até 3 palavras. **Enclise**: "ajuda-lo" → "ajudá-lo".
+- **Lista** (`palavras-pt.txt`, 73 mil): grafia brasileira atual, formas verbais, plurais, nomes com maiúscula, compostos; extras à mão em `tools/portugues/*.txt`. `nao-corrigir-pt.txt` guarda só códigos (hashCode) de palavrões: não são sugeridos nem trocados. Palavras inocentes que a lista de palavrões bloqueava: `INOCENTES` no gerador.
+- **Corretor**: letras de mesmo som custam 0,6; gênero e plural de palavra conhecida não são erro (`soFlexao`); candidatas sem chance são puladas (`piso`).
+- **Regerar** (nesta ordem, dados fora do repositório): `gerar-palavras.mjs <freq> <ruins> <por_sentences.tsv>` → `gerar-pares.mjs <tsv>` → `gerar-acentos.mjs <tsv> app/src/test/dados-aguiar`.
+- **Medida** (1.500 frases do Tatoeba fora do treino, `frases-pt.txt`; `PortuguesTest` trava os limites): palavras certas estragadas 2 em 9.054 (era 21); acentos que ficam errados 246 de 1.679 (era 599). Erro de dedo ficou igual (72%).
+- **Layout**: segurar q…p dá 1…0 (nas vogais o acento continua primeiro), segurar . e , abre ? ! : ; … –; tecla R$; º ª × ÷ • “ ” → §. Espaço duas vezes = ponto final (`correction.doubleSpacePeriod`). Saiu o deslize do "a" que escrevia "b".
+- O exercício do site continua sem correção automática (`RegraCampo`).
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Aguiarsensei_teclado X.Y.Z - descrição` (subir o Z a cada entrega). Até a 0.0.51 os commits se chamavam `Teclado X.Y.Z`; a partir de 2026-12-11 o número é o da versão do app.
 - **Versão do app** (`gradle.properties`): `projectVersionName` = mesma versão do commit (começou em 0.1.0, no lugar do 0.6.0 herdado do FlorisBoard) e `projectVersionCode` sobe 1 a cada versão entregue a alunos (nunca desce: o Android recusa instalar por cima de um número maior; ficou 120 porque o app de teste já tinha 119). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).

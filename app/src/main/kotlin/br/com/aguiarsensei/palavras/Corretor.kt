@@ -124,7 +124,7 @@ object Corretor {
             var menor = atual[0]
             for (j in 1..m) {
                 val cb = b[j - 1]
-                val troca = if (ca == cb) 0f else if (Teclas.vizinhas(ca, cb)) 0.6f else 1f
+                val troca = if (ca == cb) 0f else if (Teclas.vizinhas(ca, cb) || mesmoSom(ca, cb)) 0.6f else 1f
                 var v = antes[j - 1] + troca
                 val s = antes[j] + sobrou(a, i - 1)
                 if (s < v) v = s
@@ -141,6 +141,26 @@ object Corretor {
             val r = antes2; antes2 = antes; antes = atual; atual = r
         }
         return antes[m]
+    }
+
+    /** Letras que o ouvido confunde (0.1.13): "obrigadu", "coiza", "geito", "caza", "pissina". */
+    private fun mesmoSom(a: Char, b: Char): Boolean = when (a) {
+        'u' -> b == 'o' || b == 'l'
+        'o' -> b == 'u'
+        'i' -> b == 'e'
+        'e' -> b == 'i'
+        's' -> b == 'z' || b == 'c' || b == 'x'
+        'z' -> b == 's' || b == 'x'
+        'c' -> b == 's' || b == 'k' || b == 'q'
+        'k' -> b == 'c' || b == 'q'
+        'q' -> b == 'c' || b == 'k'
+        'x' -> b == 's' || b == 'z'
+        'g' -> b == 'j'
+        'j' -> b == 'g'
+        'l' -> b == 'u'
+        'm' -> b == 'n'
+        'n' -> b == 'm'
+        else -> false
     }
 
     /** Letra digitada a mais: dobrada sem querer ("caasa") ou tecla vizinha da anterior custam menos. */
@@ -164,18 +184,25 @@ object Corretor {
     /** Frequência geral pela posição (lei de Zipf: 1/posição, normalizada para ~70 mil palavras). */
     fun unigrama(pos: Int): Double = 1.0 / ((pos + 2) * 11.5)
 
+    private val LN_UNI = DoubleArray(90_000) { ln(unigrama(it)) }
+
     /** Abreviações comuns de mensagem que não devem ser corrigidas. */
     private val ABREVIACOES = setOf(
         "vc", "vcs", "pq", "tb", "tbm", "blz", "msg", "obg", "vlw", "qdo", "qnd", "hj", "oq", "td", "tds",
         "cmg", "ctz", "sdds", "bjs", "bj", "abs", "mto", "mt", "mts", "pfv", "pls", "dps", "agr", "fds", "kd",
-        "ok", "okay", "rs", "rsrs", "kk", "kkk", "kkkk", "haha", "hahaha", "aff", "eh", "neh", "ne", "tá", "ta", "pra", "pro",
+        "ok", "okay", "rs", "rsrs", "kk", "kkk", "kkkk", "haha", "hahaha", "aff", "eh", "neh", "ne", "tá", "pra", "pro",
     )
 
     /** Palavras que o aluno manteve (desfez a correção ou tocou na palavra entre aspas): só nesta sessão. */
     private val mantidas = HashSet<String>()
 
-    @Synchronized fun manter(palavra: String) { mantidas += palavra.lowercase(); Palavras.esquecerCache() }
-    @Synchronized private fun mantida(palavra: String) = palavra.lowercase() in mantidas
+    /** Uma correção pode ter abrangido mais de uma palavra ("sao paulo"): todas ficam mantidas. */
+    @Synchronized fun manter(palavra: String) {
+        palavra.lowercase().split(' ').filterTo(mantidas) { it.isNotEmpty() }
+        Palavras.esquecerCache()
+    }
+    fun abreviacao(palavra: String) = palavra.lowercase() in ABREVIACOES
+    @Synchronized fun mantida(palavra: String) = palavra.lowercase() in mantidas
 
     /**
      * Candidatas a correção para [digitada], da melhor para a pior. [anterior] é a palavra antes
@@ -195,32 +222,48 @@ object Corretor {
 
     fun candidatos(
         digitada: String, anterior: String?, pt: Dicionario, en: Dicionario, pares: Pares?,
-        pesoPt: Double, pesoEn: Double, max: Int = 5,
+        pesoPt: Double, pesoEn: Double, max: Int = 5, limiteMax: Float = INF,
     ): List<Candidato> {
         val k = Dicionario.chave(digitada)
-        val lim = limite(k.length)
+        val lim = minOf(limite(k.length), limiteMax)
         val usarPares = anterior != null && pares != null && pares.conhece(anterior)
         val depois = if (usarPares) pares!!.chancesDepois(anterior!!) else emptyMap()
         val mk = Dicionario.mascara(k)
         val difMax = letrasDiferentesMax(lim)
         val achadas = HashMap<String, Candidato>()
+        // Nota abaixo da qual uma candidata não corrige nem faz dúvida (a folga cobre as regras de [correcao]).
+        val piso = notaDaDigitada(k.length) - 5.0
         // Frase em português (ou sem pista): não troca por palavra inglesa.
         val dics = if (pesoEn > pesoPt) listOf(Triple(pt, pesoPt, true), Triple(en, pesoEn, false)) else listOf(Triple(pt, pesoPt, true))
         for ((dic, peso, ehPt) in dics) {
+            val lnPeso = ln(peso)
             val maxPos = if (ehPt) Int.MAX_VALUE else 15000 // do inglês, só as comuns
             for (tam in (k.length - lim.toInt()).coerceAtLeast(1)..(k.length + lim.toInt())) {
                 for (i in dic.indicesComTamanho(tam)) {
+                    // O filtro mais barato primeiro (só um número por palavra).
+                    val mw = dic.mascaraEm(i)
+                    val dif = Integer.bitCount(mk xor mw)
+                    if (dif > difMax) continue
                     val pos = dic.posicaoEm(i)
                     if (pos > maxPos) continue
+                    // 0.1.13: custo a partir do qual nem a melhor nota possível chegaria perto do [piso].
+                    val lnUni = if (pos < LN_UNI.size) LN_UNI[pos] else LN_UNI.last()
+                    val teto = ((lnUni + lnPeso - piso) / PESO_ERRO).toFloat()
+                    // Cada erro tira no máximo uma letra de um lado e põe uma do outro, e custa ≥ 0,6.
+                    val erros = maxOf(Integer.bitCount(mk and mw.inv()), Integer.bitCount(mw and mk.inv()))
+                    if (0.6f * erros > lim + 0.01f) continue
+                    val longe = 0.6f * erros > teto
+                    if (longe && !(usarPares && ehPt)) continue
                     val ck = dic.chaveEm(i)
                     // Primeira letra errada é rara: só se for tecla vizinha.
-                    if (ck[0] != k[0] && !Teclas.vizinhas(ck[0], k[0])) continue
-                    if (Integer.bitCount(mk xor dic.mascaraEm(i)) > difMax) continue
-                    val c = custo(k, ck, lim)
-                    if (c > lim + 0.01f) continue
+                    if (ck[0] != k[0] && !Teclas.vizinhas(ck[0], k[0]) && !mesmoSom(ck[0], k[0])) continue
                     val w = dic.palavraEm(i)
                     val chaveW = w.lowercase()
                     val bi = if (usarPares && ehPt) depois[chaveW] ?: 0.0 else 0.0
+                    if (longe && bi == 0.0) continue
+                    val limW = if (bi > 0.0) lim else minOf(lim, teto)
+                    val c = custo(k, ck, limW)
+                    if (c > limW + 0.01f) continue
                     val chance = if (usarPares) 0.5 * bi + 0.5 * unigrama(pos) else unigrama(pos)
                     // Acento a mais/a menos não conta, mas entre formas com a mesma chave ganha a mais comum.
                     val nota = ln(chance) + ln(peso) - PESO_ERRO * c - (if (ck[0] != k[0]) 0.5 else 0.0)
@@ -230,6 +273,14 @@ object Corretor {
             }
         }
         return achadas.values.sortedByDescending { it.nota }.take(max)
+    }
+
+    /** Feminino ou plural de uma palavra conhecida ("automatizada", "caucasiana"): falta na lista, mas não é erro. */
+    private fun soFlexao(digitada: String, certa: String): Boolean {
+        if (digitada == certa + "s" && certa.length >= 4) return true
+        val d = digitada.removeSuffix("s")
+        val c = certa.removeSuffix("s")
+        return d.length >= 5 && d.length == c.length && d.last() == 'a' && c.last() == 'o' && d.dropLast(1) == c.dropLast(1)
     }
 
     /**
@@ -243,24 +294,43 @@ object Corretor {
         if (digitada.length < 2 || !digitada.all { it.isLetter() }) return null
         val resto = digitada.substring(1)
         if (resto.any { it.isUpperCase() }) return null // SIGLA ou mIsTuRa: deixa
-        if (digitada[0].isUpperCase() && !comecoDaFrase) return null // nome próprio
         val minus = digitada.lowercase()
+        if (digitada[0].isUpperCase() && !comecoDaFrase) {
+            // Nome próprio: só o acento, e só dos que a lista conhece ("Japao" → "Japão").
+            if (pt.contem(minus) || mantida(minus)) return null
+            return pt.melhorComChave(Dicionario.chave(minus))?.first?.takeIf { it[0].isUpperCase() }
+        }
+        // Nome próprio da lista (0.1.13): "brasil" → "Brasil".
+        if (!mantida(minus)) pt.formaDe(minus)?.let { if (it[0].isUpperCase() && digitada[0].isLowerCase()) return it }
+        if (Palavras.naoCorrigir(minus)) return null
         if (pt.contem(minus) || minus in ABREVIACOES || mantida(minus)) return null
         // A lista do inglês (legendas) tem "nao", "ja"…: numa frase em português, se a forma com
         // acento é bem mais comum, é erro de acento e não palavra inglesa.
         if (en.contem(minus)) {
             val formaPt = pt.melhorComChave(Dicionario.chave(minus))
             val posEn = en.posicao(minus) ?: Int.MAX_VALUE
-            if (formaPt == null || pesoPt < pesoEn || formaPt.second * 4 > posEn) return null
+            // 0.1.13: já há palavra portuguesa na frase ("eu so", "ele ja foi la")? Então é português.
+            val frasePt = pesoPt >= pesoEn * 2
+            if (formaPt == null || pesoPt < pesoEn || (!frasePt && formaPt.second > posEn)) return null
+            if (frasePt && formaPt.second > posEn * 40 + 4000) return null
         }
         val cs = calculadas ?: candidatos(digitada, anterior, pt, en, pares, pesoPt, pesoEn, max = 2)
-        val melhor = cs.firstOrNull() ?: return null
+        // Só faltou o acento ("mes" → "mês"): ganha de qualquer troca de letra, se a palavra é de uso comum.
+        val soAcento = cs.firstOrNull { it.custo == 0f && (pt.posicao(it.palavra) ?: Int.MAX_VALUE) < 20000 }
+        val melhor = soAcento ?: cs.firstOrNull() ?: return null
         if (melhor.custo > 0f) {
+            if (soFlexao(minus, melhor.palavra.lowercase())) return null
             // Começo de palavra comum ("obri" de "obrigado"): o aluno pode ter parado de propósito.
-            if (pt.comPrefixo(Dicionario.chave(minus), 1).any { it.second < 20000 && it.first.length > minus.length }) return null
-            if (melhor.nota < notaDaDigitada(digitada.length)) return null // não é muito mais provável que o digitado
+            // Mas se a correção é muito mais comum que a continuação ("asim" → "assim", não "Asimov"), vale a correção.
+            val posMelhor = pt.posicao(melhor.palavra) ?: Int.MAX_VALUE
+            if (pt.comPrefixo(Dicionario.chave(minus), 1).any { it.second < 20000 && it.first.length > minus.length && it.second < posMelhor * 30L + 300 }) return null
             val segunda = cs.getOrNull(1)
-            if (segunda != null && melhor.nota - segunda.nota < 1.0) return null // dúvida: não arrisca
+            // Palavra comprida com um erro só e nenhuma outra por perto ("aplicatvo"): pode confiar mais.
+            val sozinha = digitada.length >= 8 && melhor.custo <= 1f && (segunda == null || melhor.nota - segunda.nota > 3.0)
+            if (melhor.nota < notaDaDigitada(digitada.length) - (if (sozinha) 2.0 else 0.0)) return null // não é muito mais provável que o digitado
+            // Dúvida entre duas: não arrisca, a não ser que só uma seja quase igual ("chegase" → "chegasse").
+            val quaseIgual = segunda != null && melhor.custo <= 0.5f && segunda.custo - melhor.custo >= 0.8f
+            if (segunda != null && !quaseIgual && melhor.nota - segunda.nota < 1.0) return null
         }
         return Palavras.combinarMaiusculas(digitada, melhor.palavra)
     }

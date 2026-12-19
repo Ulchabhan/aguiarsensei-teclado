@@ -69,3 +69,14 @@ res/font/mincho_teclas.ttf — Shippori Mincho B1 ExtraBold, Copyright 2021 The 
   (texto completo em OFL-ShipporiMincho.txt). Versão modificada: só os caracteres das teclas
   (ASCII, acentos do português, alguns sinais, 送 e 八), cortada com tools/cortar-fonte.cjs.
   É distribuída sob a mesma licença.
+
+Português: acentos pela frase e erros comuns (0.1.13)
+
+acentos-pt.txt — pesos calculados a partir das frases em português do Tatoeba (mesma fonte e
+  licença de pares-pt.txt, CC BY 2.0 FR). As frases não vão no aplicativo.
+trocas-pt.txt — escrito para este teclado.
+palavras-pt.txt — desde a 0.1.13 também tem palavras das frases do Tatoeba (CC BY 2.0 FR), formas
+  verbais e plurais gerados por regra e listas próprias; a licença continua CC BY-SA 4.0.
+nao-corrigir-pt.txt — códigos numéricos derivados da lista LDNOOBW (CC BY 4.0,
+  https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words).
+Transformações: tools/gerar-acentos.mjs e tools/gerar-palavras.mjs.

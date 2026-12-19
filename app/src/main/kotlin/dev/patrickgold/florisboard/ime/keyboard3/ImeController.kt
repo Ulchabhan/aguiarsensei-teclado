@@ -99,6 +99,8 @@ class ImeController(
     private var espacoDaSugestao = false
     /** Aguiar Sensei 0.0.35: última correção automática (digitada, corrigida+separador), para o ⌫ desfazer. */
     private var ultimaCorrecao: Pair<String, String>? = null
+    /** Aguiar Sensei 0.1.13: hora do último espaço digitado (dois seguidos, rápidos, viram ponto). */
+    private var ultimoEspaco = 0L
     private var emitInterceptor = AtomicReference<EmitInterceptor?>(null)
 
     val activeTouchModelOptions = combine<Any, TouchModelOptions>(
@@ -330,6 +332,7 @@ class ImeController(
             // Aguiar Sensei 0.0.50: outra tecla depois do deslize: o ⌫ volta a apagar letra por letra.
             if (value is K3String) br.com.aguiarsensei.deslizar.DeslizarNoTeclado.recemDeslizada = null
             // Aguiar Sensei: pontuação logo após uma sugestão ocupa o lugar do espaço automático ("você." e não "você .").
+            val espacoDaSugestaoAntes = espacoDaSugestao
             if (espacoDaSugestao) {
                 espacoDaSugestao = false
                 if (value in PONTUACAO_JUNTA && state.content.surroundingText.textBefore.endsWith(" ")) {
@@ -351,15 +354,26 @@ class ImeController(
                 // 0.1.3: aprende a palavra que acabou (só no celular). Se houver correção, aprende a corrigida (abaixo).
                 val aprende = separador && podeAprender()
                 if (aprende && motivo != null) br.com.aguiarsensei.palavras.Palavras.aprender(state.content.surroundingText.textBefore)
+                // 0.1.13: dois espaços seguidos = ponto final ("Oi  " → "Oi. "). A opção existia e não fazia nada.
+                if (sep == " " && motivo == null && prefs.correction.doubleSpacePeriod.get() && !espacoDaSugestaoAntes) {
+                    val t = state.content.surroundingText.textBefore
+                    if (t.length >= 2 && t.last() == ' ' && t[t.length - 2].isLetterOrDigit() && ultimoEspaco.let { android.os.SystemClock.uptimeMillis() - it < 700 }) {
+                        emitBackspace()
+                        emitText(". ".asK3String())
+                        ultimoEspaco = 0L
+                        return
+                    }
+                }
+                ultimoEspaco = if (sep == " ") android.os.SystemClock.uptimeMillis() else 0L
                 if (separador && motivo == null) {
                     val antes = state.content.surroundingText.textBefore
-                    val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes)
+                    val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes, sep[0])
                     android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "correcao: " + when {
                         c == null -> "nada a corrigir"
                         !antes.endsWith(c.first) -> "texto do campo nao confere"
                         else -> "corrigiu"
                     })
-                    if (aprende) br.com.aguiarsensei.palavras.Palavras.aprender(antes, c?.takeIf { antes.endsWith(it.first) }?.second)
+                    if (aprende) br.com.aguiarsensei.palavras.Palavras.aprender(antes, c?.takeIf { antes.endsWith(it.first) }?.second?.substringAfterLast(' '))
                     if (c != null && antes.endsWith(c.first)) {
                         repeat(c.first.codePointCount(0, c.first.length)) { emitBackspace() }
                         emitText(c.second.asK3String())

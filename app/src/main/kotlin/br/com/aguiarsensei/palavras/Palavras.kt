@@ -44,6 +44,17 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
 
     fun contem(palavra: String) = palavra.lowercase() in conjunto
 
+    /** Como a lista escreve [palavra] ("brasil" → "Brasil"), com os mesmos acentos, ou null. */
+    fun formaDe(palavra: String): String? {
+        val k = chave(palavra)
+        var i = inicio(k)
+        while (i < chaves.size && chaves[i] == k) {
+            if (palavras[i].equals(palavra, ignoreCase = true)) return palavras[i]
+            i++
+        }
+        return null
+    }
+
     /** Posição (0 = mais frequente) de uma palavra, ou null. */
     fun posicao(palavra: String): Int? {
         val k = chave(palavra)
@@ -57,13 +68,20 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
 
     /** Palavras cuja chave começa com [prefixoChave], as mais frequentes primeiro (até [max]). */
     fun comPrefixo(prefixoChave: String, max: Int): List<Pair<String, Int>> {
-        val achadas = mutableListOf<Pair<String, Int>>()
+        // Guarda só as [max] melhores enquanto anda: a primeira letra de uma palavra tem milhares delas.
+        val melhores = IntArray(max)
+        var n = 0
         var i = inicio(prefixoChave)
         while (i < chaves.size && chaves[i].startsWith(prefixoChave)) {
-            achadas += palavras[i] to posicoes[i]
+            val pos = posicoes[i]
+            if (n < max || pos < posicoes[melhores[n - 1]]) {
+                var j = if (n < max) n++ else n - 1
+                while (j > 0 && posicoes[melhores[j - 1]] > pos) { melhores[j] = melhores[j - 1]; j-- }
+                melhores[j] = i
+            }
             i++
         }
-        return achadas.sortedBy { it.second }.take(max)
+        return List(n) { palavras[melhores[it]] to posicoes[melhores[it]] }
     }
 
     /** A palavra mais comum com a chave [k] (mesmas letras sem acento) e a posição dela. */
@@ -106,8 +124,12 @@ class Dicionario(private val palavrasPorFrequencia: List<String>) {
             return m
         }
 
-        fun chave(s: String): String =
-            SEM_ACENTO.replace(Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD), "")
+        fun chave(s: String): String {
+            val m = s.lowercase()
+            // Sem nenhum acento (a maioria): nada a tirar. Carregar as listas passa por aqui 100 mil vezes.
+            if (m.all { it.code < 128 }) return m
+            return SEM_ACENTO.replace(Normalizer.normalize(m, Normalizer.Form.NFD), "")
+        }
     }
 }
 
@@ -115,6 +137,11 @@ object Palavras {
     private var pt: Dicionario? = null
     private var en: Dicionario? = null
     private var pares: Pares? = null
+    private var acentos: Acentos? = null
+    private var trocas: Trocas? = null
+    /** Códigos (hashCode) de palavras grosseiras: não são sugeridas, mas também não viram outra palavra. */
+    private var grosseiras: Set<Int> = emptySet()
+    fun naoCorrigir(minuscula: String) = minuscula.hashCode() in grosseiras
 
     @Synchronized
     fun preparar(context: Context) {
@@ -126,6 +153,15 @@ object Palavras {
         if (pares == null) pares = runCatching {
             context.assets.open("aguiarsensei/pares-pt.txt").bufferedReader().useLines { Pares(it) }
         }.onFailure { android.util.Log.e(LOG, "pares: falhou (${it.javaClass.simpleName})") }.getOrNull()
+        if (acentos == null) acentos = runCatching {
+            context.assets.open("aguiarsensei/acentos-pt.txt").bufferedReader().useLines { Acentos(it) }
+        }.onFailure { android.util.Log.e(LOG, "acentos: falhou (${it.javaClass.simpleName})") }.getOrNull()
+        if (trocas == null) trocas = runCatching {
+            context.assets.open("aguiarsensei/trocas-pt.txt").bufferedReader().useLines { Trocas(it) }
+        }.onFailure { android.util.Log.e(LOG, "trocas: falhou (${it.javaClass.simpleName})") }.getOrNull()
+        if (grosseiras.isEmpty()) runCatching {
+            context.assets.open("aguiarsensei/nao-corrigir-pt.txt").bufferedReader().useLines { ls -> grosseiras = ls.mapNotNull { it.toIntOrNull() }.toSet() }
+        }
         // Diagnóstico (0.0.43): só contagens e tempo, nunca texto.
         if (faltava) android.util.Log.i(LOG, "listas: pt=${pt?.tamanho ?: -1} en=${en?.tamanho ?: -1} pares=${pares != null} em ${android.os.SystemClock.elapsedRealtime() - t0} ms")
     }
@@ -138,8 +174,9 @@ object Palavras {
 
     /** Usado nos testes, sem Android. */
     @Synchronized
-    fun usar(pt: Dicionario, en: Dicionario, pares: Pares? = null) {
-        this.pt = pt; this.en = en; this.pares = pares; deslizar = null; cache = null
+    fun usar(pt: Dicionario, en: Dicionario, pares: Pares? = null, acentos: Acentos? = null, trocas: Trocas? = null, grosseiras: Set<Int> = emptySet()) {
+        this.grosseiras = grosseiras
+        this.pt = pt; this.en = en; this.pares = pares; this.acentos = acentos; this.trocas = trocas; deslizar = null; cache = null
     }
 
     private var deslizar: Map<String, Double>? = null
@@ -261,12 +298,14 @@ object Palavras {
         // logo depois (tocar nela mantém e ensina o teclado a não corrigir de novo).
         val (corrBruta, cands) = analisar(digitada, anterior, comeco, peso)
         // O aluno já escreve assim (gíria, nome): não é erro.
-        val corr = corrBruta?.takeUnless { Memoria.usouAssim(digitada) }
+        // 0.1.13: erro clássico ou acento pedido pela frase ("você esta" → "está") também vem primeiro.
+        val corr = corrBruta?.takeUnless { Memoria.usouAssim(digitada) } ?: daFrase(digitada, anterior, comeco, peso, null)
         if (corr != null) {
             return (listOf(corr, ASPAS_ABRE + digitada + ASPAS_FECHA) + completas.filter { !it.equals(corr, ignoreCase = true) }).take(max)
         }
         if (completas.size >= max) return completas.take(max)
-        val parecidas = cands.filter { it.custo > 0f }.map { combinarMaiusculas(digitada, it.palavra) }
+        // Palavra que já existe só recebe parecidas comuns do português (nada de "hope" para "hoje").
+        val parecidas = cands.filter { it.custo > 0f && (jaPalavra == null || (p.posicao(it.palavra) ?: Int.MAX_VALUE) < 8000) }.map { combinarMaiusculas(digitada, it.palavra) }
         return (completas + parecidas).distinct().filter { it != digitada }.take(max)
     }
 
@@ -290,6 +329,7 @@ object Palavras {
         val comuns = if (peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT)) emptyList()
             else pares?.seguintes(anterior, max + doAluno.size).orEmpty()
         return (doAluno + comuns).distinctBy { it.lowercase() }.take(max)
+            .map { pt?.formaDe(it)?.takeIf { f -> f[0].isUpperCase() } ?: it }
             .map { if (comeco) it.replaceFirstChar(Char::uppercase) else it }
     }
 
@@ -330,23 +370,84 @@ object Palavras {
         val chave = "$digitada|$anterior|$comeco|${peso.values}"
         cache?.let { if (it.first == chave) return it.second }
         val pp = peso.getValue(LinguaPalavra.PT); val pe = peso.getValue(LinguaPalavra.EN)
-        val cands = Corretor.candidatos(digitada, anterior, p, e, pares, pp, pe)
-        val corr = Corretor.correcao(digitada, anterior, comeco, p, e, pares, pp, pe, cands)
+        // Palavra certa só precisa das bem parecidas (para a faixa); a busca larga é para erro.
+        val cands = Corretor.candidatos(digitada, anterior, p, e, pares, pp, pe, limiteMax = if (p.contem(digitada)) 1f else 3f)
+        val corr = if ('-' in digitada) comHifen(digitada, p) else Corretor.correcao(digitada, anterior, comeco, p, e, pares, pp, pe, cands)
         return (corr to cands).also { cache = chave to it }
     }
 
+    /** Palavra com hífen: "terca-feira" → "terça-feira", "ajuda-lo" → "ajudá-lo". */
+    private fun comHifen(digitada: String, p: Dicionario): String? {
+        if (digitada.drop(1).any { it.isUpperCase() } || Corretor.mantida(digitada) || p.contem(digitada)) return null
+        p.melhorComChave(Dicionario.chave(digitada))?.let { return combinarMaiusculas(digitada, it.first) }
+        return Enclise.acentuar(digitada, p)
+    }
+
+    /** A frase está em outra língua, ou a palavra é para ficar como está? */
+    private fun intocavel(w: String, comeco: Boolean, peso: Map<LinguaPalavra, Double>): Boolean =
+        peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT) ||
+            w.drop(1).any { it.isUpperCase() } || (w[0].isUpperCase() && !comeco) || Corretor.mantida(w)
+
     /**
-     * Correção automática da palavra logo antes do cursor (chamada ao digitar espaço ou
-     * pontuação): (digitada, corrigida) ou null para deixar como está.
+     * 0.1.13: correção de UMA palavra que depende da língua e não da distância: erro clássico
+     * ("geito" → "jeito") ou acento pedido pela frase ("você esta" → "está").
      */
-    fun corrigir(textoAntes: CharSequence): Pair<String, String>? {
+    private fun daFrase(digitada: String, anterior: String?, comeco: Boolean, peso: Map<LinguaPalavra, Double>, direita: String?): String? {
+        if (digitada.isEmpty() || '-' in digitada || intocavel(digitada, comeco, peso) || Corretor.abreviacao(digitada)) return null
+        if (!Memoria.usouAssim(digitada)) trocas?.de(digitada)?.takeIf { it != digitada }?.let { return combinarMaiusculas(digitada, it) }
+        return acentos?.decidir(digitada.lowercase(), anterior, direita)?.let { combinarMaiusculas(digitada, it) }
+    }
+
+    /** Expressão de 2 ou 3 palavras que acaba no cursor ("sao paulo", "segunda feira"): (digitada, certa). */
+    private fun expressao(textoAntes: CharSequence): Pair<String, String>? {
+        val ts = trocas ?: return null
+        var inicio = textoAntes.length
+        for (n in 1..Trocas.MAX) {
+            val w = palavraAtual(textoAntes.subSequence(0, inicio))
+            if (w.isEmpty() || Corretor.mantida(w)) return null
+            inicio -= w.length
+            if (n > 1) {
+                val trecho = textoAntes.substring(inicio)
+                val certo = ts.de(trecho)
+                if (certo != null && trecho.drop(1).none { it.isUpperCase() && trecho.uppercase() == trecho }) {
+                    val final = if (trecho[0].isUpperCase()) certo.replaceFirstChar { it.uppercase() } else certo
+                    return if (final == trecho) null else trecho to final
+                }
+            }
+            if (inicio == 0 || textoAntes[inicio - 1] != ' ') return null
+            inicio--
+        }
+        return null
+    }
+
+    /**
+     * Correção automática antes do cursor, ao digitar espaço ou pontuação ([separador]):
+     * (digitado, corrigido) ou null para deixar como está. Pode abranger a palavra anterior, quando só
+     * agora a frase deixa claro o acento dela ("ela e" + "bonita" → "ela é bonita").
+     */
+    fun corrigir(textoAntes: CharSequence, separador: Char = ' '): Pair<String, String>? {
         val digitada = palavraAtual(textoAntes)
-        if (digitada.length < 2) return null
-        if (Memoria.usouAssim(digitada)) return null // o aluno já escreve assim: não é erro
+        if (digitada.isEmpty()) return null
+        expressao(textoAntes)?.let { return it }
         val peso = pesos(palavrasAnteriores(textoAntes))
         val (anterior, comeco) = contexto(textoAntes)
-        val corr = analisar(digitada, anterior, comeco, peso).first ?: return null
-        return digitada to corr
+        val direita = if (separador == ' ') null else Acentos.FIM
+        val corr = daFrase(digitada, anterior, comeco, peso, direita)
+            ?: if (digitada.length < 2 || Memoria.usouAssim(digitada)) null // o aluno já escreve assim: não é erro
+            else analisar(digitada, anterior, comeco, peso).first
+        // A palavra de antes: agora se sabe o que vem depois dela.
+        val antes = textoAntes.subSequence(0, textoAntes.length - digitada.length)
+        if (antes.length >= 2 && antes.last() == ' ' && antes[antes.length - 2].isLetter()) {
+            val previo = antes.subSequence(0, antes.length - 1)
+            val p = palavraAtual(previo)
+            val (esq, comecoP) = contexto(previo)
+            val nova = corr ?: digitada
+            if ('-' !in p && !intocavel(p, comecoP, peso) && !Corretor.abreviacao(p)) {
+                val certa = acentos?.decidir(p.lowercase(), esq, nova.lowercase())
+                if (certa != null) return "$p $digitada" to "${combinarMaiusculas(p, certa)} $nova"
+            }
+        }
+        return corr?.let { digitada to it }
     }
 
     /** Copia o jeito de maiúscula do que foi digitado: "Obr" → "Obrigado", "OBR" → "OBRIGADO". */
