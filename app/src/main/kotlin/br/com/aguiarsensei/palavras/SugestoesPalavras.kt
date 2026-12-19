@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.ImeUiMode
+import dev.patrickgold.florisboard.ime.editor.ImeOptions
 import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
@@ -33,7 +34,6 @@ private val SEM_SUGESTAO = setOf(
     InputAttributes.Variation.WEB_PASSWORD,
     InputAttributes.Variation.EMAIL_ADDRESS,
     InputAttributes.Variation.WEB_EMAIL_ADDRESS,
-    InputAttributes.Variation.URI,
 )
 
 @Composable
@@ -54,13 +54,16 @@ fun SugestoesPalavras() {
         combine(imeController.activeState, Entrada.modo) { st, modo -> st to modo }
             .map { (st, modo) ->
                 val attrs = st.editor.info.inputAttributes
+                val endereco = attrs.variation == InputAttributes.Variation.URI
                 val permitido = prefs.suggestion.enabled.get() &&
                     st.flags.imeUiMode == ImeUiMode.TEXT &&
                     !st.flags.isIncognitoMode &&
                     !st.editor.info.isRawInputEditor &&
                     attrs.type == InputAttributes.Type.TEXT &&
                     attrs.variation !in SEM_SUGESTAO &&
-                    RegraCampo.sugere(RegraCampo.ehNavegador(st.editor.info.packageName), attrs.flagTextNoSuggestions, br.com.aguiarsensei.site.Site.linguaResposta) &&
+                    RegraCampo.sugere(RegraCampo.ehNavegador(st.editor.info.packageName), attrs.flagTextNoSuggestions, br.com.aguiarsensei.site.Site.linguaResposta,
+                        teclaEnviar = st.editor.info.imeOptions.action == ImeOptions.Action.SEND) &&
+                    !(endereco && RegraCampo.pareceEndereco(st.content.surroundingText.textBefore.toString())) &&
                     st.content.selection.isCollapsed()
                 if (!permitido) {
                     // Diagnóstico (0.0.43): o motivo, sem texto; distinctUntilChanged evita repetir.
@@ -71,6 +74,7 @@ fun SugestoesPalavras() {
                         st.editor.info.isRawInputEditor -> "campo_cru"
                         attrs.type != InputAttributes.Type.TEXT -> "tipo_${attrs.type}"
                         attrs.variation in SEM_SUGESTAO -> "variacao_${attrs.variation}"
+                        endereco && st.content.selection.isCollapsed() -> "endereco"
                         attrs.flagTextNoSuggestions -> "site_resposta_em_ingles"
                         else -> "selecao"
                     }

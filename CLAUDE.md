@@ -438,6 +438,11 @@ O plano numerado original se perdeu num resumo da conversa. Este roteiro substit
 - **Layout**: segurar q…p dá 1…0 (nas vogais o acento continua primeiro), segurar . e , abre ? ! : ; … –; tecla R$; º ª × ÷ • “ ” → §. Espaço duas vezes = ponto final (`correction.doubleSpacePeriod`). Saiu o deslize do "a" que escrevia "b".
 - O exercício do site continua sem correção automática (`RegraCampo`).
 
+## Sugestões nos navegadores (Aguiarsensei_teclado 0.1.14)
+
+- A **barra de endereço** (variação URI, onde se pesquisa no Google) mostra sugestões, sem corrigir sozinha nem aprender; some enquanto o pedaço digitado parece endereço (`RegraCampo.pareceEndereco`). O Chrome corta ali o espaço final de "palavra " inserida de uma vez: `emitCompletion` manda o espaço separado.
+- A barra só se cala por causa do **inglês** no campo de resposta do site, reconhecido por `enterKeyHint="send"` (ExerciseEngine.tsx). Se o site mudar esse atributo, ou criar outro campo de resposta em inglês, rever `RegraCampo.sugere`.
+
 ## Git
 - Commit automático ao terminar cada tarefa (checklist feito, testes verdes, `assembleDebug` ok), com mensagem `Aguiarsensei_teclado X.Y.Z - descrição` (subir o Z a cada entrega). Até a 0.0.51 os commits se chamavam `Teclado X.Y.Z`; a partir de 2026-12-11 o número é o da versão do app.
 - **Versão do app** (`gradle.properties`): `projectVersionName` = mesma versão do commit (começou em 0.1.0, no lugar do 0.6.0 herdado do FlorisBoard) e `projectVersionCode` sobe 1 a cada versão entregue a alunos (nunca desce: o Android recusa instalar por cima de um número maior; ficou 120 porque o app de teste já tinha 119). Adicionar os arquivos pelo nome. Push só quando o professor pedir, e **só para `origin`** — nunca para `upstream` (FlorisBoard).

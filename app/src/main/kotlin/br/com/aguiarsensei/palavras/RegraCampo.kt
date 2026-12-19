@@ -14,16 +14,31 @@ package br.com.aguiarsensei.palavras
  *   Exceção: resposta em INGLÊS (o site avisa a língua) fica sem barra, para a ortografia
  *   continuar sendo do aluno. Português é a língua dele (o curso não cobra a ortografia), e em
  *   japonês/chinês a barra é a própria conversão kana→kanji / pinyin→hanzi.
- * Senha, e-mail e endereço web ficam de fora antes desta regra (SEM_SUGESTAO/SEM_CORRECAO).
+ * Senha e e-mail ficam de fora antes desta regra (SEM_SUGESTAO/SEM_CORRECAO).
+ * 0.1.14:
+ * - a exceção do inglês vale só no campo de resposta do site (o único com a tecla "enviar",
+ *   enterKeyHint="send"); antes, depois de um exercício de inglês, calava a barra em QUALQUER
+ *   site por até 2 h (a pesquisa do Google também pede "sem sugestões");
+ * - a barra de endereço do navegador é onde se pesquisa no Google: mostra sugestões (sem nunca
+ *   corrigir sozinha), menos enquanto o que se digita parece um endereço ([pareceEndereco]).
  */
 object RegraCampo {
     val NAVEGADORES = listOf("chrome", "webapk", "browser", "firefox", "mozilla", "brave", "emmx", "opera", "duckduckgo", "vivaldi")
 
     fun ehNavegador(pacote: String?): Boolean = NAVEGADORES.any { pacote.orEmpty().contains(it) }
 
-    /** [linguaSite] = língua da resposta que o site pediu agora (pt/ja/zh/en), ou null. */
-    fun sugere(navegador: Boolean, semSugestoes: Boolean, linguaSite: String? = null): Boolean =
-        !(navegador && semSugestoes && linguaSite == "en")
+    /**
+     * [linguaSite] = língua da resposta que o site pediu agora (pt/ja/zh/en), ou null.
+     * [teclaEnviar] = o campo pede a tecla "enviar", como a resposta do site.
+     */
+    fun sugere(navegador: Boolean, semSugestoes: Boolean, linguaSite: String? = null, teclaEnviar: Boolean = true): Boolean =
+        !(navegador && semSugestoes && teclaEnviar && linguaSite == "en")
+
+    /** O pedaço que está sendo digitado parece endereço ("www", "g1.globo", "https://")? */
+    fun pareceEndereco(antes: CharSequence): Boolean {
+        val pedaco = antes.takeLastWhile { !it.isWhitespace() }
+        return pedaco.any { it == '.' || it == '/' || it == ':' || it == '@' } || pedaco.startsWith("www", ignoreCase = true)
+    }
 
     /** null = pode corrigir sozinho; senão, o motivo (vai só para o log de diagnóstico). */
     fun motivoSemCorrecao(navegador: Boolean, semSugestoes: Boolean, aceitaCorrecao: Boolean): String? = when {

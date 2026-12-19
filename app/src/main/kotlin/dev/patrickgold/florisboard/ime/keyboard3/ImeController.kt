@@ -693,7 +693,14 @@ class ImeController(
                 antes, text.removePrefix(br.com.aguiarsensei.palavras.Palavras.ASPAS_ABRE).removeSuffix(br.com.aguiarsensei.palavras.Palavras.ASPAS_FECHA), 2,
             )
             repeat(troca.apagar) { emitBackspace() }
-            emitText(troca.escrever.asK3String())
+            if (troca.escrever.endsWith(" ") && state.editor.info.inputAttributes.variation ==
+                dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.URI) {
+                // 0.1.14: a barra de endereço do Chrome corta o espaço final de um texto inserido de uma vez.
+                emitText(troca.escrever.dropLast(1).asK3String())
+                emitText(" ".asK3String())
+            } else {
+                emitText(troca.escrever.asK3String())
+            }
             espacoDaSugestao = troca.escrever.endsWith(" ")
             return true
 //            val content = activeContent

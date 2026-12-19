@@ -7,6 +7,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RegraCampoTest {
+    @Test
+    fun `depois do exercicio de ingles os outros sites continuam com sugestoes`() {
+        assertTrue(RegraCampo.sugere(true, semSugestoes = true, linguaSite = "en", teclaEnviar = false))
+        assertFalse(RegraCampo.sugere(true, semSugestoes = true, linguaSite = "en", teclaEnviar = true))
+    }
+
+    @Test
+    fun `barra de endereco sugere na pesquisa e nao no endereco`() {
+        for (t in listOf("", "recei", "receita de bo", "g1.globo.com resul")) assertFalse(RegraCampo.pareceEndereco(t), t)
+        for (t in listOf("www", "g1.glo", "https://", "ver g1.globo", "localhost:30")) assertTrue(RegraCampo.pareceEndereco(t), t)
+    }
+
     @Test fun appComumQuePedeSemSugestoesAindaMostraABarra() {
         val insta = RegraCampo.ehNavegador("com.instagram.android")
         assertFalse(insta)
