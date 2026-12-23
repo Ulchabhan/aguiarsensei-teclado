@@ -69,6 +69,16 @@ object DeslizarNoTeclado {
     fun ligado(): Boolean =
         Entrada.modo.value == Modo.PT && br.com.aguiarsensei.escrita.PrefsEscrita.deslizar.value
 
+    /** A tecla é a barra de espaço? (0.1.15: deslizar nela move o cursor.) */
+    fun ehEspaco(key: TouchKey?): Boolean = (key?.attrs?.output as? K3String)?.toText() == " "
+
+    /** Deslizar na barra de espaço move o cursor? Segue o ajuste de gestos do FlorisBoard (padrão: sim). */
+    fun cursorNaBarra(): Boolean {
+        val floris by dev.patrickgold.florisboard.app.FlorisPreferenceStore
+        return floris.gestures.spaceBarSwipeLeft.get() ==
+            dev.patrickgold.florisboard.ime.text.gestures.SwipeAction.MOVE_CURSOR_LEFT
+    }
+
     /** Letra a–z que a tecla escreve (minúscula), ou null. */
     fun letra(key: TouchKey?): Char? {
         val out = key?.attrs?.output as? K3String ?: return null

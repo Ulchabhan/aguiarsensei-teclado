@@ -764,10 +764,9 @@ class ImeController(
         fun reevaluateInputShiftState() {
             val isPeekOngoing = false // TODO
             if (state.flags.inputShiftState == InputShiftState.CAPS_LOCK || isPeekOngoing) return
-            val capsMode = state.content.cursorCapsMode(state.editor.info.inputAttributes)
-            val shift = prefs.typing.autoCapitalization.get()
-                && capsMode != InputAttributes.CapsMode.NONE
-                // && subtypeManager.activeSubtype.primaryLocale.supportsCapitalization
+            // Aguiar Sensei 0.1.15: regra própria (br.com.aguiarsensei.palavras.Maiuscula) — mensagem sem
+            // pedido do campo também começa frase com maiúscula no português, e "ex."/"pág." não contam.
+            val shift = prefs.typing.autoCapitalization.get() && maiusculaAgora()
             val inputShiftState = when {
                 shift -> InputShiftState.SHIFTED_AUTOMATIC
                 else -> InputShiftState.UNSHIFTED
@@ -780,6 +779,37 @@ class ImeController(
                 touchLayerId = touchLayerId,
                 flags = state.flags.withInputShiftState(inputShiftState),
             )
+        }
+
+        /** ⌫ segurado há mais de ~1,5 s: apaga a última palavra inteira (0.1.15). Com texto selecionado, apaga a seleção. */
+        fun apagarPalavraAntes() {
+            br.com.aguiarsensei.deslizar.DeslizarNoTeclado.recemDeslizada = null
+            espacoDaSugestao = false
+            ultimaCorrecao = null
+            val n = if (state.content.surroundingText.textSelected.isNotEmpty()) 1
+            else br.com.aguiarsensei.palavras.Apagar.palavra(state.content.surroundingText.textBefore)
+            if (n == 0) return
+            repeat(n) { emitBackspace() }
+            reevaluateInputShiftState()
+        }
+
+        private fun maiusculaAgora(): Boolean {
+            val attrs = state.editor.info.inputAttributes
+            if (attrs.type != InputAttributes.Type.TEXT) return false
+            val M = br.com.aguiarsensei.palavras.Maiuscula
+            val doCampo = when (attrs.capsMode) {
+                InputAttributes.CapsMode.ALL -> br.com.aguiarsensei.palavras.Maiuscula.Pedido.TUDO
+                InputAttributes.CapsMode.WORDS -> br.com.aguiarsensei.palavras.Maiuscula.Pedido.PALAVRAS
+                InputAttributes.CapsMode.SENTENCES -> br.com.aguiarsensei.palavras.Maiuscula.Pedido.FRASE
+                InputAttributes.CapsMode.NONE -> br.com.aguiarsensei.palavras.Maiuscula.Pedido.NADA
+            }
+            val mensagem = attrs.flagTextMultiLine || attrs.variation in VARIACOES_MENSAGEM
+            val pedido = M.pedido(
+                doCampo,
+                br.com.aguiarsensei.entrada.Entrada.modo.value == br.com.aguiarsensei.entrada.Modo.PT,
+                mensagem,
+            )
+            return M.deve(state.content.surroundingText.textBefore, pedido)
         }
 
         override fun resetContent(newSelection: K3TextRange, newSurrounding: K3SurroundingText) {
@@ -833,6 +863,12 @@ class ImeController(
         private val NEWLINE_SEQ = "\n".asK3String()
         private val PONTUACAO_JUNTA = ".,!?;:".map { it.toString().asK3String() }.toSet()
         private const val SEPARADORES_CORRECAO = " .,!?;:"
+        /** Campos de mensagem: no português começam a frase com maiúscula mesmo sem o pedido do campo (0.1.15). */
+        private val VARIACOES_MENSAGEM = setOf(
+            InputAttributes.Variation.LONG_MESSAGE,
+            InputAttributes.Variation.SHORT_MESSAGE,
+            InputAttributes.Variation.EMAIL_SUBJECT,
+        )
         private val SEM_CORRECAO = setOf(
             dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.PASSWORD,
             dev.patrickgold.florisboard.ime.editor.InputAttributes.Variation.VISIBLE_PASSWORD,

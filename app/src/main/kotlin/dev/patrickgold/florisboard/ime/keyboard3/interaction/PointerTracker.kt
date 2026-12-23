@@ -37,6 +37,7 @@ import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastFold
 import androidx.compose.ui.util.fastForEach
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.keyboard3.ImeController
 import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
 import dev.patrickgold.florisboard.ime.keyboard3.touch.InputShiftState
@@ -220,11 +221,21 @@ class PointerTracker(
                 repeatJob = if (downKey.isRepeatable) {
                     scope.launch {
                         delay(keyRepeatTimeout)
+                        // Aguiar Sensei 0.1.15: ⌫ segurado passa a apagar palavras inteiras depois de ~1,5 s.
+                        val apagar = downKey.attrs.output == ImeActions.Backspace
+                        var vezes = 0
                         while (isActive) {
+                            if (apagar && vezes >= br.com.aguiarsensei.palavras.Apagar.LETRAS_ANTES_DE_PALAVRAS) {
+                                imeController.updateState { apagarPalavraAntes() }
+                                interactionController.performFeedback(InteractionKind.KeyRepeat)
+                                delay(br.com.aguiarsensei.palavras.Apagar.MS_POR_PALAVRA)
+                                continue
+                            }
                             imeController.updateState {
                                 downKey.attrs.output?.let { emit(it) }
                             }
                             interactionController.performFeedback(InteractionKind.KeyRepeat)
+                            vezes++
                             delay(keyRepeatDelay)
                         }
                     }
@@ -371,6 +382,14 @@ class PointerTracker(
         }
     }
 
+    /** Aguiar Sensei 0.1.15: deslizar na barra de espaço anda [passos] letras (negativo = para a esquerda). */
+    suspend fun moverCursor(passos: Int) {
+        if (passos == 0) return
+        val acao = if (passos > 0) ImeActions.ArrowRight else ImeActions.ArrowLeft
+        imeController.updateState { repeat(kotlin.math.abs(passos)) { emit(acao) } }
+        interactionController.performFeedback(InteractionKind.KeyRepeat)
+    }
+
     suspend fun cancelAll() {
         cancelPeek()
         cancelOutput()
@@ -473,12 +492,52 @@ fun Modifier.trackPointerInput(
                 var gLetra = false
                 var deslizando = false
                 val gPontos = ArrayList<Offset>()
+                // Aguiar Sensei 0.1.15: deslizar na barra de espaço move o cursor (como nos teclados comuns).
+                var cId: PointerId? = null
+                var cInicio = Offset.Zero
+                var cUltX = 0f
+                var movendoCursor = false
                 while (true) {
                     val event = awaitPointerEvent()
                     val sizeAtEvent = size
                     if (teclaEm != null) {
                         val D = br.com.aguiarsensei.deslizar.DeslizarNoTeclado
                         val apertados = event.changes.count { it.pressed }
+                        val tecla = sizeAtEvent.width / 10f
+                        if (movendoCursor) {
+                            val c = event.changes.firstOrNull { it.id == cId }
+                            event.changes.fastForEach { it.consume() }
+                            if (c == null || !c.pressed) {
+                                movendoCursor = false; cId = null
+                            } else {
+                                val passo = tecla * 0.4f
+                                var n = 0
+                                while (c.position.x - cUltX >= passo) { n++; cUltX += passo }
+                                while (cUltX - c.position.x >= passo) { n--; cUltX -= passo }
+                                if (n != 0) scope.launch { pointerTracker.mutateLocked { moverCursor(n) } }
+                            }
+                            continue
+                        }
+                        for (c in event.changes) {
+                            if (c.changedToDown()) {
+                                cId = null
+                                if (apertados == 1 && D.cursorNaBarra()) {
+                                    val p = Offset(c.position.x / sizeAtEvent.width, c.position.y / sizeAtEvent.height)
+                                    if (D.ehEspaco(teclaEm()(p))) { cId = c.id; cInicio = c.position }
+                                }
+                            } else if (c.id == cId && c.pressed && apertados == 1) {
+                                val d = c.position - cInicio
+                                if (kotlin.math.abs(d.x) > tecla * 0.6f && kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) {
+                                    movendoCursor = true
+                                    cUltX = cInicio.x + (if (d.x > 0) tecla * 0.6f else -tecla * 0.6f)
+                                    scope.launch { pointerTracker.mutateLocked { cancelAll() } }
+                                }
+                            }
+                        }
+                        if (movendoCursor) {
+                            event.changes.fastForEach { it.consume() }
+                            continue
+                        }
                         if (deslizando) {
                             val c = event.changes.firstOrNull { it.id == gId }
                             event.changes.fastForEach { it.consume() }
