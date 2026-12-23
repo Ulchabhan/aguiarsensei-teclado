@@ -272,12 +272,15 @@ object Corretor {
 
     fun candidatos(
         digitada: String, anterior: String?, pt: Dicionario, en: Dicionario, pares: Pares?,
-        pesoPt: Double, pesoEn: Double, max: Int = 5, limiteMax: Float = INF, toques: FloatArray? = null,
+        pesoPt: Double, pesoEn: Double, max: Int = 5, limiteMax: Float = INF, toques: FloatArray? = null, paresEn: Pares? = null,
     ): List<Candidato> {
         val k = Dicionario.chave(digitada)
         val lim = minOf(limite(k.length), limiteMax)
         val usarPares = anterior != null && pares != null && pares.conhece(anterior)
         val depois = if (usarPares) pares!!.chancesDepois(anterior!!) else emptyMap()
+        // 0.1.17: o inglês também tem pares (pares-en.txt).
+        val usarParesEn = anterior != null && paresEn != null && paresEn.conhece(anterior)
+        val depoisEn = if (usarParesEn) paresEn!!.chancesDepois(anterior!!) else emptyMap()
         val mk = Dicionario.mascara(k)
         // Com o ponto do toque uma troca pode custar só [MIN_TOQUE]: os filtros baratos usam esse mínimo.
         // Um erro só fica barato (o do toque mais na beirada); os outros contam 0,6 como sempre. Duas beiradas
@@ -294,6 +297,8 @@ object Corretor {
         for ((dic, peso, ehPt) in dics) {
             val lnPeso = ln(peso)
             val maxPos = if (ehPt) Int.MAX_VALUE else 15000 // do inglês, só as comuns
+            val usarPar = if (ehPt) usarPares else usarParesEn
+            val depoisDic = if (ehPt) depois else depoisEn
             for (tam in (k.length - lim.toInt()).coerceAtLeast(1)..(k.length + lim.toInt())) {
                 for (i in dic.indicesComTamanho(tam)) {
                     // O filtro mais barato primeiro (só um número por palavra).
@@ -310,18 +315,18 @@ object Corretor {
                     val minimo = piso(erros)
                     if (minimo > lim + 0.01f) continue
                     val longe = minimo > teto
-                    if (longe && !(usarPares && ehPt)) continue
+                    if (longe && !usarPar) continue
                     val ck = dic.chaveEm(i)
                     // Primeira letra errada é rara: só se for tecla vizinha.
                     if (ck[0] != k[0] && !Teclas.vizinhas(ck[0], k[0]) && !mesmoSom(ck[0], k[0])) continue
                     val w = dic.palavraEm(i)
                     val chaveW = w.lowercase()
-                    val bi = if (usarPares && ehPt) depois[chaveW] ?: 0.0 else 0.0
+                    val bi = if (usarPar) depoisDic[chaveW] ?: 0.0 else 0.0
                     if (longe && bi == 0.0) continue
                     val limW = if (bi > 0.0) lim else minOf(lim, teto)
                     val c = custo(k, ck, limW, toques)
                     if (c > limW + 0.01f) continue
-                    val chance = if (usarPares) 0.5 * bi + 0.5 * unigrama(pos) else unigrama(pos)
+                    val chance = if (usarPar) 0.5 * bi + 0.5 * unigrama(pos) else unigrama(pos)
                     // Acento a mais/a menos não conta, mas entre formas com a mesma chave ganha a mais comum.
                     val nota = ln(chance) + ln(peso) - PESO_ERRO * c - (if (ck[0] != k[0]) 0.5 else 0.0)
                     val atual = achadas[chaveW]

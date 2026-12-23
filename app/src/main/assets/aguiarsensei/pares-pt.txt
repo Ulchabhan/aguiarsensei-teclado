@@ -754,6 +754,7 @@ ajuste	a:3 o:2
 ajustou	o:3 os:2
 al	la:3
 ala	de:3 do:2
+alagoas	é:2
 alan	shepard:2
 alargar	as:2
 alarmada	e:2
@@ -967,6 +968,7 @@ amanhecer	ao:3 até:2 e:2
 amanhã	de:130 é:93 à:73 eu:50 será:41 vou:36 vai:31 não:27 às:25 o:20 a:18 na:14 cedo:13 se:12 vamos:11 teremos:10 você:10 talvez:10 ele:8 e:8 com:8 estará:7 irei:7 para:7 pela:7 há:7 ou:6 terei:6 haverá:6 começam:5 as:5 também:5 estarei:4 ficarei:4 tenho:4 ela:4 nos:4 porque:4 iremos:4 no:4
 amante	da:7 de:7 do:5 não:4 e:3 dela:2 deve:2
 amantes	da:6 de:5 se:2
+amapá	é:2
 amar	é:23 a:16 e:15 o:12 alguém:9 para:5 uma:5 os:4 não:4 quando:4 isto:3 como:3 nossos:2 sem:2 até:2 ao:2 do:2 de:2 sempre:2
 amaram	o:7
 amarei	a:3 pelo:2
@@ -1399,7 +1401,7 @@ apresentava	um:2
 apresentavam	um:5 níveis:2
 apresentação	de:7 do:5 vai:3 será:2 foi:2 é:2 começou:2
 apresente	a:2 uma:2
-apresentou	a:12 sua:7 o:6 um:5 para:5 uma:4 ao:4 na:4 em:3 diante:2 layla:2
+apresentou	a:12 sua:7 o:6 um:5 para:5 uma:4 ao:4 na:4 em:3 diante:2
 apressada	para:2
 apressadamente	no:3
 apressado	come:4
@@ -3164,6 +3166,7 @@ caíra	na:2 não:2
 caíram	na:6 no:4 sobre:4 da:4 das:3 e:2 num:2 do:2 nas:2 em:2
 cd	custa:4 é:3 novo:2
 cds	ao:2 dela:2 que:2 do:2
+ceará	é:2
 cebola	crua:4 e:2
 cebolas	e:2
 ceda	a:2
@@ -4468,7 +4471,7 @@ contratação	de:2
 contrate	alguém:2
 contratei	o:4 um:3 alguns:2
 contrato	de:17 com:7 antes:5 ainda:5 do:3 para:3 sem:2 deve:2 tem:2 é:2
-contratou	um:13 uma:12 o:5 mercenários:2 para:2 layla:2 a:2
+contratou	um:13 uma:12 o:5 mercenários:2 para:2 a:2
 contrações	musculares:2
 contribuem	para:13
 contribui	para:21
@@ -5275,7 +5278,7 @@ deixem	o:13 de:13 que:10 a:8 em:5 provocar:4 sossegada:4 cair:4 esperando:3 entr
 deixemos	que:3
 deixes	de:10 que:8 cair:6 levar:4 o:2 dormir:2 dominar:2
 deixo	o:9 as:5 que:4 meu:3 a:3 isso:3 os:2 minha:2 de:2 meus:2
-deixou	a:133 o:115 de:44 uma:36 as:26 um:20 muito:19 os:16 cair:16 claro:15 ir:15 esperando:14 seu:14 entrar:12 que:9 na:9 em:9 fazer:8 sua:7 com:6 seus:5 no:5 tudo:5 escapar:5 bem:5 dormir:4 para:4 sem:4 feliz:4 mais:4 boston:4 aqui:4 layla:4 quatro:3 este:3 você:3 minha:3 tão:3 marcas:3 isso:3
+deixou	a:133 o:115 de:44 uma:36 as:26 um:20 muito:19 os:16 cair:16 claro:15 ir:15 esperando:14 seu:14 entrar:12 que:9 na:9 em:9 fazer:8 sua:7 com:6 seus:5 no:5 tudo:5 escapar:5 bem:5 dormir:4 para:4 sem:4 feliz:4 mais:4 boston:4 aqui:4 quatro:3 este:3 você:3 minha:3 tão:3 marcas:3 isso:3 nenhuma:3
 deixássemos	de:2
 dejetos	de:2
 dela	é:138 e:40 fica:38 não:33 era:31 está:23 estava:20 a:18 são:17 se:15 no:14 foi:14 o:14 em:14 me:14 estavam:12 com:12 de:11 para:11 eram:10 morreu:9 na:9 tem:8 estão:8 ontem:7 que:7 um:7 ficou:7 significa:7 hoje:6 ser:5 enquanto:5 agora:4 como:4 parecia:4 entrou:4 foram:4 ainda:3 nunca:3 ter:3
@@ -7260,7 +7263,7 @@ espera	que:117 de:23 por:9 aqui:8 um:8 o:7 a:7 da:7 do:6 em:6 até:5 poder:5 enc
 esperado	que:9 por:3 mais:3 aqui:2 muito:2 pelo:2 pela:2
 esperam	que:36 na:3 os:2 o:2 por:2 aqui:2 utilizar:2 expandir:2
 esperamos	que:58 por:8 o:5 três:4 um:3 muito:3 ter:3 vê:3 até:3 pela:2 chegar:2 bastante:2 ansiosamente:2 aqui:2 pelo:2 em:2 pacientemente:2
-esperando	por:107 que:54 o:49 a:33 no:24 na:23 um:21 encontrar:18 uma:16 pelo:15 você:14 lá:14 em:13 pela:12 há:11 para:11 alguém:11 isso:8 aqui:7 duas:6 muito:4 do:4 ouvir:4 meu:4 ansiosamente:4 com:4 algo:4 minha:3 os:3 desde:3 resultados:3 sua:3 te:3 ali:3 à:3 não:2 agora:2 layla:2 seu:2 mais:2
+esperando	por:107 que:54 o:49 a:33 no:24 na:23 um:21 encontrar:18 uma:16 pelo:15 você:14 lá:14 em:13 pela:12 há:11 para:11 alguém:11 isso:8 aqui:7 duas:6 muito:4 do:4 ouvir:4 meu:4 ansiosamente:4 com:4 algo:4 minha:3 os:3 desde:3 resultados:3 sua:3 te:3 ali:3 à:3 não:2 agora:2 seu:2 mais:2 fazer:2
 esperantista	é:3 está:2 inteiro:2 praticante:2 da:2
 esperantistas	em:4 são:4 se:4 não:3 e:3 do:2
 esperanto	é:125 não:24 e:17 em:11 foi:8 a:7 para:7 se:5 tem:5 com:4 no:4 há:4 como:4 ou:3 já:3 os:3 muito:3 são:3 um:2 o:2 atual:2 porque:2 você:2 vencerá:2 existe:2 qualquer:2 está:2 de:2 agora:2 na:2 nem:2
@@ -7578,7 +7581,6 @@ estudássemos	francês:2 no:2
 estufa	e:3 na:2 que:2
 estufas	e:3
 estupidez	é:7 humana:4
-estuprar	layla:2
 estupro	é:3
 estuário	de:2 do:2 da:2
 está	a:995 com:866 em:765 fazendo:662 muito:580 na:522 no:470 o:443 aqui:349 se:334 bem:317 me:310 acontecendo:308 sempre:278 falando:236 tão:233 sendo:218 de:214 tentando:211 usando:209 indo:185 dizendo:180 pronto:174 um:171 comendo:170 tudo:164 dormindo:157 ficando:155 doente:150 esperando:146 procurando:142 certo:138 mais:135 estudando:133 escrito:131 errado:129 ocupado:124 chovendo:120 lá:117 cheio:111
@@ -10503,7 +10505,6 @@ lavei	a:7 o:6 os:3 minha:3 as:3 minhas:2 meus:2
 lavem	as:4
 lavo	as:7 o:7 a:6 minhas:6 roupa:3 roupas:2 os:2
 lavou	o:19 as:19 a:14 os:9 seu:5 no:2 toda:2 uma:2 seus:2 com:2
-layla	estava:28 não:25 era:24 para:20 tinha:14 foi:12 com:10 se:9 e:8 na:8 estavam:8 começaram:7 a:7 tiveram:6 queria:6 começou:6 está:5 tentou:5 eram:5 foram:5 tinham:4 tornou:4 por:4 no:4 pelo:4 perdeu:4 é:4 ouviu:4 mudaram:3 pareciam:3 poderia:3 até:3 nunca:3 fez:3 uma:3 que:3 achou:3 sabia:3 sobre:3 o:3
 layout	de:5 do:2
 lazer	para:3
 laços	de:7 com:3 entre:3 familiares:2 que:2
@@ -10632,7 +10633,7 @@ levem	o:3 para:2 a:2 isso:2
 levemente	seu:2
 leves	e:4
 levo	a:7 para:6 uma:5 o:3 comigo:2 debaixo:2 meu:2 minha:2 isso:2 um:2 vocês:2 no:2 até:2
-levou	a:56 o:38 um:33 para:24 ao:16 uma:16 os:15 à:13 as:11 seu:8 até:7 seus:7 de:6 meu:6 três:6 muito:6 quase:5 consigo:5 aos:5 lá:4 mais:4 tudo:4 vários:3 às:3 duas:3 você:3 sua:3 seis:2 adiante:2 cinco:2 só:2 muitos:2 no:2 tempo:2 layla:2 nada:2 meses:2 todas:2 apenas:2 com:2
+levou	a:56 o:38 um:33 para:24 ao:16 uma:16 os:15 à:13 as:11 seu:8 até:7 seus:7 de:6 meu:6 três:6 muito:6 quase:5 consigo:5 aos:5 lá:4 mais:4 tudo:4 vários:3 às:3 duas:3 você:3 sua:3 seis:2 adiante:2 cinco:2 só:2 muitos:2 no:2 tempo:2 nada:2 meses:2 todas:2 apenas:2 com:2 alguns:2
 leão	é:17 e:7 com:4 vivo:4 são:4 não:4 que:3 está:3 morto:3 foi:3 ontem:2 rugiu:2 come:2 crescem:2 branco:2
 leões	são:4 e:3 comem:3 não:3 se:2
 lhe	disse:210 a:162 o:155 que:148 uma:147 deu:110 dizer:97 um:77 falei:60 dar:58 vou:45 os:41 falarei:41 falo:41 dei:39 fazer:38 contar:38 foi:36 ajudar:34 mostrar:32 darei:30 dá:25 as:24 contou:22 é:21 pediu:20 perguntou:20 por:19 pedi:18 perguntar:17 disseram:17 pedir:16 escreveu:16 ensinou:15 direi:15 de:14 peço:14 diga:13 agradecer:13 se:13
@@ -11210,7 +11211,7 @@ materno	é:6 foi:2 era:2 faleceu:2
 matinal	é:2 de:2
 matisse	e:2
 mato	dois:2 um:2
-matou	o:45 a:32 um:11 aula:10 com:7 ninguém:5 dois:4 meu:4 e:4 mais:4 layla:4 todos:3 de:3 bárbara:2 elizabeth:2 quatro:2 nenhum:2 alguém:2 muitos:2 aquele:2 em:2 minha:2 várias:2 centenas:2 abel:2 sua:2
+matou	o:45 a:32 um:11 aula:10 com:7 ninguém:5 dois:4 meu:4 e:4 mais:4 todos:3 de:3 bárbara:2 elizabeth:2 quatro:2 nenhum:2 alguém:2 muitos:2 aquele:2 em:2 minha:2 várias:2 centenas:2 abel:2 sua:2
 matricular	nesse:9
 matricule	nesse:2
 matriculou	num:2
@@ -12274,6 +12275,7 @@ ocasião	para:6 do:5 em:4 especial:3 da:3 pela:2 foi:2 de:2 é:2
 ocasiões	especiais:3
 ocaso	da:3
 occitano	é:2
+oceania	é:3
 oceano	pacífico:30 atlântico:26 é:6 e:5 índico:5 a:4 para:3 daqui:3 está:2 ártico:2 do:2 da:2 durante:2 que:2 de:2
 oceanos	do:7 e:3
 oceânica	e:3
@@ -12732,6 +12734,7 @@ parasse	de:37
 parassem	de:13
 parava	de:28
 paravam	de:3
+paraíba	é:2
 paraíso	para:5 terrestre:2 é:2 perdido:2 que:2 fiscal:2
 parceiro	de:4
 parceiros	de:3 e:2
@@ -13212,6 +13215,7 @@ permitisse	que:3 fazer:3
 permitiu	que:39 aos:3 a:3 viajar:2 usar:2 fazer:2
 permito	que:4
 perna	esquerda:17 direita:13 está:11 quebrada:7 de:7 da:5 em:5 e:5 dele:4 foi:3 no:3 do:3 machucada:2 dela:2 é:2 dói:2 esquiando:2 só:2 quando:2 enquanto:2 jogando:2 estava:2 partida:2
+pernambuco	é:2
 pernas	de:11 cruzadas:9 e:7 estão:7 são:5 longas:4 dele:4 muito:3 compridas:3 do:3 tremiam:2 doíam:2 dormentes:2 ligar:2
 perplexo	com:6
 perplexos	os:3
@@ -13318,6 +13322,7 @@ piadas	não:7 de:7 sobre:5 que:5 dele:5 e:4 do:4 com:3 em:3 da:2
 pianista	famoso:2 sorriu:2 executou:2 talentoso:2
 piano	é:22 e:21 quando:11 muito:10 bem:8 melhor:7 de:7 esta:6 hoje:6 uma:5 tão:5 desde:4 na:4 todo:4 no:4 por:4 todos:4 não:4 sozinho:3 duas:3 está:3 foi:3 queima:2 depois:2 à:2 velho:2 aos:2 com:2 soa:2 estão:2 em:2 para:2
 pianos	são:2
+piauí	é:2
 picada	de:11 por:3 e:2 da:2
 picadas	de:11
 picado	por:21 pelos:2
@@ -14548,6 +14553,7 @@ quintal	de:5 da:3 dele:3 e:2 é:2 dos:2
 quinto	andar:11 ano:6 da:5 do:5 aniversário:5 dia:3 maior:3 filho:3 dos:2 são:2 está:2 objeto:2 é:2
 quintos	dos:2
 quinze	minutos:42 anos:38 para:6 quilômetros:4 de:4 pessoas:3 gotas:3 dias:3 a:3 milhões:2 páginas:2 metros:2 idiomas:2 mil:2 línguas:2
+quioto	é:9 no:4 e:2 com:2 uma:2 não:2 três:2
 quis	dizer:57 ser:31 fazer:30 ir:26 me:18 aprender:13 te:12 falar:11 ofender:9 se:8 ver:7 que:7 morar:7 vir:7 assim:6 visitar:6 mais:6 tentar:5 saber:5 ter:4 trabalhar:4 comprar:4 conhecer:4 escrever:4 ouvir:4 escutar:4 comprá:3 fechar:3 o:3 machucar:3 ferir:3 comer:3 parecer:3 estudar:3 impedir:3 nada:3 impressionar:3 chamar:3 dar:2 conhecê:2
 quisemos	o:2
 quiser	que:17 ir:15 fazer:11 falar:9 vir:8 me:7 com:6 ser:6 fumar:4 sair:4 passar:3 de:3 deixar:3 se:3 viver:3 conversar:3 ajuda:3 saber:3 sobre:3 emagrecer:2 pode:2 e:2 dormir:2 desparafusar:2 dizer:2 pegar:2 ou:2 mais:2 ficar:2 dar:2 perder:2 ter:2 no:2 te:2
@@ -14591,6 +14597,7 @@ radical	de:4
 radiodifusão	e:2
 radiografia	ao:2
 rafael	leitão:3
+rafaela	é:2
 raiar	do:4
 rainha	das:9 elizabeth:7 não:5 dos:5 e:4 tem:4 do:4 foi:4 de:4 isabel:3 da:3 estava:2 vitória:2 reina:2 com:2 está:2
 raio	de:24 atingiu:5 da:4 em:4 e:3 do:2 não:2 sobre:2 só:2
@@ -15484,10 +15491,12 @@ roncando	no:5 alto:3 na:2
 ronco	de:6 da:2
 roncou	tão:3 a:2
 ronda	do:3 de:2
+rondônia	é:2
 ronque	e:2
 ronronar	como:3 de:2
 roosevelt	criou:3 foi:2
 roque	só:2
+roraima	é:2
 rosa	é:31 e:14 são:7 na:5 amarela:4 vermelha:4 do:4 que:4 com:4 tem:3 de:3 mais:3 cheira:2 para:2 pertence:2 ou:2 tinha:2 nos:2 à:2
 rosas	no:11 vermelhas:10 são:10 e:7 brancas:4 amarelas:4 sem:3 não:3 do:3 de:3 para:3 têm:2 estão:2 encheu:2 já:2
 rose	disse:2
@@ -15693,7 +15702,6 @@ salão	de:19 estava:6 do:5 para:2 havia:2 central:2 principal:2
 salões	de:5
 sam	é:3
 samantha	chegou:2
-sami	não:130 estava:123 foi:50 e:48 era:47 é:43 está:39 queria:26 tem:25 ficou:19 se:18 fez:17 ainda:15 começou:14 disse:14 vai:13 tinha:12 viu:11 continuou:11 sabia:10 deu:10 precisa:9 pode:8 aprendeu:8 quer:8 teve:7 passou:7 sabe:7 pediu:7 tentou:7 comprou:7 sempre:7 me:7 decidiu:6 deveria:6 nunca:6 saiu:6 achou:6 recebeu:6 levou:5
 samoa	americana:2
 samurais	eram:2
 san	marino:4
@@ -15985,6 +15993,7 @@ serenidade	e:3 o:2
 sereno	da:2
 seres	humanos:156 vivos:46 conscientes:2 feliz:2
 sergey	não:2
+sergipe	é:3
 seria	melhor:88 um:55 uma:53 capaz:46 a:42 muito:40 o:39 bom:31 mais:25 possível:22 tão:19 fácil:18 de:13 legal:13 bem:12 difícil:11 impossível:11 interessante:10 necessário:9 feliz:9 divertido:8 ótimo:8 perigoso:8 se:6 importante:5 demitido:5 algo:4 do:4 para:4 mesmo:4 antiético:4 mentira:4 útil:4 inútil:4 preso:4 terrível:4 da:3 ridículo:3 sensato:3 menos:3
 seriado	mexicano:2
 seriam	as:5 nossas:4 o:3 capazes:3 um:2 tantos:2 necessárias:2 os:2 de:2
@@ -17442,7 +17451,7 @@ troque	a:7 de:3 os:2 o:2
 troquei	de:7 selos:2 a:2
 troquem	o:2
 trote	e:2
-trouxe	um:42 o:39 uma:23 a:18 para:16 aqui:10 café:10 alguns:9 flores:8 algo:7 seu:6 isso:6 de:5 os:5 muitas:4 algumas:4 sua:4 tudo:4 alguma:3 consigo:3 até:3 mais:3 as:3 à:2 desgraça:2 muitos:2 comida:2 sorvete:2 bastante:2 três:2 layla:2 nada:2 vinho:2 sobremesa:2 então:2 doces:2 lembrancinhas:2
+trouxe	um:42 o:39 uma:23 a:18 para:16 aqui:10 café:10 alguns:9 flores:8 algo:7 seu:6 isso:6 de:5 os:5 muitas:4 algumas:4 sua:4 tudo:4 alguma:3 consigo:3 até:3 mais:3 as:3 à:2 desgraça:2 muitos:2 comida:2 sorvete:2 bastante:2 três:2 nada:2 vinho:2 sobremesa:2 então:2 doces:2 lembrancinhas:2
 trouxer	o:2
 trouxeram	os:4 presentes:3 a:2 aqui:2 uma:2 o:2 guarda:2 para:2
 trouxesse	a:4 o:3 uma:3 um:2
@@ -18075,7 +18084,7 @@ visitava	o:4 de:2
 visite	o:5 a:2 boston:2
 visitei	a:19 boston:11 o:10 no:8 paris:3 uma:3 xangai:2 era:2 sua:2 os:2 minha:2 ela:2 quando:2
 visito	a:7 boston:4 o:3 minha:2 meus:2 meu:2 portugal:2 mais:2
-visitou	a:37 o:24 boston:15 ontem:5 seu:4 roma:3 os:3 hoje:3 na:3 uma:3 em:2 um:2 sua:2 paris:2 londres:2 muitos:2
+visitou	a:37 o:24 boston:15 ontem:5 seu:4 roma:3 quioto:3 os:3 hoje:3 na:3 uma:3 em:2 um:2 sua:2 paris:2 londres:2 muitos:2
 visivelmente	com:2
 vislumbre	de:3 da:2
 visse	um:5 isso:3

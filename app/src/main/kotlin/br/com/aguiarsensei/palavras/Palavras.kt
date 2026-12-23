@@ -140,6 +140,9 @@ object Palavras {
     private var acentos: Acentos? = null
     private var trocas: Trocas? = null
     private var crase: Crase? = null
+    /** 0.1.17: pares e trocas pela frase do inglês. */
+    private var paresEn: Pares? = null
+    private var trocasEn: Acentos? = null
     /** Códigos (hashCode) de palavras grosseiras: não são sugeridas, mas também não viram outra palavra. */
     private var grosseiras: Set<Int> = emptySet()
     fun naoCorrigir(minuscula: String) = minuscula.hashCode() in grosseiras
@@ -160,6 +163,12 @@ object Palavras {
         if (trocas == null) trocas = runCatching {
             context.assets.open("aguiarsensei/trocas-pt.txt").bufferedReader().useLines { Trocas(it) }
         }.onFailure { android.util.Log.e(LOG, "trocas: falhou (${it.javaClass.simpleName})") }.getOrNull()
+        if (paresEn == null) paresEn = runCatching {
+            context.assets.open("aguiarsensei/pares-en.txt").bufferedReader().useLines { Pares(it) }
+        }.onFailure { android.util.Log.e(LOG, "pares-en: falhou (${it.javaClass.simpleName})") }.getOrNull()
+        if (trocasEn == null) trocasEn = runCatching {
+            context.assets.open("aguiarsensei/trocas-en.txt").bufferedReader().useLines { Acentos(it) }
+        }.onFailure { android.util.Log.e(LOG, "trocas-en: falhou (${it.javaClass.simpleName})") }.getOrNull()
         if (crase == null) crase = runCatching {
             context.assets.open("aguiarsensei/crase-pt.txt").bufferedReader().useLines { Crase(it) }
         }.onFailure { android.util.Log.e(LOG, "crase: falhou (${it.javaClass.simpleName})") }.getOrNull()
@@ -178,8 +187,10 @@ object Palavras {
 
     /** Usado nos testes, sem Android. */
     @Synchronized
-    fun usar(pt: Dicionario, en: Dicionario, pares: Pares? = null, acentos: Acentos? = null, trocas: Trocas? = null, grosseiras: Set<Int> = emptySet(), crase: Crase? = null) {
-        this.grosseiras = grosseiras; this.crase = crase
+    fun usar(pt: Dicionario, en: Dicionario, pares: Pares? = null, acentos: Acentos? = null, trocas: Trocas? = null, grosseiras: Set<Int> = emptySet(), crase: Crase? = null,
+        paresEn: Pares? = null, trocasEn: Acentos? = null,
+    ) {
+        this.grosseiras = grosseiras; this.crase = crase; this.paresEn = paresEn; this.trocasEn = trocasEn
         this.pt = pt; this.en = en; this.pares = pares; this.acentos = acentos; this.trocas = trocas; deslizar = null; cache = null
     }
 
@@ -263,6 +274,7 @@ object Palavras {
         if (digitada.isEmpty()) return proximas(anterior, comeco, peso, max)
         val k = Dicionario.chave(digitada)
         val ctx = pares?.takeIf { anterior != null && it.conhece(anterior) }
+        val ctxEn = paresEn?.takeIf { anterior != null && it.conhece(anterior) }
 
         // Se o que foi digitado já é uma palavra comum ("Tudo", "bem"), só vale sugerir
         // continuações também comuns — nada de "Tudor" ou "bemol".
@@ -279,6 +291,7 @@ object Palavras {
                 if (Dicionario.chave(w) == k) nota += 3.0
                 // Contexto: palavra que costuma vir depois da anterior sobe ("muito ob" → "obrigado").
                 if (ctx != null && lingua == LinguaPalavra.PT) nota += 2.0 * ln(1.0 + 40.0 * ctx.chance(anterior!!, w))
+                if (ctxEn != null && lingua == LinguaPalavra.EN) nota += 2.0 * ln(1.0 + 40.0 * ctxEn.chance(anterior!!, w))
                 opcoes += Opcao(w, nota + bonusDoAluno(anterior, w))
             }
         }
@@ -303,7 +316,8 @@ object Palavras {
         val (corrBruta, cands) = analisar(digitada, anterior, comeco, peso)
         // O aluno já escreve assim (gíria, nome): não é erro.
         // 0.1.13: erro clássico ou acento pedido pela frase ("você esta" → "está") também vem primeiro.
-        val corr = corrBruta?.takeUnless { Memoria.usouAssim(digitada) } ?: daFrase(digitada, anterior, comeco, peso, null)
+        val corr = contracao(digitada) ?: (if (ingles(peso)) daIngles(digitada, anterior, null) else null)
+            ?: corrBruta?.takeUnless { Memoria.usouAssim(digitada) } ?: daFrase(digitada, anterior, comeco, peso, null)
         if (corr != null) {
             return (listOf(corr, ASPAS_ABRE + digitada + ASPAS_FECHA) + completas.filter { !it.equals(corr, ignoreCase = true) }).take(max)
         }
@@ -325,15 +339,15 @@ object Palavras {
         return palavraAtual(resto).lowercase() to false
     }
 
-    /** Previsão da próxima palavra (logo depois do espaço), pelos pares do português. */
+    /** Previsão da próxima palavra (logo depois do espaço), pelos pares do português (ou do inglês, 0.1.17). */
     private fun proximas(anterior: String?, comeco: Boolean, peso: Map<LinguaPalavra, Double>, max: Int): List<String> {
         if (anterior == null) return emptyList()
         // Primeiro o jeito do aluno ("bom" → "dia" se ele sempre escreve assim), depois o português comum.
         val doAluno = if (anterior != Pares.INICIO) Memoria.seguintes(anterior, max) else emptyList()
-        val comuns = if (peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT)) emptyList()
-            else pares?.seguintes(anterior, max + doAluno.size).orEmpty()
+        val ing = ingles(peso)
+        val comuns = (if (ing) paresEn else pares)?.seguintes(anterior, max + doAluno.size).orEmpty()
         return (doAluno + comuns).distinctBy { it.lowercase() }.take(max)
-            .map { pt?.formaDe(it)?.takeIf { f -> f[0].isUpperCase() } ?: it }
+            .map { (if (ing) en else pt)?.formaDe(it)?.takeIf { f -> f[0].isUpperCase() } ?: it }
             .map { if (comeco) it.replaceFirstChar(Char::uppercase) else it }
     }
 
@@ -377,7 +391,7 @@ object Palavras {
         cache?.let { if (it.first == chave) return it.second }
         val pp = peso.getValue(LinguaPalavra.PT); val pe = peso.getValue(LinguaPalavra.EN)
         // Palavra certa só precisa das bem parecidas (para a faixa); a busca larga é para erro.
-        val cands = Corretor.candidatos(digitada, anterior, p, e, pares, pp, pe, limiteMax = if (p.contem(digitada)) 1f else 3f, toques = toques)
+        val cands = Corretor.candidatos(digitada, anterior, p, e, pares, pp, pe, limiteMax = if (p.contem(digitada)) 1f else 3f, toques = toques, paresEn = paresEn)
         val corr = if ('-' in digitada) comHifen(digitada, p) else Corretor.correcao(digitada, anterior, comeco, p, e, pares, pp, pe, cands)
         return (corr to cands).also { cache = chave to it }
     }
@@ -437,11 +451,20 @@ object Palavras {
         expressao(textoAntes)?.let { return it }
         val anteriores = palavrasAnteriores(textoAntes)
         val peso = pesos(anteriores)
+        // 0.1.17: "dont" → "don't" em qualquer frase (nunca é palavra do português).
+        contracao(digitada)?.let { return digitada to it }
         // 0.1.16: "eles tem" → "eles têm".
         if (!intocavel(digitada, false, peso)) Concordancia.plural(digitada, anteriores)?.takeIf { it != digitada }?.let { return digitada to it }
         val (anterior, comeco) = contexto(textoAntes)
         val direita = if (separador == ' ') null else Acentos.FIM
-        val corr = daFrase(digitada, anterior, comeco, peso, direita)
+        val ing = ingles(peso)
+        // "i" sozinho vira "I" no inglês e também sem pista da língua (começo da frase); não numa frase em português.
+        if (peso.getValue(LinguaPalavra.EN) >= 0.6) {
+            if (digitada == "i") return digitada to "I"
+            if (digitada.startsWith("i'")) en?.formaDe(digitada)?.takeIf { it.startsWith("I'") }?.let { return digitada to it } // "i'm" → "I'm"
+        }
+        val corr = (if (ing) daIngles(digitada, anterior, direita) else null)
+            ?: daFrase(digitada, anterior, comeco, peso, direita)
             ?: if (digitada.length < 2 || Memoria.usouAssim(digitada)) null // o aluno já escreve assim: não é erro
             else analisar(digitada, anterior, comeco, peso, toques?.takeIf { it.size == 2 * Dicionario.chave(digitada).length }).first
         // A palavra de antes: agora se sabe o que vem depois dela.
@@ -455,8 +478,39 @@ object Palavras {
                 val certa = acentos?.decidir(p.lowercase(), esq, nova.lowercase()) ?: crase?.decidir(p.lowercase(), esq, nova)
                 if (certa != null) return "$p $digitada" to "${combinarMaiusculas(p, certa)} $nova"
             }
+            // 0.1.17: no inglês, "its a" → "it's a", "your welcome" → "you're welcome".
+            if (ing && '-' !in p && p.drop(1).none { it.isUpperCase() } && !Corretor.mantida(p)) {
+                val certa = trocasEn?.decidir(p.lowercase(), esq, nova.lowercase())
+                if (certa != null) return "$p $digitada" to "${comI(combinarMaiusculas(p, certa))} $nova"
+            }
         }
         return corr?.let { digitada to it }
+    }
+
+    private fun ingles(peso: Map<LinguaPalavra, Double>) = peso.getValue(LinguaPalavra.EN) > peso.getValue(LinguaPalavra.PT)
+
+    /** "i'd" → "I'd": o pronome é sempre maiúsculo. */
+    private fun comI(w: String) = if (w.startsWith("i'")) "I" + w.substring(1) else w
+
+    /**
+     * Contração sem apóstrofo ("dont" → "don't"), se não é palavra comum do português nem jeito do aluno
+     * (a lista do português tem "im" e "ive" lá pela posição 24 mil, restos das legendas).
+     */
+    private fun contracao(digitada: String): String? =
+        if (Memoria.usouAssim(digitada) || (pt?.posicao(digitada) ?: Int.MAX_VALUE) < 20000 || Corretor.mantida(digitada)) null
+        else Ingles.contracao(digitada)
+
+    /**
+     * 0.1.17: correção de UMA palavra numa frase em inglês que não depende da distância: "i" → "I",
+     * troca pela frase ("its" + fim → "it's"), nome próprio da lista ("london" → "London").
+     */
+    private fun daIngles(digitada: String, anterior: String?, direita: String?): String? {
+        if (digitada == "i") return "I"
+        if (digitada.drop(1).any { it.isUpperCase() } || Corretor.mantida(digitada) || Memoria.usouAssim(digitada)) return null
+        val minus = digitada.lowercase()
+        trocasEn?.decidir(minus, anterior, direita)?.let { return comI(combinarMaiusculas(digitada, it)) }
+        if (digitada[0].isLowerCase()) en?.formaDe(minus)?.takeIf { it[0].isUpperCase() && it != digitada }?.let { return it }
+        return null
     }
 
     /** Copia o jeito de maiúscula do que foi digitado: "Obr" → "Obrigado", "OBR" → "OBRIGADO". */

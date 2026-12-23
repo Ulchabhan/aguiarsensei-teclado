@@ -79,4 +79,11 @@ palavras-pt.txt — desde a 0.1.13 também tem palavras das frases do Tatoeba (C
   verbais e plurais gerados por regra e listas próprias; a licença continua CC BY-SA 4.0.
 nao-corrigir-pt.txt — códigos numéricos derivados da lista LDNOOBW (CC BY 4.0,
   https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words).
-Transformações: tools/gerar-acentos.mjs e tools/gerar-palavras.mjs.
+crase-pt.txt — lista de palavras calculada das frases em português do Tatoeba (CC BY 2.0 FR).
+pares-en.txt, trocas-en.txt — contagens e pesos calculados das frases em inglês do Tatoeba
+  (https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2, CC BY 2.0 FR).
+  As frases não vão no aplicativo.
+palavras-en.txt — desde a 0.1.17 as contrações ("don't") e as maiúsculas de nomes próprios vêm
+  das frases em inglês do Tatoeba (CC BY 2.0 FR); a licença continua CC BY-SA 4.0.
+Transformações: tools/gerar-acentos.mjs, tools/gerar-palavras.mjs, tools/gerar-pares.mjs,
+  tools/gerar-crase.mjs e tools/gerar-trocas-en.mjs.

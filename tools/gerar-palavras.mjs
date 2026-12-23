@@ -1,6 +1,6 @@
 // Gera as listas de palavras (português do Brasil e inglês) para as sugestões do teclado.
 //
-// Uso: node tools/gerar-palavras.mjs <pasta com pt_br_full.txt e en_50k.txt> <pasta com as listas "pt" e "en" de palavrões> <por_sentences.tsv do Tatoeba>
+// Uso: node tools/gerar-palavras.mjs <pasta com pt_br_full.txt e en_50k.txt> <pasta com as listas "pt" e "en" de palavrões> <por_sentences.tsv do Tatoeba> <eng_sentences.tsv do Tatoeba>
 //   Frequências: FrequencyWords (Hermit Dave, legendas do OpenSubtitles 2018) — CC BY-SA 4.0
 //     https://github.com/hermitdave/FrequencyWords (content/2018/pt_br e content/2018/en)
 //   Filtro: List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words (LDNOOBW) — CC BY 4.0.
@@ -12,7 +12,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const [freqDir, ruinsDir, frasesArq] = process.argv.slice(2)
+const [freqDir, ruinsDir, frasesArq, frasesEnArq] = process.argv.slice(2)
 if (!freqDir || !ruinsDir) {
   console.error('uso: node tools/gerar-palavras.mjs <pasta FrequencyWords> <pasta LDNOOBW>')
   process.exit(1)
@@ -37,9 +37,9 @@ function ruins(arq) {
   return s
 }
 
-function gerar(lingua, arqFreq, arqRuins, valida, ajustar) {
+function gerar(lingua, arqFreq, arqRuins, valida, ajustar, posProcessar = null) {
   const proibidas = ruins(arqRuins)
-  const saida = []
+  let saida = []
   const vistas = new Set()
   const linhas = fs.readFileSync(arqFreq, 'utf8').split('\n').map((l) => l.trim().split(' ')).filter(([w, n]) => w && Number(n) >= MIN_CONTAGEM)
   // Grafias que só diferem no acento ("você" e "voçê"): a muito mais rara (1/40) é erro de legenda.
@@ -62,6 +62,7 @@ function gerar(lingua, arqFreq, arqRuins, valida, ajustar) {
     saida.push(final)
     if (saida.length >= LIMITE[lingua]) break
   }
+  if (posProcessar) saida = posProcessar(saida, new Map(linhas.map(([w, n]) => [w.toLowerCase(), Number(n)])))
   const cab = `# Palavras (${lingua}) por frequência — FrequencyWords (Hermit Dave), CC BY-SA 4.0. Gerado por tools/gerar-palavras.mjs.\n`
   fs.writeFileSync(path.join(assets, `palavras-${lingua}.txt`), cab + saida.join('\n') + '\n')
   console.log(`${lingua}: ${saida.length} palavras (removidas ${proibidas.size} da lista de palavrões)`)
@@ -188,6 +189,53 @@ portugues()
 
 // Inglês: letras e apóstrofo interno (don't, I'm). "i" e "i'm"… com I maiúsculo.
 const LETRAS_EN = /^[a-z]+('[a-z]+)?$/
+// 0.1.17: as legendas separam "don't" em "don" + "'t": a lista tinha "don" (29ª!) e grafias sem apóstrofo
+// ("dont", "im", "youre") e nenhuma contração certa. Aqui saem os pedaços e as grafias erradas, entram as
+// contrações (contagem do Tatoeba na escala das legendas) e nomes próprios ganham maiúscula (no Tatoeba,
+// ≥ 90% das vezes com maiúscula no meio da frase: "Monday", "London", "English").
+const PEDACOS = new Set('don doesn didn isn wasn aren couldn wouldn shouldn haven hasn hadn weren ain mustn needn ll ve re'.split(' '))
+const SEM_APOSTROFO = new Set(('dont im thats youre didnt doesnt isnt wasnt arent couldnt wouldnt shouldnt havent hasnt hadnt werent ' +
+  'ive theyre whats theres youve theyve weve youll theyll itll thatll wheres whos hows heres youd theyd aint mustnt hes shes cant wont').split(' '))
+const CONTRACOES = ("don't doesn't didn't isn't wasn't aren't weren't can't won't couldn't wouldn't shouldn't haven't hasn't hadn't " +
+  "mustn't needn't ain't i'm i'll i've i'd you're you'll you've you'd he's he'll he'd she's she'll she'd it's it'll we're we'll we've " +
+  "we'd they're they'll they've they'd that's that'll what's there's here's who's where's how's let's y'all").split(' ')
+const SIGLAS_2 = new Set(['OK', 'TV', 'UK', 'AI', 'DJ', 'CD', 'PC'])
+function inglesFinal(saida, legendas) {
+  if (!frasesEnArq) { console.warn('en: sem eng_sentences.tsv, lista sem contrações'); return saida }
+  const conta = new Map(), cap = new Map(), low = new Map(), forma = new Map()
+  for (const l of fs.readFileSync(frasesEnArq, 'utf8').split('\n')) {
+    const t = l.split('\t')[2]
+    if (!t) continue
+    const tt = t.replace(/’/g, "'")
+    for (const r of tt.matchAll(/[A-Za-z]+(?:'[A-Za-z]+)*/g)) {
+      const w = r[0], i = r.index
+      const m = w.toLowerCase()
+      conta.set(m, (conta.get(m) ?? 0) + 1)
+      // Meio de frase de verdade: logo depois de "palavra " ou ", " (não depois de aspas, ponto, travessão).
+      if (i < 2 || tt[i - 1] !== ' ' || !/[a-z,]/.test(tt[i - 2])) continue
+      if (w[0] !== w[0].toLowerCase()) { cap.set(m, (cap.get(m) ?? 0) + 1); const f = forma.get(m) ?? new Map(); f.set(w, (f.get(w) ?? 0) + 1); forma.set(m, f) } else low.set(m, (low.get(m) ?? 0) + 1)
+    }
+  }
+  // Escala Tatoeba → legendas pelas palavras muito comuns (mediana das razões).
+  const razoes = ['you', 'the', 'to', 'it', 'that', 'what', 'is', 'in', 'this', 'have'].map((w) => legendas.get(w) / conta.get(w)).sort((a, b) => a - b)
+  const escala = razoes[5]
+  const n = (w) => legendas.get(w) ?? 0
+  const pares = saida.filter((w) => !PEDACOS.has(w.toLowerCase()) && !SEM_APOSTROFO.has(w.toLowerCase())).map((w) => [w, n(w.toLowerCase())])
+  for (const c of CONTRACOES) { const k = conta.get(c) ?? 0; if (k >= 5) pares.push([c.startsWith("i'") ? 'I' + c.slice(1) : c, k * escala]) }
+  pares.sort((a, b) => b[1] - a[1])
+  let nomes = 0
+  const final = pares.map(([w]) => {
+    const m = w.toLowerCase(), c = cap.get(m) ?? 0, b = low.get(m) ?? 0
+    if (m === 'i' || m.includes("'") || c + b < 10 || c < 0.9 * (c + b)) return w
+    const f = [...forma.get(m)].sort((x, y) => y[1] - x[1])[0][0]
+    // Sigla de 2 letras só as que ninguém escreve de outro jeito ("er" não vira "ER", "eu" não vira "EU", "id" fica para "I'd").
+    if (f.length === 2 && f === f.toUpperCase() && !SIGLAS_2.has(f)) return w
+    nomes++
+    return f
+  })
+  console.log(`en: ${CONTRACOES.length} contrações, ${nomes} nomes com maiúscula, escala ${escala.toFixed(1)}`)
+  return final
+}
 gerar('en', path.join(freqDir, 'en_50k.txt'), path.join(ruinsDir, 'en'),
   (w) => LETRAS_EN.test(w) && (w.length >= 2 || ['a', 'i'].includes(w)),
-  (w) => (w === 'i' || w.startsWith("i'") ? 'I' + w.slice(1) : w))
+  (w) => (w === 'i' || w.startsWith("i'") ? 'I' + w.slice(1) : w), inglesFinal)
