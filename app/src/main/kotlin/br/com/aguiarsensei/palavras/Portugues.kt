@@ -107,3 +107,61 @@ object Enclise {
         return Palavras.combinarMaiusculas(verbo, certo) + w.substring(i)
     }
 }
+
+/**
+ * Crase depois de verbo de ir/chegar/voltar (Aguiarsensei_teclado 0.1.16): "vou a praia" → "vou à praia".
+ * Decide quando a palavra seguinte já foi escrita. [femininas] = assets/aguiarsensei/crase-pt.txt
+ * (tools/gerar-crase.mjs). "foi"/"foram" ficam de fora ("foi a primeira"), "vai" também ("como vai a escola?"),
+ * e "chegou"/"voltou" ("chegou a carta": a carta é quem chegou).
+ */
+class Crase(linhas: Sequence<String>) {
+    private val femininas = linhas.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.trim() }.toHashSet()
+
+    /** "à" se [palavra] ("a") está entre um verbo de destino [esquerda] e uma palavra feminina [direita]; senão null. */
+    fun decidir(palavra: String, esquerda: String?, direita: String?): String? = when {
+        direita == null -> null
+        palavra == "a" && esquerda in VERBOS && direita.lowercase() in femininas -> "à"
+        // "às vezes" (= de vez em quando), mas não "todas as vezes", "das vezes".
+        palavra == "as" && direita.lowercase() == "vezes" && esquerda !in ANTES_DE_AS_VEZES -> "às"
+        else -> null
+    }
+
+    companion object {
+        private val ANTES_DE_AS_VEZES = setOf("todas", "das", "nas", "pelas", "quantas", "muitas", "poucas", "algumas", "várias", "duas", "três", "de", "em", "por", "entre")
+        val VERBOS = (
+            "vou vamos vão ia íamos iam ir indo irei irá iremos irão iria iríamos vá vás fui fomos " +
+                "chego chegamos cheguei chegando chegaremos chegarei voltei volto voltamos voltar voltando voltarei voltaremos " +
+                "retornei regressei compareci comparecer"
+            ).split(' ').toHashSet()
+    }
+}
+
+/**
+ * "eles tem" → "eles têm" (0.1.16): plural de ter, vir e derivados quando o sujeito é eles/elas/vocês,
+ * logo antes ou com até duas palavrinhas no meio ("eles não tem", "vocês também me tem").
+ */
+object Concordancia {
+    private val PLURAL = mapOf(
+        "tem" to "têm", "vem" to "vêm", "mantem" to "mantêm", "mantém" to "mantêm", "obtem" to "obtêm", "obtém" to "obtêm",
+        "detem" to "detêm", "detém" to "detêm", "retem" to "retêm", "retém" to "retêm", "convem" to "convêm",
+        "intervem" to "intervêm", "intervém" to "intervêm", "provém" to "provêm",
+    )
+    private val SUJEITOS = setOf("eles", "elas", "vocês", "voces")
+    private val PREPOSICOES = setOf("para", "pra", "com", "de", "sem", "entre", "por", "sobre", "contra", "a", "até")
+    private val MEIO = setOf(
+        "não", "nao", "também", "tambem", "já", "ja", "ainda", "sempre", "nunca", "só", "so", "agora", "hoje", "realmente",
+        "me", "te", "se", "lhe", "lhes", "nos", "o", "a", "os", "as",
+    )
+
+    /** [palavra] como digitada; [anteriores] = palavras antes dela na frase, a mais próxima no fim. */
+    fun plural(palavra: String, anteriores: List<String>): String? {
+        val certa = PLURAL[palavra.lowercase()] ?: return null
+        for (i in anteriores.indices.reversed().take(3)) {
+            val w = anteriores[i].lowercase()
+            // "para eles tem": aí "eles" não é o sujeito.
+            if (w in SUJEITOS) return if (anteriores.getOrNull(i - 1)?.lowercase() in PREPOSICOES) null else Palavras.combinarMaiusculas(palavra, certa)
+            if (w !in MEIO) return null
+        }
+        return null
+    }
+}

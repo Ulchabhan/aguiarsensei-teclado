@@ -88,6 +88,18 @@ object Teclas {
 
     fun vizinhas(a: Char, b: Char): Boolean =
         a.code < 128 && b.code < 128 && tabela[a.code * 128 + b.code]
+
+    /** Centro da tecla [c] na grade (NaN se não é letra da grade, como "ç"). */
+    fun x(c: Char): Float = if (c.code < 128 && x[c.code] > -99f) x[c.code] else Float.NaN
+    fun y(c: Char): Float = if (c.code < 128 && y[c.code] > -99f) y[c.code] else Float.NaN
+
+    /** Distância do ponto ([px], [py]) ao centro da tecla [c], em teclas; infinita se [c] não está na grade. */
+    fun distancia(px: Float, py: Float, c: Char): Float {
+        if (c.code >= 128 || x[c.code] <= -99f) return Float.POSITIVE_INFINITY
+        val dx = px - x[c.code]
+        val dy = py - y[c.code]
+        return kotlin.math.sqrt(dx * dx + dy * dy)
+    }
 }
 
 object Corretor {
@@ -108,7 +120,7 @@ object Corretor {
      * Distância de edição com pesos de celular entre duas chaves (minúsculas, sem acento).
      * Para assim que passa de [limite] (devolve um valor acima dele).
      */
-    fun custo(a: String, b: String, limite: Float): Float {
+    fun custo(a: String, b: String, limite: Float, toques: FloatArray? = null): Float {
         val n = a.length
         val m = b.length
         if (abs(n - m) > limite + 0.01f) return INF
@@ -124,7 +136,7 @@ object Corretor {
             var menor = atual[0]
             for (j in 1..m) {
                 val cb = b[j - 1]
-                val troca = if (ca == cb) 0f else if (Teclas.vizinhas(ca, cb) || mesmoSom(ca, cb)) 0.6f else 1f
+                val troca = if (ca == cb) 0f else troca(ca, cb, toques, i - 1)
                 var v = antes[j - 1] + troca
                 val s = antes[j] + sobrou(a, i - 1)
                 if (s < v) v = s
@@ -141,6 +153,44 @@ object Corretor {
             val r = antes2; antes2 = antes; antes = atual; atual = r
         }
         return antes[m]
+    }
+
+    /** Menor custo de uma troca de letra quando se sabe onde o dedo tocou (beirada entre as duas teclas). */
+    const val MIN_TOQUE = 0.35f
+
+    /**
+     * Custo de digitar [ca] querendo [cb]. Sem toque: 0,6 para tecla vizinha ou mesmo som, 1 para o resto.
+     * 0.1.16, com o ponto do toque ([toques], posição [i]): pela distância do dedo ao centro de [cb] —
+     * 0,35 com o dedo na beirada (meia tecla), 0,65 no meio da tecla vizinha, até 0,9 do lado oposto.
+     */
+    private fun troca(ca: Char, cb: Char, toques: FloatArray?, i: Int): Float {
+        val viz = Teclas.vizinhas(ca, cb)
+        val base = if (viz || mesmoSom(ca, cb)) 0.6f else 1f
+        if (toques == null || 2 * i + 1 >= toques.size || toques[2 * i].isNaN()) return base
+        val d = Teclas.distancia(toques[2 * i], toques[2 * i + 1], cb)
+        if (d.isInfinite()) return base
+        val t = (MIN_TOQUE + 0.6f * (d - 0.5f)).coerceIn(MIN_TOQUE, 0.9f)
+        return if (viz) t else minOf(base, t)
+    }
+
+    /**
+     * Menor custo possível de uma troca de letra em [a] com estes [toques]: o do toque mais perto de outra
+     * tecla (no máximo 0,6, o de sempre). Quase sempre os toques estão no meio da tecla e o piso fica 0,6;
+     * os filtros baratos de [candidatos] só se afrouxam quando algum toque caiu mesmo na beirada.
+     */
+    fun pisoDeTroca(a: String, toques: FloatArray): Float {
+        var r = 0.6f
+        for (i in a.indices) {
+            if (2 * i + 1 >= toques.size || toques[2 * i].isNaN()) continue
+            var menor = 0.6f
+            for (c in 'a'..'z') {
+                if (c == a[i]) continue
+                val d = Teclas.distancia(toques[2 * i], toques[2 * i + 1], c)
+                if (d < 1.5f) menor = minOf(menor, (MIN_TOQUE + 0.6f * (d - 0.5f)).coerceIn(MIN_TOQUE, 0.9f))
+            }
+            if (menor < r) r = menor
+        }
+        return r
     }
 
     /** Letras que o ouvido confunde (0.1.13): "obrigadu", "coiza", "geito", "caza", "pissina". */
@@ -222,14 +272,20 @@ object Corretor {
 
     fun candidatos(
         digitada: String, anterior: String?, pt: Dicionario, en: Dicionario, pares: Pares?,
-        pesoPt: Double, pesoEn: Double, max: Int = 5, limiteMax: Float = INF,
+        pesoPt: Double, pesoEn: Double, max: Int = 5, limiteMax: Float = INF, toques: FloatArray? = null,
     ): List<Candidato> {
         val k = Dicionario.chave(digitada)
         val lim = minOf(limite(k.length), limiteMax)
         val usarPares = anterior != null && pares != null && pares.conhece(anterior)
         val depois = if (usarPares) pares!!.chancesDepois(anterior!!) else emptyMap()
         val mk = Dicionario.mascara(k)
-        val difMax = letrasDiferentesMax(lim)
+        // Com o ponto do toque uma troca pode custar só [MIN_TOQUE]: os filtros baratos usam esse mínimo.
+        // Um erro só fica barato (o do toque mais na beirada); os outros contam 0,6 como sempre. Duas beiradas
+        // na mesma palavra são raras, e o filtro afrouxado para todas deixava a correção 2× mais lenta (ToquesTest).
+        val barato = if (toques != null) pisoDeTroca(k, toques) else 0.6f
+        fun piso(e: Int): Float = if (e <= 0) 0f else barato + 0.6f * (e - 1)
+        var difMax = 0
+        while (piso((difMax + 2) / 2) <= lim + 0.01f) difMax++
         val achadas = HashMap<String, Candidato>()
         // Nota abaixo da qual uma candidata não corrige nem faz dúvida (a folga cobre as regras de [correcao]).
         val piso = notaDaDigitada(k.length) - 5.0
@@ -249,10 +305,11 @@ object Corretor {
                     // 0.1.13: custo a partir do qual nem a melhor nota possível chegaria perto do [piso].
                     val lnUni = if (pos < LN_UNI.size) LN_UNI[pos] else LN_UNI.last()
                     val teto = ((lnUni + lnPeso - piso) / PESO_ERRO).toFloat()
-                    // Cada erro tira no máximo uma letra de um lado e põe uma do outro, e custa ≥ 0,6.
+                    // Cada erro tira no máximo uma letra de um lado e põe uma do outro, e custa ≥ minErro.
                     val erros = maxOf(Integer.bitCount(mk and mw.inv()), Integer.bitCount(mw and mk.inv()))
-                    if (0.6f * erros > lim + 0.01f) continue
-                    val longe = 0.6f * erros > teto
+                    val minimo = piso(erros)
+                    if (minimo > lim + 0.01f) continue
+                    val longe = minimo > teto
                     if (longe && !(usarPares && ehPt)) continue
                     val ck = dic.chaveEm(i)
                     // Primeira letra errada é rara: só se for tecla vizinha.
@@ -262,7 +319,7 @@ object Corretor {
                     val bi = if (usarPares && ehPt) depois[chaveW] ?: 0.0 else 0.0
                     if (longe && bi == 0.0) continue
                     val limW = if (bi > 0.0) lim else minOf(lim, teto)
-                    val c = custo(k, ck, limW)
+                    val c = custo(k, ck, limW, toques)
                     if (c > limW + 0.01f) continue
                     val chance = if (usarPares) 0.5 * bi + 0.5 * unigrama(pos) else unigrama(pos)
                     // Acento a mais/a menos não conta, mas entre formas com a mesma chave ganha a mais comum.

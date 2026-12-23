@@ -342,7 +342,20 @@ class PointerTracker(
                         trackedPointer.longPress.extendedKeys.getOrNull(trackedPointer.longPress.extendedFocusedIndex)
                             ?.data?.output
                     }
-                    else -> trackedPointer.downKey.attrs.output
+                    else -> {
+                        // Aguiar Sensei 0.1.16: onde o dedo tocou a letra (em teclas, a partir do centro), para o corretor.
+                        val txt = (trackedPointer.downKey.attrs.output as? org.k3lp.lib.text.K3String)?.toText()
+                        if (txt != null && txt.length == 1 && txt[0].isLetter()) {
+                            val b = trackedPointer.downKey.bounds
+                            val p = trackedPointer.down.position.normalized(size)
+                            br.com.aguiarsensei.palavras.Toques.registrar(
+                                txt[0],
+                                if (b.width > 0f) (p.x - b.center.x) / b.width else Float.NaN,
+                                if (b.height > 0f) (p.y - b.center.y) / b.height else Float.NaN,
+                            )
+                        }
+                        trackedPointer.downKey.attrs.output
+                    }
                 }
                 output?.let { emit(it) }
             }

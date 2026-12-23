@@ -174,6 +174,9 @@ function portugues() {
   // Nomes próprios: maiúscula.
   const nomes = new Set(lista('nomes.txt').join(' ').split(/\s+/).filter((w) => !w.endsWith(':x')))
   ordem = ordem.map((w) => (w === 'youtube' ? 'YouTube' : nomes.has(w) ? w[0].toUpperCase() + w.slice(1) : w))
+  // 0.1.16: nomes que as legendas não trazem ("Curitiba", "Letícia") entram mais para o fim da lista, com maiúscula.
+  const naLista = new Set(ordem.map((w) => w.toLowerCase()))
+  ;[...nomes].filter((w) => !naLista.has(w)).forEach((w, i) => ordem.splice(Math.min(ordem.length, 20000 + i * 40), 0, w[0].toUpperCase() + w.slice(1)))
   const cab = '# Palavras (pt) por frequência — FrequencyWords (Hermit Dave), CC BY-SA 4.0, revisadas. Gerado por tools/gerar-palavras.mjs.\n'
   fs.writeFileSync(path.join(assets, 'palavras-pt.txt'), cab + ordem.join('\n') + '\n')
   console.log(`pt: ${ordem.length} palavras (${formas} formas regulares, ${extras.length} extras, ${acentos.length} sem acento removidas, ${doTatoeba} do Tatoeba)`)

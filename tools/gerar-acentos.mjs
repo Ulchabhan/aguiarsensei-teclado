@@ -23,7 +23,9 @@ const PRECISAO = 0.985
 /** De cada 1000 palavras certas sem acento, quantas podem ser trocadas por engano. */
 const ESTRAGO = 0.004
 // Pares em que a frase vizinha não basta, abreviações e nomes.
-const FORA = new Set('a as tem vem que porque vos ne ta sai cai ramses luis tomas te se por de'.split(' '))
+// 0.1.16: "a"/"à" e "as"/"às" entram (crase com a palavra seguinte: "vire à direita", "às vezes");
+// "tem"/"têm" e "vem"/"vêm" dependem do sujeito, que pode estar longe (regra em Portugues.kt).
+const FORA = new Set('tem vem que porque vos ne ta sai cai ramses luis tomas te se por de'.split(' '))
 
 const sem = (w) => w.normalize('NFD').replace(/\p{Mn}/gu, '')
 const vocab = new Set(fs.readFileSync(path.join(assets, 'palavras-pt.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((w) => w.toLowerCase()))

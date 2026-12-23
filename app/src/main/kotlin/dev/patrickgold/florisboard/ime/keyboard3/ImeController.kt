@@ -349,6 +349,11 @@ class ImeController(
                 ultimaCorrecao = null
                 val sep = value.toText()
                 val separador = sep.length == 1 && sep[0] in SEPARADORES_CORRECAO
+                // 0.1.16: onde o dedo tocou em cada letra da palavra que acabou; qualquer coisa que não é letra encerra a palavra.
+                val toques = if (separador) br.com.aguiarsensei.palavras.Toques.daPalavra(
+                    br.com.aguiarsensei.palavras.Palavras.palavraAtual(state.content.surroundingText.textBefore),
+                ) else null
+                if (!(sep.length == 1 && sep[0].isLetter())) br.com.aguiarsensei.palavras.Toques.limpar()
                 val motivo = if (separador) motivoSemCorrecao() else null
                 if (separador && motivo != null) android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "correcao: nao tenta ($motivo)")
                 // 0.1.3: aprende a palavra que acabou (só no celular). Se houver correção, aprende a corrigida (abaixo).
@@ -367,7 +372,7 @@ class ImeController(
                 ultimoEspaco = if (sep == " ") android.os.SystemClock.uptimeMillis() else 0L
                 if (separador && motivo == null) {
                     val antes = state.content.surroundingText.textBefore
-                    val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes, sep[0])
+                    val c = br.com.aguiarsensei.palavras.Palavras.corrigir(antes, sep[0], toques)
                     android.util.Log.d(br.com.aguiarsensei.palavras.Palavras.LOG, "correcao: " + when {
                         c == null -> "nada a corrigir"
                         !antes.endsWith(c.first) -> "texto do campo nao confere"
@@ -398,6 +403,8 @@ class ImeController(
         }
 
         override fun emitText(value: K3String) {
+            // Sugestão, deslize, correção: o texto não veio letra por letra do dedo.
+            if (value.toText().length > 1) br.com.aguiarsensei.palavras.Toques.limpar()
             marcarRegiaoAntiga()
             super.emitText(value)
             state.editor.regiaoAntiga = null
@@ -407,6 +414,7 @@ class ImeController(
 
         override fun emitDescriptor(descriptor: K3Descriptor) {
             espacoDaSugestao = false
+            if (descriptor == ImeActions.Backspace) br.com.aguiarsensei.palavras.Toques.apagarUltimo()
             // Aguiar Sensei 0.0.35: ⌫ logo depois de uma correção volta a palavra como foi digitada.
             val correcao = ultimaCorrecao
             ultimaCorrecao = null
@@ -784,6 +792,7 @@ class ImeController(
         /** ⌫ segurado há mais de ~1,5 s: apaga a última palavra inteira (0.1.15). Com texto selecionado, apaga a seleção. */
         fun apagarPalavraAntes() {
             br.com.aguiarsensei.deslizar.DeslizarNoTeclado.recemDeslizada = null
+            br.com.aguiarsensei.palavras.Toques.limpar()
             espacoDaSugestao = false
             ultimaCorrecao = null
             val n = if (state.content.surroundingText.textSelected.isNotEmpty()) 1
